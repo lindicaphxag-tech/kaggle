@@ -14353,6 +14353,17 @@
       "source": "inbox/FIRST_SEEN_20261129T174353Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "3ecbe4bf6cfcd35bb154363598e71d319a1c9c68a9645c057ddf005468d37f26"
+    },
+    {
+      "created_at": "2026-11-29T17:50:08Z",
+      "first_frozen_at": "2026-11-29T18:16:18Z",
+      "id": "eProsima/Fast-DDS#6658",
+      "issue_number": 6658,
+      "prediction_deadline_at": "2026-11-30T00:16:18Z",
+      "repository": "eProsima/Fast-DDS",
+      "source": "inbox/FIRST_SEEN_20261129T181618Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "a247dc8603f995ad66fad7d7f7ac8cc9926c432f4eaf25f6be3b4e175c1f45bd"
     }
   ]
 }
