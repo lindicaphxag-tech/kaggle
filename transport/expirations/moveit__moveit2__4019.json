@@ -1,0 +1,13 @@
+{
+  "case_id": "moveit/moveit2#4019",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-11-29T17:42:07Z",
+  "expiry_sha256": "37000867ba35785503530dc4d7abd5d89474251c1c9bb7c057e4a8eb755777fd",
+  "first_frozen_at": "2026-11-29T08:40:30Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-11-29T14:40:30Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "72003114ec7925baa1c143bdc03dc362476cba24fd968c9e7e85790668c02a43"
+}
