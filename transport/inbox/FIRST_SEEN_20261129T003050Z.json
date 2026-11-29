@@ -1,0 +1,36 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 2,
+  "new_candidates": [
+    {
+      "author_login": "MohammadHijjawi97",
+      "body": "### Bug Description\n\n`fix_particles_to_link` gives each attached PBD particle the velocity of its target on the link, plus a position correction. That velocity takes its lever arm from the COM of the link, but the link velocity it starts from (`links_state.cd_vel`) is expressed at the COM of the kinematic tree (`root_COM`). Every attached particle therefore misses `omega x (link COM - tree COM)`. The correction gain is at most 50/s, so the particles trail their target by about that velocity divided by 50.\n\nA single free body is unaffected because both COMs coincide. Any link of an articulated entity is affected (for example cloth held by a robot hand). The FEM and MPM attachments use `func_vel_at_point`, which takes the lever arm from `root_COM`.\n\n### Steps to Reproduce\n\n```python\nimport genesis as gs\nimport genesis.utils.geom as gu\n\nARM = \"\"\"<mujoco><worldbody>\n  <body name=\"upper\"><joint type=\"hinge\" axis=\"0 0 1\"/>\n    <geom type=\"box\" size=\"0.25 0.02 0.02\" pos=\"0.25 0 0\"/>\n    <body name=\"lower\" pos=\"0.5 0 0\"><joint type=\"hinge\" axis=\"0 0 1\"/>\n      <geom type=\"box\" size=\"0.25 0.02 0.02\" pos=\"0.25 0 0\"/></body></body>\n</worldbody></mujoco>\"\"\"\n# save ARM to arm.xml\n\ngs.init(backend=gs.cpu, precision=\"64\")\nscene = gs.Scene(\n    sim_options=gs.options.SimOptions(dt=2e-2, substeps=10, gravity=(0.0, 0.0, 0.0)),\n    pbd_options=gs.options.PBDOptions(particle_size=0.01),\n)\narm = scene.add_entity(gs.morphs.MJCF(file=\"arm.xml\"))\ncloth = scene.add_entity(gs.morphs.Mesh(file=\"meshes/cloth.obj\", pos=(1.0, 0.0, 0.5), scale=0.2), gs.materials.PBD.Cloth())\nscene.build()\n\nlink = arm.get_link(\"lower\")\nidx = list(range(8))\nlocal = gu.inv_transform_by_trans_quat(cloth.get_particles_pos()[idx], link.get_pos(), link.get_quat())\ncloth.fix_particles_to_link(link.idx, particles_idx_local=idx)\narm.set_dofs_velocity([2.0, 0.0])  # the whole arm spins rigidly about its first hinge\nfor _ in range(50):\n    scene.step()\ntarget = gu.transform_by_trans_quat(local, link.get_pos(), link.get_quat())\nprint((cloth.get_particles_pos()[idx] - target).norm(dim=-1).max())\n```\n\nOutput: 9.997e-3 m at 2 rad/s and 2.49e-2 m at 5 rad/s, matching |omega| * 0.25 m / 50 (the COM of `lower` lies 0.25 m from the COM of the arm).\n\n### Expected Behavior\n\nThe attached particles stay on their target. With the velocity taken about the tree COM (as `func_vel_at_point` and the FEM/MPM attachments do), the error is 7.9e-5 m at 2 rad/s.\n\n### Environment\n\nWindows 11, CPU backend, float64.\n\n### Release version or Commit ID\n\nmain at beae8af\n",
+      "created_at": "2026-11-28T21:44:10Z",
+      "html_url": "https://github.com/Genesis-Embodied-AI/genesis-world/issues/3964",
+      "id": "Genesis-Embodied-AI/genesis-world#3964",
+      "issue_number": 3964,
+      "labels": [],
+      "repository": "Genesis-Embodied-AI/genesis-world",
+      "surface_sha256": "1192891ebeb44fc45dbaee1797a868eee9f1384bcb71422539abf1ededb41a3a",
+      "title": "[Bug]: PBD particles attached to a link of an articulated entity lag behind it"
+    },
+    {
+      "author_login": "j-rivero",
+      "body": "## Motivation\n\nPart of #4312\n\nThe current QuickStart dialog shows a fixed 3\u00d72 grid of featured worlds and a narrow `.sdf` list in a non-resizable window. Users exploring Gazebo Sim across robotics domains (mobile, manipulators, drones, autonomous driving, marine, humanoid, space/SubT) have no category discovery, no visual previews for Fuel worlds, and no feedback when launching large Fuel worlds that download dozens or hundreds of models.\n\nI think that the goal should be to walk to something like:\n\nhttps://github.com/user-attachments/assets/38818f77-2c11-4978-a4ec-2286dd90e231\n\n\n## Plan (incremental stacked PRs)\n\n- [ ] **PR 1 \u2014 Data-driven world catalog & `QuickStartHandler` API** (`jrivero/quickstart-world-catalog` \u2192 `main`) \u2014 #4313\n  - Bundled `quickstart_worlds.json` across 8 robotics categories (built-in offline `.sdf` + zero-compile Fuel worlds).\n  - `QuickStartHandler` filtering/resolution API (`Categories()`, `Worlds()`, `FeaturedWorlds()`, `ResolveWorldUri()`, `ResolveThumbnailUrl()`) and unit tests.\n- [ ] **PR 2 \u2014 Dialog ergonomics, theming & shortcuts** (`jrivero/quickstart-ergonomics` \u2192 PR 1)\n  - Resizable window (clamped to screen geometry), Material Dark/Light theme support, crisp native text rendering, `Esc`/`Enter` shortcuts, `Open File...`, and `Empty World`.\n- [ ] **PR 3 \u2014 Studio Category Explorer UI & remote Fuel thumbnails** (`jrivero/quickstart-draft-a-ui` \u2192 PR 2)\n  - Left category sidebar with counts + **All Local .sdf** browser, unified search + `All`/`Local`/`Fuel` filter pills, responsive `WorldCard.qml` with category-tinted fallbacks, and relative Fuel thumbnail resolution.\n- [ ] **PR 4 \u2014 Async Fuel download progress & large showcase worlds** (`jrivero/quickstart-fuel-progress` \u2192 PR 3)\n  - Keep QuickStart alive while pre-fetching a Fuel world and its uncached `<uri>` models on a worker thread with a footer `ProgressBar`, status text, inline error handling, and `Cancel`/`Esc`.\n  - Add `Jetty Showcase World` and `Harmonic Lake House` and update the Featured showcase selection.",
+      "created_at": "2026-11-28T22:23:22Z",
+      "html_url": "https://github.com/gazebosim/gz-sim/issues/4317",
+      "id": "gazebosim/gz-sim#4317",
+      "issue_number": 4317,
+      "labels": [],
+      "repository": "gazebosim/gz-sim",
+      "surface_sha256": "ab7a6969f67ba00742b3eeeddfd732efc6d9226b075c9f6ce4ffc098ce468ed4",
+      "title": "QuickStart welcome screen redesign: category-driven world browser and Fuel download progress"
+    }
+  ],
+  "post_activation_issue_identities_observed": 921,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-11-29T00:30:50Z",
+  "schema_version": 1
+}

@@ -13799,6 +13799,28 @@
       "source": "inbox/FIRST_SEEN_20261128T185258Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "619df7d2c05a16185cc441bc45c6e4f6f6298945bbc5b16386703736651b47b2"
+    },
+    {
+      "created_at": "2026-11-28T21:44:10Z",
+      "first_frozen_at": "2026-11-29T00:30:50Z",
+      "id": "Genesis-Embodied-AI/genesis-world#3964",
+      "issue_number": 3964,
+      "prediction_deadline_at": "2026-11-29T06:30:50Z",
+      "repository": "Genesis-Embodied-AI/genesis-world",
+      "source": "inbox/FIRST_SEEN_20261129T003050Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "1192891ebeb44fc45dbaee1797a868eee9f1384bcb71422539abf1ededb41a3a"
+    },
+    {
+      "created_at": "2026-11-28T22:23:22Z",
+      "first_frozen_at": "2026-11-29T00:30:50Z",
+      "id": "gazebosim/gz-sim#4317",
+      "issue_number": 4317,
+      "prediction_deadline_at": "2026-11-29T06:30:50Z",
+      "repository": "gazebosim/gz-sim",
+      "source": "inbox/FIRST_SEEN_20261129T003050Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "ab7a6969f67ba00742b3eeeddfd732efc6d9226b075c9f6ce4ffc098ce468ed4"
     }
   ]
 }
