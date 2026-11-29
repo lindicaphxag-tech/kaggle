@@ -1,0 +1,324 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 23,
+  "new_candidates": [
+    {
+      "author_login": "Hadrien-Cornier",
+      "body": "### Bug Description\n\nWhen several submeshes of one mesh file share an untextured material, only the first submesh renders in its color in the rasterizer. The others render in the white base color of the material (gray under ambient light). This happens both for the color stored in the asset (glTF `baseColorFactor`) and for a surface color override (`gs.surfaces.Default(color=...)`). Textured submeshes are not affected.\n\nCause: `RasterizerContext` reuses one pyrender material for the geoms of one surface and passes it to `Mesh.from_trimesh(..., material=...)`. `_get_trimesh_visual` (`genesis/ext/pyrender/mesh.py`) reads the vertex and face colors only when no material is given (`if visual.kind in (\"vertex\", \"face\") and not has_material`), so a geom that reuses a material gets no `color_0`. The trimesh of each vgeom holds the right vertex colors; only the rendered image is wrong.\n\n### Steps to Reproduce\n\nThe script below writes a glb with 3 boxes that share one red untextured material, and a glb with 3 boxes that share one blue textured material. It loads the untextured file twice (once with the asset color, once with a green surface override) and the textured file once, renders a top camera, and prints the mean color of each box.\n\n```python\nimport sys\nfrom pathlib import Path\n\nimport numpy as np\nimport trimesh\nfrom PIL import Image\n\nimport genesis as gs\n\n\ndef write_boxes(path, material, xs):\n    asset = trimesh.Scene()\n    for i_box, x in enumerate(xs):\n        box = trimesh.creation.box(extents=(0.8, 0.8, 0.8))\n        uv = box.vertices[:, :2] / 0.8 + 0.5\n        box.visual = trimesh.visual.TextureVisuals(uv=uv, material=material)\n        box.apply_translation((x, 0.0, 0.0))\n        asset.add_geometry(box, geom_name=f\"box_{i_box}\")\n    path.write_bytes(asset.export(file_type=\"glb\"))\n\n\ndef main():\n    directory = Path(__file__).resolve().parent\n    xs = (-1.2, 0.0, 1.2)\n    untextured = directory / \"repro_untextured_boxes.glb\"\n    textured = directory / \"repro_textured_boxes.glb\"\n    write_boxes(\n        untextured,\n        trimesh.visual.material.PBRMaterial(baseColorFactor=(255, 0, 0, 255), metallicFactor=0.0, roughnessFactor=1.0),\n        xs,\n    )\n    write_boxes(\n        textured,\n        trimesh.visual.material.PBRMaterial(\n            baseColorTexture=Image.new(\"RGB\", (4, 4), (0, 0, 255)), metallicFactor=0.0, roughnessFactor=1.0\n        ),\n        xs,\n    )\n\n    print(f\"Genesis source: {gs.__file__}\", flush=True)\n    gs.init(backend=gs.cpu)\n    scene = gs.Scene(show_viewer=False, vis_options=gs.options.VisOptions(ambient_light=(0.5, 0.5, 0.5), lights=[]))\n    cases = (\n        (\"asset red\", untextured, gs.surfaces.Default(), 1.0, 0),\n        (\"surface green\", untextured, gs.surfaces.Default(color=(0, 1, 0, 1)), 0.0, 1),\n        (\"texture blue\", textured, gs.surfaces.Default(), -1.0, 2),\n    )\n    for _, path, surface, y, _ in cases:\n        scene.add_entity(\n            morph=gs.morphs.Mesh(file=str(path), pos=(0.0, y, 0.0), fixed=True, collision=False), surface=surface\n        )\n\n    width, height = (360, 240)\n    camera_z, box_top, fov = (5.0, 0.4, 40.0)\n    camera = scene.add_camera(\n        res=(width, height), pos=(0.0, 0.0, camera_z), lookat=(0.0, 0.0, 0.0), up=(0.0, 1.0, 0.0), fov=fov\n    )\n    scene.build()\n    rgb, _, _, _ = camera.render()\n    Image.fromarray(rgb).save(directory / \"repro_render.png\")\n\n    pixels_per_unit = height / (2 * (camera_z - box_top) * np.tan(np.deg2rad(fov / 2)))\n    passed = True\n    for label, _, _, y, channel in cases:\n        row = round(height / 2 - y * pixels_per_unit)\n        for i_box, x in enumerate(xs, start=1):\n            col = round(width / 2 + x * pixels_per_unit)\n            mean = rgb[row - 5 : row + 6, col - 5 : col + 6].mean(axis=(0, 1))\n            others = np.delete(mean, channel)\n            matches = mean[channel] > 100 and (others < 20).all()\n            mean_rgb = tuple(round(value, 2) for value in mean.tolist())\n            print(f\"{label}, box {i_box}: mean RGB {mean_rgb}; {'PASS' if matches else 'FAIL'}\")\n            passed &= matches\n    return 0 if passed else 1\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n```\n\nOutput on `main`:\n\n```\nasset red, box 1: mean RGB (188.0, 0.0, 0.0); PASS\nasset red, box 2: mean RGB (188.0, 188.0, 188.0); FAIL\nasset red, box 3: mean RGB (188.0, 188.0, 188.0); FAIL\nsurface green, box 1: mean RGB (0.0, 188.0, 0.0); PASS\nsurface green, box 2: mean RGB (188.0, 188.0, 188.0); FAIL\nsurface green, box 3: mean RGB (188.0, 188.0, 188.0); FAIL\ntexture blue, box 1: mean RGB (0.0, 0.0, 188.0); PASS\ntexture blue, box 2: mean RGB (0.0, 0.0, 188.0); PASS\ntexture blue, box 3: mean RGB (0.0, 0.0, 188.0); PASS\n```\n\n### Expected Behavior\n\nAll 3 boxes of each row render in the row's color: red, green, blue.\n\n### Environment\n\nmacOS (Apple silicon), CPU backend, offscreen rasterizer camera, Python 3.12.\n\n### Release version or Commit ID\n\n`main` at beae8af2. The same code path and the same result are in the 1.4.7 release (`Mesh._get_trimesh_props` skips the colors when `material` is not None).\n\n### Additional Context\n\nA fix that keeps the material sharing and reads the colors also when a material is given follows in a pull request.\n",
+      "created_at": "2026-11-29T02:30:52Z",
+      "html_url": "https://github.com/Genesis-Embodied-AI/genesis-world/issues/3966",
+      "id": "Genesis-Embodied-AI/genesis-world#3966",
+      "issue_number": 3966,
+      "labels": [],
+      "repository": "Genesis-Embodied-AI/genesis-world",
+      "surface_sha256": "bb6b0b5d0db535cb90b8e48719ac67cc755bb66b5dc7f3c8b756c891cace3f89",
+      "title": "[Bug]: Submeshes that share an untextured material lose their colors in the rasterizer"
+    },
+    {
+      "author_login": "sylvesterkaczmarek",
+      "body": "### Ticket Type\nBug Report\n\n### Environment & System Info\nLeRobot main `712d75a8ae62b1ddb9219992ad10c118241eb13a`, macOS arm64, Python 3.12.14, PyTorch 2.15.0. Reproduced with a tiny CPU ACT checkpoint and its saved processors; no GPU or robot required to compare the pins.\n\n### Description\n`load_deployment()` applies the operator's `model.tf32` setting to both PyTorch backend flags, but `_inference_identity()` omits it. The documented artifact pin therefore does not distinguish otherwise identical deployments that explicitly enable and disable TF32, even though their inference precision can differ on supported CUDA hardware.\n\n### Context & Reproduction\nUsing a valid server config `cfg` (for example, the tiny ACT deployment fixture in `tests/remote_inference/test_deployment.py`):\n\n```python\nfrom dataclasses import replace\nfrom lerobot.remote_inference import load_deployment\n\n_, enabled = load_deployment(replace(cfg, model=replace(cfg.model, tf32=True)))\n_, disabled = load_deployment(replace(cfg, model=replace(cfg.model, tf32=False)))\nassert enabled != disabled\n```\n\nThe assertion fails on upstream: both pins are identical. Expected: the pin distinguishes the effective precision flags. With `tf32=None`, it should reflect the flags the process actually retains.\n\n### Checklist\n- [x] Searched existing tickets and pull requests for duplicates.\n- [x] Reproduced on the latest main checkout.\n- [ ] Compared actual CUDA numerical outputs (no CUDA device available).\n\n### Additional Info\nPreserving the current default pin while distinguishing non-default effective settings minimizes compatibility impact. \n",
+      "created_at": "2026-11-29T01:02:56Z",
+      "html_url": "https://github.com/huggingface/lerobot/issues/5549",
+      "id": "huggingface/lerobot#5549",
+      "issue_number": 5549,
+      "labels": [
+        "bug",
+        "policies",
+        "tests",
+        "configuration",
+        "processor",
+        "examples"
+      ],
+      "repository": "huggingface/lerobot",
+      "surface_sha256": "ab4f3e81ecf5501322b5bde8c7b1a7500889f3959679e4f9ebd2b4177eb5e6b3",
+      "title": "Policy server artifact pin ignores effective TF32 precision settings"
+    },
+    {
+      "author_login": "sylvesterkaczmarek",
+      "body": "### Ticket Type\nBug Report\n\n### Environment & System Info\nLeRobot main `712d75a8`, Python 3.12.14, macOS arm64.\n\n### Description\n`FeatureSpec` converts component names to a tuple before checking their type. A string such as `\"xy\"` silently becomes two component names, and mappings or sets are accepted as ordered component names. This can incorrectly validate a malformed observation or action schema.\n\n### Context & Reproduction\n```python\nfrom lerobot.utils.feature_spec import FeatureSpec\n\nFeatureSpec(\"state\", (2,), \"float32\", names=\"xy\", semantics=\"state-v1\")\n```\nExpected: reject malformed metadata with a feature-specific ValueError. Ordered lists and tuples should remain valid.\n\n### Checklist\n- [x] Checked existing issues and PRs\n- [x] Reproduced on current main\n",
+      "created_at": "2026-11-29T01:07:47Z",
+      "html_url": "https://github.com/huggingface/lerobot/issues/5551",
+      "id": "huggingface/lerobot#5551",
+      "issue_number": 5551,
+      "labels": [
+        "bug",
+        "tests"
+      ],
+      "repository": "huggingface/lerobot",
+      "surface_sha256": "72915462906735f1b6cd391d1c4bc1a224158c5808a69633fbc3704a8216a721",
+      "title": "FeatureSpec silently interprets string and unordered component names as valid metadata"
+    },
+    {
+      "author_login": "sylvesterkaczmarek",
+      "body": "### Ticket Type\nBug Report\n\n### Environment & System Info\nLeRobot main `712d75a8`, Python 3.12, macOS arm64.\n\n### Description\nThe shared transport codec supports Python booleans and NumPy numeric scalars, but rejects NumPy boolean scalars (such as values obtained from NumPy reductions) as unsupported.\n\n### Context & Reproduction\n```python\nimport numpy as np\nfrom lerobot.transport.protocol import Envelope, MessageType, encode_message\n\nencode_message(Envelope(MessageType.ACTION, \"instance\", \"session\", 4, \"request\", {\"ready\": np.bool_(True)}))\n```\n\nExpected: identical encoding to the corresponding Python boolean, with a boolean value after decoding.\n\n### Checklist\n- [x] Checked existing issues and PRs\n- [x] Reproduced on current main\n",
+      "created_at": "2026-11-29T01:08:48Z",
+      "html_url": "https://github.com/huggingface/lerobot/issues/5553",
+      "id": "huggingface/lerobot#5553",
+      "issue_number": 5553,
+      "labels": [
+        "bug",
+        "tests"
+      ],
+      "repository": "huggingface/lerobot",
+      "surface_sha256": "4f120c4d35ccdc0fb25fe53683e16e47a37ac2912f737cde4e69249f485f1524",
+      "title": "Transport codec rejects NumPy boolean scalars"
+    },
+    {
+      "author_login": "sylvesterkaczmarek",
+      "body": "### Ticket Type\nBug Report\n\n### Environment & System Info\nLeRobot main `712d75a8`, macOS arm64, Python 3.12, PyTorch 2.15.\n\n### Description\n`lerobot_collate_fn` checks consistency for preserved language fields but passes remaining sample mappings directly to PyTorch's `default_collate`. A feature present only in a later sample is silently discarded; reversing the same samples raises a KeyError. Mixed-schema batches should fail explicitly regardless of sample order.\n\n### Context & Reproduction\n```python\nimport torch\nfrom lerobot.utils.collate import lerobot_collate_fn\n\nlerobot_collate_fn([\n    {\"index\": torch.tensor(0), \"language_events\": []},\n    {\"index\": torch.tensor(1), \"language_events\": [], \"action\": torch.zeros(2)},\n])\n```\n\nThe returned batch omits the action field instead of reporting the schema mismatch.\n\n### Checklist\n- [x] Checked existing issues and PRs.\n- [x] Reproduced on main.\n",
+      "created_at": "2026-11-29T01:13:51Z",
+      "html_url": "https://github.com/huggingface/lerobot/issues/5555",
+      "id": "huggingface/lerobot#5555",
+      "issue_number": 5555,
+      "labels": [
+        "bug",
+        "examples"
+      ],
+      "repository": "huggingface/lerobot",
+      "surface_sha256": "580872bb447b21ed84b30ad53c9f7fc3728b01f368b8f7434cc9b6e388856823",
+      "title": "Language batch collation silently drops feature keys from later samples"
+    },
+    {
+      "author_login": "sylvesterkaczmarek",
+      "body": "### Ticket Type\nBug Report\n\n### Environment & System Info\nLeRobot main `712d75a8`, Python 3.12, macOS arm64.\n\n### Description\n`precise_sleep` accepts nonfinite durations. On the macOS/Windows path, a NaN duration produces a NaN deadline, so neither the termination condition nor the sleep condition can become true. The function busy-spins indefinitely. Positive infinity also fails to give a finite deadline.\n\n### Context & Reproduction\nCalling `precise_sleep(float(\"nan\"))` on the affected platform hangs. The regression test replaces the clock and sleep functions with fail-fast sentinels to reproduce the invalid control flow without hanging the test runner.\n\nExpected: reject nonfinite durations before touching the clock on every platform. Preserve the existing immediate return for finite nonpositive durations.\n\n### Checklist\n- [x] Checked existing issues and PRs.\n- [x] Reproduced on main using a bounded test.\n\n### Additional Info\nRelated test-only PR: #4482. \n",
+      "created_at": "2026-11-29T01:14:45Z",
+      "html_url": "https://github.com/huggingface/lerobot/issues/5557",
+      "id": "huggingface/lerobot#5557",
+      "issue_number": 5557,
+      "labels": [
+        "bug",
+        "tests",
+        "performance"
+      ],
+      "repository": "huggingface/lerobot",
+      "surface_sha256": "ca8aaaf1d38170ff61275411e4da0e5c82c3a88f8d5456f956f112485e0d7008",
+      "title": "precise_sleep can spin indefinitely with a nonfinite duration"
+    },
+    {
+      "author_login": "weakriver3000",
+      "body": "### Describe the bug\n\nWith `perturb=True`, `interpolate_poses` leaves the last intermediate position unperturbed. When there is only one intermediate point, the option has no effect.\n\n### Steps to reproduce\n\n```python\nimport torch\nfrom isaaclab.utils.math import interpolate_poses\n\nstart = torch.eye(4)\nend = start.clone()\nend[0, 3] = 1.0\n\ntorch.manual_seed(0)\nposes, _ = interpolate_poses(start, end, num_steps=1, perturb=True)\nprint(poses[:, 0, 3].tolist())\n```\n\nActual output: `[0.0, 0.5, 1.0]`.\n\nExpected: the midpoint is perturbed within half a step of 0.5, and the endpoints remain at 0.0 and 1.0.\n\n### System Info\n\n- Commit: `5a9126d`\n- OS: Windows\n- Python: 3.13\n- PyTorch: 2.14.1 (CPU)\n- Isaac Sim: unnecessary for reproduction\n\n### Additional context\n\nThe interpolation grid contains the start and all intermediate positions. The endpoint is appended later. Slicing the grid with `[1:-1]` therefore excludes the last intermediate position.\n\n### Checklist\n\n- [x] I checked for similar issues in the repository.\n- [x] I reproduced the issue without running Isaac Sim.\n\n### Acceptance Criteria\n\n- [ ] The perturbation covers every intermediate position, including when there is only one.\n- [ ] The start and end poses remain fixed.",
+      "created_at": "2026-11-29T01:47:55Z",
+      "html_url": "https://github.com/isaac-sim/IsaacLab/issues/9294",
+      "id": "isaac-sim/IsaacLab#9294",
+      "issue_number": 9294,
+      "labels": [],
+      "repository": "isaac-sim/IsaacLab",
+      "surface_sha256": "4e02c0069c222a17f1e3808034ddf4ab284f498e4b0b7d5ccb18fab005e92e4f",
+      "title": "[Bug Report] Pose interpolation skips perturbation for the last interior point"
+    },
+    {
+      "author_login": "ycpss91255",
+      "body": "### Description\n\nThe Replicator annotator documentation says that for `distance_to_camera` and `distance_to_image_plane`, a value of `0` means \"no object in that pixel\". In Isaac Sim 6.2.0.1 the annotators return `+inf` for those pixels. There are no `0` and no `NaN` values in the output. Downstream code that follows the documentation (`depth == 0` means invalid) treats background pixels as valid, very far points.\n\n### Environment\n\n- Isaac Sim 6.2.0.1 (`nvcr.io/nvidia/isaac-sim:6.2.0.1`), headless, Ubuntu 24.04 host, NVIDIA RTX GPU\n- `omni.replicator.core-1.13.38+110.4.0`\n\n### Documentation reference\n\nIn the image, `/isaac-sim/extscache/omni.replicator.core-1.13.38+110.4.0.lx64.r.cp312/docs/annotators_details.rst`:\n\n- line 99 (`distance_to_camera`): \"0 in the 2d array represents infinity (which means there is no object in that pixel).\"\n- line 123 (`distance_to_image_plane`): the same sentence.\n\n### Minimal reproduction\n\nRun with `/isaac-sim/python.sh depth_inf_repro.py` inside the container.\n\n```python\nfrom isaacsim import SimulationApp\napp = SimulationApp({\"headless\": True})\nimport numpy as np\nimport omni.timeline, omni.usd\nimport omni.replicator.core as rep\nfrom pxr import Gf, UsdGeom, UsdLux\n\nW, H = 640, 480\nomni.usd.get_context().new_stage()\nstage = omni.usd.get_context().get_stage()\nUsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.z)\nUsdGeom.SetStageMetersPerUnit(stage, 1.0)\nUsdGeom.Xform.Define(stage, \"/World\")\ncam = UsdGeom.Camera.Define(stage, \"/World/Cam\")\ncam.GetClippingRangeAttr().Set(Gf.Vec2f(0.01, 1000))\ncube = UsdGeom.Cube.Define(stage, \"/World/Box\")\ncube.GetSizeAttr().Set(1.0)\nxf = UsdGeom.Xformable(cube)\nxf.AddTranslateOp().Set(Gf.Vec3d(0, 0, -5))          # camera looks down -Z\nUsdLux.DomeLight.Define(stage, \"/World/Dome\").GetIntensityAttr().Set(1000)\n\nomni.timeline.get_timeline_interface().play()\nfor _ in range(60):\n    app.update()\nrp = rep.create.render_product(\"/World/Cam\", (W, H))\nanns = {n: rep.AnnotatorRegistry.get_annotator(n) for n in (\"distance_to_camera\", \"distance_to_image_plane\")}\nfor a in anns.values():\n    a.attach([rp])\nfor i in range(3000):\n    app.update()\n    if all(np.asarray(a.get_data()).size for a in anns.values()):\n        break\nfor n, a in anns.items():\n    d = np.asarray(a.get_data()).astype(np.float64)\n    print(\"RESULT\", n, d.dtype, d.shape, \"zero:\", int((d == 0).sum()), \"posinf:\", int(np.isposinf(d).sum()),\n          \"nan:\", int(np.isnan(d).sum()), \"finite>0:\", int(((d > 0) & np.isfinite(d)).sum()))\napp.close()\n```\n\n### Expected\n\nPixels without an object are `0`, as documented (or the documentation states `+inf`).\n\n### Actual\n\n```\nRESULT distance_to_camera float64 (480, 640) zero: 0 posinf: 191600 nan: 0 finite>0: 115600\nRESULT distance_to_image_plane float64 (480, 640) zero: 0 posinf: 191600 nan: 0 finite>0: 115600\n```\n\nOf 307,200 pixels, 191,600 are `+inf` and none are `0`.\n\nIn a larger run (a 4 m x 4 m plane tilted 30 degrees, centre 5 m from the camera, 640x480), 168,390 of 307,200 pixels (54.8%) were `+inf`, with 0 zeros and 0 NaN. The same counts were obtained in two separate runs. Valid pixels matched the analytic plane distance within 1.5 mm.\n\n### Request\n\nEither make the output match the documentation, or update the documentation (and the Replicator docs for other annotators with the same sentence, if any) to say `+inf`. For users, `+inf` is the more convenient value, but the behaviour needs to be stated one way or the other. A related precedent is #897, where a no-return sentinel (`-1.0` vs `+inf`) in the LaserScan publisher was aligned with REP 117.\n\n### Not verified\n\nOther Isaac Sim versions, and whether pixels beyond the far clip, occluded pixels or glass materials also return `+inf`.\n",
+      "created_at": "2026-11-29T05:40:10Z",
+      "html_url": "https://github.com/isaac-sim/IsaacSim/issues/956",
+      "id": "isaac-sim/IsaacSim#956",
+      "issue_number": 956,
+      "labels": [
+        "isaac-sim-sdg",
+        "isaac-sim-v6-2-0"
+      ],
+      "repository": "isaac-sim/IsaacSim",
+      "surface_sha256": "ba993a11993f6f96d1808a149704ea3997a137eaa4f90967e1a01ad08f8eb3f0",
+      "title": "Depth annotators return +inf for pixels with no object, documentation says 0"
+    },
+    {
+      "author_login": "ycpss91255",
+      "body": "### Description\n\nThe only way to get a fixed-grid 2D laser scan (`ranges` on a fixed angular grid, no-return slots marked) from an RTX Lidar in Python is the `IsaacComputeRTXLidarFlatScan` annotator, which lives in the deprecated extension `isaacsim.sensors.rtx` (deprecated since 6.0.0). The replacement extension `isaacsim.sensors.experimental.rtx` only exposes the raw `GenericModelOutput` (GMO): one entry per fired emitter, with azimuth/elevation/range, not a fixed grid. The ROS 2 `LaserScan` publisher does the binning in C++, so Python users of the non-deprecated API cannot reuse it.\n\nUsers who need `ranges` / `angle_min` / `angle_increment` in Python (for example to feed a non-ROS pipeline or to compare with a ROS scan) have to either depend on the deprecated extension or re-implement the binning and risk disagreeing with the ROS publisher at bin boundaries.\n\n### Environment\n\n- Isaac Sim 6.2.0.1 (`nvcr.io/nvidia/isaac-sim:6.2.0.1`), headless, Ubuntu 24.04 host, NVIDIA RTX GPU\n\n### Evidence in the source tree (paths inside the image)\n\n- Deprecated notice: `/isaac-sim/extsDeprecated/isaacsim.sensors.rtx/config/extension.toml` line 16, `warning = \"Extension deprecated since Isaac Sim 6.0.0 in favor of the Experimental extension: isaacsim.sensors.experimental.rtx\"`.\n- The flat scan node exists only under `/isaac-sim/extsDeprecated/isaacsim.sensors.rtx/` (`OgnIsaacComputeRTXLidarFlatScan.*`, docs `docs/ogn/OgnIsaacComputeRTXLidarFlatScan.rst`). The same paths are in this repository under `source/deprecated/isaacsim.sensors.rtx/nodes/`.\n- `/isaac-sim/exts/isaacsim.sensors.experimental.rtx/` (docs and Python) contains no flat-scan / LaserScan equivalent; `LidarSensor.get_data(\"generic-model-output\")` returns GMO only.\n- The ROS 2 publisher bins GMO in C++: `/isaac-sim/exts/isaacsim.ros2.nodes/isaacsim/ros2/nodes/ogn/nodes/OgnROS2PublishLaserScan.cpp` (buffer pre-filled at line 173, call to `getLaserScanOutputIndex` at line 199), with the bin rule in `source/extensions/isaacsim.ros2.nodes/include/isaacsim/ros2/nodes/LaserScanUtils.hpp` (`getLaserScanOutputIndex`). There is no Python binding for it.\n\n### Minimal reproduction\n\n```python\nfrom isaacsim import SimulationApp\napp = SimulationApp({\"headless\": True})\nimport omni.replicator.core as rep\nimport omni.kit.app\nnames = sorted(rep.AnnotatorRegistry.get_registered_annotators())\nprint(\"RESULT scan-like annotators:\", [n for n in names if \"scan\" in n.lower()])\nm = omni.kit.app.get_app().get_extension_manager()\nfor e in m.get_extensions():\n    if \"sensors.rtx\" in e[\"id\"] or \"sensors.experimental.rtx\" in e[\"id\"]:\n        print(\"RESULT ext\", e[\"id\"], \"enabled=\", e[\"enabled\"])\napp.close()\n```\n\nOutput observed:\n\n```\nRESULT scan-like annotators: ['IsaacComputeRTXLidarFlatScan', 'IsaacCreateRTXLidarScanBuffer']\nRESULT ext isaacsim.sensors.experimental.rtx-2.0.1 enabled= True\nRESULT ext isaacsim.sensors.rtx-15.17.5 enabled= True\n```\n\n`IsaacComputeRTXLidarFlatScan` is registered only because the deprecated `isaacsim.sensors.rtx` is enabled; it is not provided by `isaacsim.sensors.experimental.rtx`.\n\n### Measurements (Example_Rotary_2D, wall at 4.9 m)\n\nBinning GMO ourselves versus the deprecated annotator (`linearDepthData`, 3600 bins, 0.1 degree, no-return -1): the valid-bin masks agree on 99.97% of bins, the range difference has p95 between about 6 mm and 6 cm, and the maximum single-bin difference is 0.23 to 0.50 m (grazing-angle returns assigned to different bins). The result is usable, but the bin rule at boundaries cannot be reproduced exactly without the C++ rule. Also note that `accumulate_outputs=False` gives only a partial azimuth window per frame (661 valid bins in our run), so a full scan needs `accumulate_outputs=True`.\n\n### Expected\n\nA supported, non-deprecated way to obtain a fixed-grid 2D scan in Python, with the same bin and no-return rules as the ROS 2 `LaserScan` publisher. For example, a flat-scan annotator in `isaacsim.sensors.experimental.rtx`, or a Python-accessible helper (binding or documented algorithm) for the rule in `LaserScanUtils.hpp`.\n\n### Actual\n\nNo such API outside the deprecated extension.\n\n### Related\n\n#896 and #897 concern the LaserScan metadata and no-return value in the ROS publisher; this request is about making the same grid available from Python.\n",
+      "created_at": "2026-11-29T05:40:12Z",
+      "html_url": "https://github.com/isaac-sim/IsaacSim/issues/957",
+      "id": "isaac-sim/IsaacSim#957",
+      "issue_number": 957,
+      "labels": [
+        "isaac-sim-v6-0-0",
+        "isaac-sim-sensors",
+        "isaac-sim-v6-2-0"
+      ],
+      "repository": "isaac-sim/IsaacSim",
+      "surface_sha256": "5ac6a445ab250bb406f8e4fbda8757c73547c175540fa9b94c6e08412530814e",
+      "title": "No non-deprecated way to get a fixed-grid 2D LaserScan from an RTX Lidar in Python (flat scan annotator only in deprecated isaacsim.sensors.rtx)"
+    },
+    {
+      "author_login": "ycpss91255",
+      "body": "### Description\n\nWhen the simulation is advanced only with `rep.orchestrator.step(...)`, an RTX Lidar (`Example_Solid_State`) never produces data through `LidarSensor.get_data(\"generic-model-output\")`: every frame has a valid GMO header with `numElements == 0`. The identical scene advanced with `simulation_app.update()` produces points in most iterations. RTX cameras in the same scene work under both drivers. Nothing is logged for the empty GMO stream.\n\nNVIDIA forum answers say this pattern was fixed in 6.0.0 when `simulation_app.update()` is called together with `rep.orchestrator.step()`. This report is for orchestrator-only driving on 6.2.0.1, which is still empty, and for the lack of any documentation of the requirement.\n\n### Environment\n\n- Isaac Sim 6.2.0.1 (`nvcr.io/nvidia/isaac-sim:6.2.0.1`), headless, Ubuntu 24.04 host, NVIDIA RTX GPU, PhysX\n\n### Minimal reproduction\n\nRun `/isaac-sim/python.sh lidar_orch_repro.py --mode app_update` and `--mode orchestrator` inside the container.\n\n```python\n\"\"\"RTX lidar GMO under rep.orchestrator.step() vs simulation_app.update().\"\"\"\nimport argparse\np = argparse.ArgumentParser()\np.add_argument(\"--mode\", choices=[\"app_update\", \"orchestrator\"], required=True)\np.add_argument(\"--steps\", type=int, default=230)\nargs, _ = p.parse_known_args()\n\nfrom isaacsim import SimulationApp\napp = SimulationApp({\"headless\": True})\nimport numpy as np\nimport omni.replicator.core as rep\nimport isaacsim.core.experimental.utils.app as app_utils\nimport isaacsim.core.experimental.utils.stage as stage_utils\nfrom isaacsim.core.experimental.objects import Cube, DistantLight, GroundPlane\nfrom isaacsim.sensors.experimental.rtx import Lidar, LidarSensor, parse_generic_model_output_data\nfrom isaacsim.core.simulation_manager import SimulationManager\n\nDT = 1.0 / 60.0\nstage_utils.create_new_stage()\nSimulationManager.set_physics_dt(DT)\nGroundPlane(\"/World/GroundPlane\")\nDistantLight(\"/World/Light\").set_intensities(1000)\nCube(\"/World/Wall\", positions=np.array([3.0, 0.0, 1.5]), scales=np.array([0.1, 10.0, 1.0]))\nlidar = Lidar.create(\"/World/lidar\", config=\"Example_Solid_State\",\n                     translations=np.array([0.0, 0.0, 1.5]), aux_output_level=\"BASIC\")\nsensor = LidarSensor(lidar, annotators=[\"generic-model-output\"])\napp_utils.play()\n\nnonempty = 0\nfor k in range(args.steps):\n    if args.mode == \"app_update\":\n        app.update()\n    else:\n        rep.orchestrator.step(rt_subframes=1, pause_timeline=False, delta_time=DT)\n    raw, _ = sensor.get_data(\"generic-model-output\")\n    if raw is not None and int(parse_generic_model_output_data(raw).numElements) > 0:\n        nonempty += 1\nprint(\"RESULT\", args.mode, \"steps\", args.steps, \"frames_with_points\", nonempty)\napp_utils.stop()\napp.close()\n```\n\n### Expected\n\nEither points are returned under `rep.orchestrator.step()`, or the documentation states that RTX lidar needs `simulation_app.update()` (or another driver) and explains why.\n\n### Actual\n\n```\nRESULT app_update steps 230 frames_with_points 184\nRESULT orchestrator steps 230 frames_with_points 0\n```\n\nIn a longer experiment with the same scene (200 recorded steps after 30 warm-up steps, two runs per driver, `rt_subframes` 1, 4 and 16 for the orchestrator), the orchestrator runs had 200 of 200 steps with `numElements == 0` at every `rt_subframes` value, while the camera (`distance_to_image_plane`) had data in every step. With `simulation_app.update()` the lidar returned a new GMO about every 6 physics steps (34 new frames in 200 steps) in both runs.\n\n### Related\n\n- GitHub #110 (closed): empty RTX lidar data in headless Python scripts, attributed to `skipDroppingInvalidPoints` and fixed in 5.1.\n- GitHub #712 (closed): `OgnIsaacExtractRTXSensorPointCloud` receives GMO with `numElements == 0` on every frame and the node skips silently (`OgnIsaacExtractRTXSensorPointCloud.cpp` lines 137-142); same silent failure mode.\n- NVIDIA forum, \"Retrieve lidar data failed using the code rep.orchestrator.step\" (topic 342727) and \"Proper Orchestration for RTX Lidar SDG\" (topic 363133): the answers say orchestrator-only driving was broken in 4.5 to 5.1 and that `simulation_app.update()` plus `rep.orchestrator.step()` works in 6.0.0. They also say the timeline must be playing. This reproduction plays the timeline (`app_utils.play()`).\n- GitHub #933 (open): a single `rep.orchestrator.step()` takes four application updates.\n\n### Not verified\n\nWhy the GMO is empty (whether the scan never completes under this driver or the buffer is dropped); `simulation_app.update()` combined with `rep.orchestrator.step()` on 6.2.0.1; other lidar configurations; Newton.\n",
+      "created_at": "2026-11-29T05:40:14Z",
+      "html_url": "https://github.com/isaac-sim/IsaacSim/issues/958",
+      "id": "isaac-sim/IsaacSim#958",
+      "issue_number": 958,
+      "labels": [
+        "isaac-sim-sensors",
+        "isaac-sim-v6-2-0"
+      ],
+      "repository": "isaac-sim/IsaacSim",
+      "surface_sha256": "2e687c87d8445c2814ee5bba5581e1da20f6433cd2bd3f15c49602e33e4f9ad7",
+      "title": "RTX Lidar GMO is always empty when the simulation is driven only by rep.orchestrator.step() (6.2.0.1)"
+    },
+    {
+      "author_login": "ycpss91255",
+      "body": "### Description\n\nTwo official standalone examples for the non-deprecated RTX lidar API do not produce any lidar data when run headless in the stock container, and the example docs/comments do not say that a long warm-up is needed:\n\n1. `inspect_lidar_gmo.py --test` runs only 5 `simulation_app.update()` frames and prints no GMO frame at all (exit is clean, nothing indicates failure).\n2. `export_point_cloud.py --headless --max-frames 600` prints `No valid point cloud received after 600 simulation frames.` when the shader/compute cache is empty (a fresh container). With a warm cache the same command succeeds.\n\nIn our measurements the first non-empty GMO appeared between about 1,100 and 3,300 `simulation_app.update()` calls for a rotary lidar (`Example_Rotary`, about 190k points per frame), and the first frame was an incomplete scan (about 76k to 95k points, not `scanComplete`). With an empty cache the wall time for those updates was several minutes. The camera in the same session also needed a long time to produce the first frame with a cold cache.\n\nThere is no log message distinguishing \"still warming up\" from \"broken\", and `LidarSensor.get_data` returns an empty payload / `numElements == 0` in both cases. The documented `has_data()` (isaacsim.sensors.experimental.rtx 1.9.0 changelog) is a render-product-level gate, so it does not tell the caller that the lidar scan is complete.\n\n### Environment\n\n- Isaac Sim 6.2.0.1 (`nvcr.io/nvidia/isaac-sim:6.2.0.1`), headless, Ubuntu 24.04 host, NVIDIA RTX GPU\n- `docker run --rm --gpus all -e ACCEPT_EULA=Y --entrypoint /isaac-sim/python.sh nvcr.io/nvidia/isaac-sim:6.2.0.1 <script> ...`\n\n### Reproduction (official scripts, unmodified)\n\nBoth scripts are in the image under `/isaac-sim/standalone_examples/api/isaacsim.sensors.experimental.rtx/`.\n\n```\n# 1. 5 frames, warm or cold cache: no GMO frame is printed\n/isaac-sim/python.sh .../inspect_lidar_gmo.py --test\n\n# 2. fresh container with no cache volume mounted: gives up after 600 frames\n/isaac-sim/python.sh .../export_point_cloud.py --headless --max-frames 600 --output-file /tmp/pc.npz\n```\n\nThe relevant loops in the scripts are:\n\n```python\n# inspect_lidar_gmo.py, around line 208\nwhile simulation_app.is_running() and (not args.test or frame_count < 5):\n    simulation_app.update()\n    frame_count += 1\n\n# export_point_cloud.py, around lines 139-143\n    if args.max_frames > 0 and frames_waited >= args.max_frames:\n        print(f\"No valid point cloud received after {frames_waited} simulation frames.\")\n        break\n    simulation_app.update()\n```\n\n### Expected\n\nThe examples either produce data in `--test` mode / with the suggested `--max-frames`, or the example docstring and the RTX sensor documentation state that data may take thousands of updates (and minutes with a cold cache) to appear in headless mode, and recommend waiting until `numElements > 0` (and `scanComplete` where relevant).\n\n### Actual\n\n```\ninspect_lidar_gmo.py --test  -> 0 \"Frame ...\" blocks printed\nexport_point_cloud.py --headless --max-frames 600 (cold cache) -> \"No valid point cloud received after 600 simulation frames.\"\nexport_point_cloud.py --headless --max-frames 6000 -> \"Saved 258619 points\" after about 6.5 minutes of wall time\n```\n\nThe same `--max-frames 600` command succeeded when the cache directories (`/isaac-sim/.cache`, `/isaac-sim/.nv/ComputeCache`) were persisted from an earlier run.\n\nA related pitfall in the same setup: with a bind-mounted host directory for the cache that the container user cannot write to, the app starts and the sensors return nothing; the log contains `Failed to initialize rtx::shaderdb::ContextManager`, which is the only hint.\n\n### Request\n\nDocument the warm-up behaviour for headless RTX lidar (and the cache volume advice) in the RTX sensor docs and example docstrings, make `--test` in `inspect_lidar_gmo.py` wait for a first non-empty frame (or fail loudly), and consider logging a one-time message when a lidar render product has produced no data after N updates.\n\n### Related\n\n- GitHub #110 (closed): \"Cannot retrieve RTX lidar data using headless Python script\" (an earlier cause, `skipDroppingInvalidPoints`, fixed in 5.1).\n- GitHub #712 (closed): silent `numElements == 0` GMO stream.\n- NVIDIA forum topic 291642, \"RTX Lidar in Headless mode: No data is being read\".\n\n### Not verified\n\nOther lidar configs and GPUs; how much of the delay is shader compilation versus lidar pipeline start-up; whether a GUI run behaves the same.\n",
+      "created_at": "2026-11-29T05:40:15Z",
+      "html_url": "https://github.com/isaac-sim/IsaacSim/issues/959",
+      "id": "isaac-sim/IsaacSim#959",
+      "issue_number": 959,
+      "labels": [
+        "isaac-sim-sensors",
+        "isaac-sim-v6-2-0"
+      ],
+      "repository": "isaac-sim/IsaacSim",
+      "surface_sha256": "a9504ee0d2aa6eb0e876c0a73df04238932e675659013bd343cb0b9fa1eb691f",
+      "title": "Official RTX lidar standalone examples return no data when run headless; the long warm-up is not documented"
+    },
+    {
+      "author_login": "ycpss91255",
+      "body": "### Description\n\nIsaac Sim exposes physics-side sensors (IMU, joint state) and RTX render-side sensors (camera, RTX lidar), but there is no documented way to know which physics step a render-side sample belongs to, and no API to align them. In a controlled experiment, IMU and joint-state timestamps always equal the simulation time, while camera and lidar samples lag it by a variable number of physics steps that depends on how the application is driven. We could not find documentation of this, or of the intended way to timestamp or align samples from the two groups (for example for sensor fusion or for a ROS bridge that stamps messages).\n\nThis is a documentation / feature request: a statement of the guarantees (and non-guarantees), and ideally a supported way to read the sim time that a camera frame or lidar scan represents.\n\n### Environment\n\n- Isaac Sim 6.2.0.1 (`nvcr.io/nvidia/isaac-sim:6.2.0.1`), headless, Ubuntu 24.04 host, NVIDIA RTX GPU, PhysX, physics dt 1/60 s\n\n### Method\n\nA dynamic wall moves at a constant 0.6 m/s (0.01 m per physics step, gravity off). Its position is a known function of simulation time, so the measured distance from the RTX camera (`distance_to_image_plane`) and from the RTX lidar (`generic-model-output`, `Example_Solid_State`) can be decoded back into the sim time of the state each sensor actually saw. IMU and joint-state samples carry their own `time` and `physics_step` fields. Each iteration advances one step; 30 warm-up iterations, then 200 recorded, two runs per driver. The full script is at the end of this issue.\n\n### Results\n\n| Driver (one iteration) | IMU / joint `time` equals sim time | Camera lag (physics steps) | RTX lidar |\n|---|---|---|---|\n| `simulation_app.update()` | 200 of 200 | 1 to 3 steps, 17 to 25 repeated frames per 200 | 34 new GMO per 200 steps |\n| `SimulationManager.step()` then `RenderingManager.render()` | 200 of 200 | 1 step in 194 to 198 of 200 | 34 new GMO per 200 steps |\n| `rep.orchestrator.step(rt_subframes=1, pause_timeline=False, delta_time=1/60)` | 200 of 200 | 0 or 1 (the split differs between two runs: 106 zeros in one run, 5 in the other) | all 200 empty (see the separate orchestrator/lidar report) |\n\n- The RTX lidar GMO updates only every 6 physics steps. Its `timestampNs` is the scan start. At the moment of reading, the lidar scene content lags sim time by 4 to 11 steps (about 67 to 183 ms) when driven by `simulation_app.update()` or by `SimulationManager.step()` plus `RenderingManager.render()`.\n- `omni.timeline.get_timeline_interface().get_current_time()` is behind the simulation time by 2 physics steps in every iteration of every run.\n- Increasing `rt_subframes` to 4 or 16 for `rep.orchestrator.step` did not make the camera lag exactly 0 (194 of 200 and 196 of 200 iterations were still lag 1).\n- `RenderingManager` NEW_FRAME events per iteration vary (0 to 5 under `simulation_app.update()`), so a render does not map one-to-one to a physics step either.\n\n### Expected\n\nDocumentation in the sensor / replicator sections that states: (1) which sensors are sampled at the physics step and which at render time, (2) whether a render-side sample has a defined sim time and how to obtain it, (3) the expected lag range for each driving method, and (4) the recommended way to align physics-side and render-side data. If an API exists for the sim time of a camera frame or lidar scan, a pointer to it. If not, this is a feature request for one.\n\n### Actual\n\nWe found no statement of these guarantees. Related but narrower reports: #672 (closed, RTX lidar `timestamp` lag vs simulation time, reported as not reproducible from 6.0.1) and #933 (open, `rep.orchestrator.step()` takes four application updates).\n\n### Not verified\n\nNewton, multiple cameras or lidars, other lidar configurations, the cause of the run-to-run difference in the orchestrator camera lag, and whether the lidar scene content corresponds to the middle of the scan (a guess, not measured).\n\n### Full script (`timing.py`)\n\nRun inside the container as `/isaac-sim/python.sh timing.py --mode {app_update,manual,orchestrator} --steps 200 --warmup 30 --out out.json`. Camera lag in physics steps is the difference between the decoded sim time (`cam_t`, `lidar_t`) and the sim time at read.\n\n<details>\n<summary>timing.py</summary>\n\n```python\n\"\"\"Cross-sensor timing experiment (official Isaac Sim 6.2 API only).\n\nScene: a physics-driven wall (gravity off, constant velocity v along +X) is seen by an RTX\ncamera (distance_to_image_plane) and an RTX lidar (generic-model-output).  Wall position is a\nknown function of simulation time, so decoding the measured range gives the SIM TIME of the\nstate each render sensor actually captured.  IMU / JointState (physics sensors) carry their own\n'time' stamp.  Compare all of them per iteration.\n\nUsage (inside the isaac-sim container):\n  /isaac-sim/python.sh timing.py --mode {app_update,manual,orchestrator} --steps 200 --out out.json\n\"\"\"\nimport argparse\nimport json\nimport sys\n\nparser = argparse.ArgumentParser()\nparser.add_argument(\"--mode\", default=\"app_update\", choices=[\"app_update\", \"manual\", \"orchestrator\"])\nparser.add_argument(\"--steps\", type=int, default=200)\nparser.add_argument(\"--warmup\", type=int, default=30)\nparser.add_argument(\"--rt\", type=int, default=1, help=\"rt_subframes for orchestrator mode\")\nparser.add_argument(\"--out\", default=\"timing_out.json\")\nargs, _ = parser.parse_known_args()\n\nfrom isaacsim import SimulationApp\n\nsimulation_app = SimulationApp({\"headless\": True})\n\nimport carb\nimport functools\nprint = functools.partial(print, flush=True)\nprint('MARK imports start')\nimport numpy as np\nimport omni.kit.app\nimport omni.replicator.core as rep\nimport omni.timeline\nimport isaacsim.core.experimental.utils.app as app_utils\nimport isaacsim.core.experimental.utils.stage as stage_utils\nfrom isaacsim.core.experimental.objects import Cube, DistantLight, GroundPlane\nfrom isaacsim.core.experimental.prims import Articulation\nfrom isaacsim.core.rendering_manager import RenderingEvent, RenderingManager\nfrom isaacsim.core.simulation_manager import SimulationManager\nfrom isaacsim.sensors.experimental.physics import IMU, IMUSensor, JointStateSensor\nfrom isaacsim.sensors.experimental.rtx import (CameraSensor, Lidar, LidarSensor, RtxCamera,\n                                               parse_generic_model_output_data)\nfrom isaacsim.storage.native import get_assets_root_path\nfrom pxr import Gf, PhysxSchema, UsdPhysics\nimport omni.usd\n\nDT = 1.0 / 60.0\nV = 0.6          # wall speed m/s  (0.01 m per physics step)\nX0 = 3.0         # wall centre x at t=0\nHALF_T = 0.1     # measured by calib.py: experimental Cube(size default) scaled 0.1 -> face at X0-0.1\nCAM_Z = 1.5\nFACE0 = X0 - HALF_T  # front face x at t=0\n\nprint('MARK stage')\nstage_utils.create_new_stage()\nSimulationManager.set_physics_dt(DT)\nGroundPlane(\"/World/GroundPlane\")\nDistantLight(\"/World/Light\").set_intensities(1000)\n\n# wall: dynamic rigid body, no gravity, constant velocity\nwall = Cube(\"/World/Wall\", positions=np.array([X0, 0.0, CAM_Z]), scales=np.array([0.1, 10.0, 1.0]))\nstage = omni.usd.get_context().get_stage()\nwp_ = stage.GetPrimAtPath(\"/World/Wall\")\nUsdPhysics.CollisionAPI.Apply(wp_)\nrb = UsdPhysics.RigidBodyAPI.Apply(wp_)\nrb.CreateVelocityAttr(Gf.Vec3f(V, 0, 0))\nUsdPhysics.MassAPI.Apply(wp_).CreateMassAttr(1.0)\nPhysxSchema.PhysxRigidBodyAPI.Apply(wp_).CreateDisableGravityAttr(True)\n\n# robot (official asset) for IMU + joint state, parked out of the sensors' view\nprint('MARK assets')\nroot = get_assets_root_path()\nstage_utils.add_reference_to_stage(usd_path=root + \"/Isaac/Robots/NVIDIA/Jetbot/jetbot.usd\", path=\"/World/Robot\")\nstg = omni.usd.get_context().get_stage()\nart_root, body = None, None\nfor p in stg.Traverse():\n    ps = p.GetPath().pathString\n    if not ps.startswith(\"/World/Robot\"):\n        continue\n    if art_root is None and p.HasAPI(UsdPhysics.ArticulationRootAPI):\n        art_root = ps\n    if body is None and p.HasAPI(UsdPhysics.RigidBodyAPI):\n        body = ps\nprint(\"MARK discovered\", art_root, body)\nrobot = Articulation(art_root, positions=np.array([[0.0, -15.0, 0.3]]), reset_xform_op_properties=True)\nprint(\"MARK dofs\", robot.dof_names)\nimu = IMUSensor(IMU.create(body + \"/imu_sensor\", translations=np.array([[0.0, 0.0, 0.0]])))\njsens = JointStateSensor(art_root)\n\n# RTX camera + lidar looking +X\nq = np.array([0.5, 0.5, -0.5, -0.5])\ncam = RtxCamera(\"/World/camera\", translations=np.array([0.0, 0.0, CAM_Z]), orientations=q)\nRES = (120, 160)\ncsensor = CameraSensor(cam, resolution=RES, annotators=[\"distance_to_image_plane\"])\nlidar = Lidar.create(\"/World/lidar\", config=\"Example_Solid_State\",\n                     translations=np.array([0.0, 0.0, CAM_Z]), aux_output_level=\"BASIC\")\nlsensor = LidarSensor(lidar, annotators=[\"generic-model-output\"])\n\nrender_events = []\nRenderingManager.register_callback(RenderingEvent.NEW_FRAME,\n                                   callback=lambda ev: render_events.append(SimulationManager.get_num_physics_steps()))\npost_phys = []\nSimulationManager.register_callback(lambda dt, ctx: post_phys.append(\n    (SimulationManager.get_num_physics_steps(), SimulationManager.get_simulation_time())),\n    __import__(\"isaacsim.core.simulation_manager\", fromlist=[\"IsaacEvents\"]).IsaacEvents.POST_PHYSICS_STEP)\n\nwheel_idx = list(range(robot.num_dofs))\ntimeline = omni.timeline.get_timeline_interface()\napp = omni.kit.app.get_app()\nprint('MARK play')\napp_utils.play()\n\n\ndef advance():\n    if args.mode == \"app_update\":\n        simulation_app.update()\n    elif args.mode == \"manual\":\n        SimulationManager.step()\n        RenderingManager.render()\n    else:\n        rep.orchestrator.step(rt_subframes=args.rt, pause_timeline=False, delta_time=DT)\n\n\ndef decode_cam():\n    d, _ = csensor.get_data(\"distance_to_image_plane\")\n    if d is None:\n        return None\n    a = d.numpy()\n    c = float(a[RES[0] // 2, RES[1] // 2, 0])\n    return c if np.isfinite(c) and c > 0 else None\n\n\ngmo_fields = {}\ndef _sc(v):\n    try:\n        return float(v)\n    except Exception:\n        return None\n\n\ndef decode_lidar():\n    \"\"\"Return (wall_x or None, diag dict).\"\"\"\n    raw, info = lsensor.get_data(\"generic-model-output\")\n    if raw is None:\n        return None, {\"raw\": None}\n    gmo = parse_generic_model_output_data(raw)\n    if not gmo_fields:\n        gmo_fields[\"fields\"] = [n for n in dir(gmo) if not n.startswith(\"_\")]\n    diag = dict(n=int(gmo.numElements), ts_ns=_sc(gmo.timestampNs), frame_start=_sc(gmo.frameStart),\n                frame_end=_sc(gmo.frameEnd), frame_id=_sc(gmo.frameId), scan_idx=_sc(gmo.scanIdx),\n                scan_complete=bool(gmo.scanComplete))\n    if gmo.numElements == 0:\n        return None, diag\n    x, y, z = np.asarray(gmo.x), np.asarray(gmo.y), np.asarray(gmo.z)\n    diag.update(xmin=float(x.min()), xmax=float(x.max()), ymin=float(y.min()), ymax=float(y.max()),\n                zmin=float(z.min()), zmax=float(z.max()))\n    # Solid-state GMO here is SPHERICAL: x=azimuth[deg], y=elevation[deg], z=range[m] (see diag ranges)\n    m = (np.abs(x) < 3.0) & (np.abs(y) < 3.0)\n    diag[\"n_sel\"] = int(m.sum())\n    diag[\"coords_type\"] = str(gmo.elementsCoordsType)\n    if m.sum() < 5:\n        return None, diag\n    return float(np.median(z[m])), diag\n\n\nrows = []\nprint('MARK loop')\nfor k in range(args.warmup + args.steps):\n    n_phys_before = SimulationManager.get_num_physics_steps()\n    n_render_before = len(render_events)\n    n_upd_before = app.get_update_number()\n    advance()\n    n_phys = SimulationManager.get_num_physics_steps()\n    sim_t = SimulationManager.get_simulation_time()\n    im = imu.get_data()\n    js = jsens.get_data()\n    dc = decode_cam()\n    dl, ldiag = decode_lidar()\n    wall_pos = wall.get_world_poses()[0].numpy()[0]\n    print('K', k, dc, dl)\n    rows.append(dict(\n        k=k, phys_before=n_phys_before, phys_after=n_phys, sim_time=sim_t,\n        d_phys=n_phys - n_phys_before, d_render=len(render_events) - n_render_before,\n        d_update=app.get_update_number() - n_upd_before,\n        imu_time=im[\"time\"], imu_step_field=im[\"physics_step\"],\n        js_time=js[\"time\"], js_step_field=js[\"physics_step\"], js_valid=js[\"is_valid\"],\n        cam_depth=dc, lidar_x=dl, lidar_diag=ldiag,\n        cam_t=None if dc is None else (dc + 0.0 - FACE0) / V,\n        lidar_t=None if dl is None else (dl - FACE0) / V,\n        wall_x_usd=float(wall_pos[0]), tl_time=timeline.get_current_time(),\n    ))\n\napp_utils.stop()\njson.dump(dict(mode=args.mode, dt=DT, v=V, face0=FACE0, gmo=gmo_fields, rows=rows,\n               n_render_events=len(render_events), n_post_phys=len(post_phys)), open(args.out, \"w\"))\nprint(\"DONE\", args.mode, len(rows))\nsimulation_app.close()\n\n```\n\n</details>\n",
+      "created_at": "2026-11-29T05:40:17Z",
+      "html_url": "https://github.com/isaac-sim/IsaacSim/issues/960",
+      "id": "isaac-sim/IsaacSim#960",
+      "issue_number": 960,
+      "labels": [
+        "isaac-sim-sensors",
+        "isaac-sim-v6-2-0"
+      ],
+      "repository": "isaac-sim/IsaacSim",
+      "surface_sha256": "99afe3edddd1cd4b32cc687e85d2ce3641a8076c097fbf0f706ac3d7a951b82e",
+      "title": "No documentation or API for aligning physics-step sensors (IMU, joints) with RTX camera and lidar samples"
+    },
+    {
+      "author_login": "sylvesterkaczmarek",
+      "body": "[written by AI]\n\n### Description\n`Xacro.describe()` raises `AttributeError` when mappings contain ordinary strings or sequences of substitutions, even though those are supported by `perform()`. With no mappings, the path is shown as a Python object representation rather than the path text.\n\n### ROS Distro\nJazzy (isolated upstream launch Python dependencies)\n\n### OS and version\nmacOS, Python 3.12; no running ROS nodes required.\n\n### Source or binary build?\nSource, main (5399d2990c1836fbb4ec9b77d08b9d6cb10b3a4b).\n\n### Steps to Reproduce\n```python\nfrom moveit_configs_utils.substitutions import Xacro\n\nXacro(\"robot.urdf.xacro\", mappings={\"name\": \"robot\"}).describe()\n```\n\n### Expected behavior\nReturn a readable description of the file path and mappings.\n\n### Actual behavior\n`AttributeError: 'str' object has no attribute 'describe'`. Reproduced with a regression test using the actual Jazzy launch Python package.\n",
+      "created_at": "2026-11-29T00:55:38Z",
+      "html_url": "https://github.com/moveit/moveit2/issues/4007",
+      "id": "moveit/moveit2#4007",
+      "issue_number": 4007,
+      "labels": [],
+      "repository": "moveit/moveit2",
+      "surface_sha256": "95f760fafc19bc2b16f288deda250b436990c5b8f2b49cec91f218d13fc5d740",
+      "title": "Xacro.describe fails on literal and mixed substitution mappings"
+    },
+    {
+      "author_login": "sylvesterkaczmarek",
+      "body": "[written by AI]\n\n### Description\n`MoveItConfigs.to_dict()` hard-codes `robot_description_planning` when combining Pilz Cartesian and joint limits. A custom robot-description parameter name raises a KeyError. Even with the default namespace, converting the configuration mutates the stored joint limits.\n\n### Steps to reproduce\n```python\nfrom moveit_configs_utils import MoveItConfigs\nc = MoveItConfigs(\n    joint_limits={\"custom_planning\": {\"joint_limits\": {}}},\n    pilz_cartesian_limits={\"custom_planning\": {\"cartesian_limits\": {\"max_trans_vel\": 0.5}}},\n)\nc.to_dict()\n```\n\n### Expected behavior\nCombine the limit dictionaries under their configured namespace without modifying the original config.\n\n### Actual behavior\n`KeyError: 'robot_description_planning'`. The default namespace also changes the original joint limits dictionary; Cartesian-only configurations raise KeyError.\n\n### Environment\nSource: main at 5399d2990c1836fbb4ec9b77d08b9d6cb10b3a4b. Reproduced on macOS with Python 3.12 and Jazzy launch Python dependencies.\n",
+      "created_at": "2026-11-29T01:00:08Z",
+      "html_url": "https://github.com/moveit/moveit2/issues/4011",
+      "id": "moveit/moveit2#4011",
+      "issue_number": 4011,
+      "labels": [],
+      "repository": "moveit/moveit2",
+      "surface_sha256": "1ed4060689b58c41d39e4a7389a15fc0e98ca01f2c3d5f4968d6f52753580239",
+      "title": "Pilz Cartesian limits merge fails with custom robot description namespace"
+    },
+    {
+      "author_login": "sylvesterkaczmarek",
+      "body": "[written by AI]\n\n### Description\n`MoveItConfigsBuilder.to_dict()` updates the underlying ParameterBuilder dictionary in place. After one full conversion, `to_dict(include_moveit_configs=False)` incorrectly includes generated MoveIt parameters.\n\n### Steps to reproduce\nUsing an existing robot MoveIt config package:\n```python\nfrom moveit_configs_utils import MoveItConfigsBuilder\nbuilder = MoveItConfigsBuilder(\"moveit_resources_panda\")\nbuilder.parameter(\"custom\", 42)\nbuilder.to_dict()\nassert builder.to_dict(include_moveit_configs=False) == {\"custom\": 42}\n```\n\n### Expected behavior\nThe opt-out call returns only explicitly loaded ParameterBuilder parameters.\n\n### Actual behavior\nIt also returns generated robot descriptions, pipelines, joint limits and other MoveIt parameters. Mutating the returned top-level dictionary can also modify builder state.\n\n### Environment\nSource: main at 5399d2990c1836fbb4ec9b77d08b9d6cb10b3a4b. Reproduced with a minimal test configuration on macOS, Python 3.12 and Jazzy launch Python dependencies.\n",
+      "created_at": "2026-11-29T01:00:09Z",
+      "html_url": "https://github.com/moveit/moveit2/issues/4012",
+      "id": "moveit/moveit2#4012",
+      "issue_number": 4012,
+      "labels": [],
+      "repository": "moveit/moveit2",
+      "surface_sha256": "3b0d01de10c4e89f35879a3bcccfa7187d93e7d9e86646575309416676df430a",
+      "title": "MoveItConfigsBuilder.to_dict leaks generated parameters into opt-out calls"
+    },
+    {
+      "author_login": "sylvesterkaczmarek",
+      "body": "[written by AI]\n\n### Description\n`MoveItConfigsBuilder` splits the saved `xacro_args` string in `.setup_assistant` on literal spaces. This breaks valid quoted arguments containing spaces and tab-separated arguments.\n\n### Reproduction\nSave `xacro_args: 'robot_name:=custom label:=\"two words\"'` in the URDF section of a MoveIt configuration's `.setup_assistant` file, then construct its MoveItConfigsBuilder.\n\n### Expected behavior\nPass the parsed mappings `robot_name=custom` and `label=two words` to Xacro.\n\n### Actual behavior\nConstruction raises ValueError while creating the mappings dictionary.\n\n### Environment\nReproduced with main (5399d29), Python 3.12 and Jazzy launch Python dependencies.\n",
+      "created_at": "2026-11-29T01:04:34Z",
+      "html_url": "https://github.com/moveit/moveit2/issues/4015",
+      "id": "moveit/moveit2#4015",
+      "issue_number": 4015,
+      "labels": [],
+      "repository": "moveit/moveit2",
+      "surface_sha256": "d432d7729630d34d8838b07807262b8f8434047a27cda40ba8a4cfe0ea27adcb",
+      "title": "Saved Xacro arguments with quoted spaces fail in MoveItConfigsBuilder"
+    },
+    {
+      "author_login": "sylvesterkaczmarek",
+      "body": "[written by AI]\n\n### Description\n`add_debuggable_node` drops `extra_debug_args` if no base arguments are supplied, and mutates the caller's arguments list when base arguments are supplied.\n\n### Reproduction\nCall `add_debuggable_node(ld, package=\"example\", executable=\"example\", extra_debug_args=[\"--debug\"])` without `arguments`. The standard MoveGroup launch generator uses this pattern.\n\n### Expected behavior\nThe debug node receives `--debug` independently of any normal arguments, and caller-owned lists remain unchanged.\n\n### Actual behavior\nThe debug node receives no arguments. When a base list is provided, debug-only arguments are appended to that list in place.\n\n### Environment\nReproduced on main (5399d29) with Python tests capturing the Node constructor arguments.\n",
+      "created_at": "2026-11-29T01:04:35Z",
+      "html_url": "https://github.com/moveit/moveit2/issues/4016",
+      "id": "moveit/moveit2#4016",
+      "issue_number": 4016,
+      "labels": [],
+      "repository": "moveit/moveit2",
+      "surface_sha256": "28e0dc4702b6d5b06d08a02450427ccd7ffa059086703111d30f5c9db9f5a4cb",
+      "title": "add_debuggable_node drops debug-only arguments and mutates caller lists"
+    },
+    {
+      "author_login": "sylvesterkaczmarek",
+      "body": "[written by AI]\n\n### Description\nAn explicit empty Xacro mapping passed to MoveItConfigsBuilder.robot_description() is replaced by the saved mappings from .setup_assistant. This makes it impossible to request the Xacro defaults with an empty mapping.\n\n### Reproduction\nConfigure a Xacro argument with a default, save a different value for that argument in .setup_assistant, and call builder.robot_description(mappings={}). The saved value is used instead of the default.\n\n### Expected behavior\nOnly mappings=None should use the saved mappings. An explicitly supplied dictionary should be honored.\n\n### Environment\nReproduced on main (5399d29) with Python 3.12 and Jazzy launch Python dependencies.\n",
+      "created_at": "2026-11-29T01:09:02Z",
+      "html_url": "https://github.com/moveit/moveit2/issues/4019",
+      "id": "moveit/moveit2#4019",
+      "issue_number": 4019,
+      "labels": [],
+      "repository": "moveit/moveit2",
+      "surface_sha256": "72003114ec7925baa1c143bdc03dc362476cba24fd968c9e7e85790668c02a43",
+      "title": "Explicit empty Xacro mappings are replaced by saved arguments"
+    },
+    {
+      "author_login": "sylvesterkaczmarek",
+      "body": "[written by AI]\n\n### Description\nAutomatic planner and controller discovery accepts malformed filenames because the regular expressions use an unescaped dot in the YAML extension and allow empty names.\n\n### Reproduction\nPlace valid_planning.yaml and bogus_planning-yaml in a configuration package, then call planning_pipelines(load_all=False). Similarly, place valid_controllers.yaml and bogus_controllers-yaml in the config directory and call trajectory_execution().\n\n### Expected behavior\nOnly files with nonempty names and literal _planning.yaml or _controllers.yaml suffixes should be discovered.\n\n### Actual behavior\nThe bogus files produce nonexistent planner paths or spurious controller selection ambiguity. Files named _planning.yaml and _controllers.yaml also cause failures.\n\n### Environment\nReproduced on main (5399d29), Python 3.12 and Jazzy launch Python dependencies.\n",
+      "created_at": "2026-11-29T01:09:06Z",
+      "html_url": "https://github.com/moveit/moveit2/issues/4020",
+      "id": "moveit/moveit2#4020",
+      "issue_number": 4020,
+      "labels": [],
+      "repository": "moveit/moveit2",
+      "surface_sha256": "e45d57847bb2839108d1af32d4a248f24bdc7f37d20ba65a3d7b446e2bbbfaad",
+      "title": "Configuration discovery accepts malformed planner and controller filenames"
+    },
+    {
+      "author_login": "sylvesterkaczmarek",
+      "body": "[written by AI]\n\n### Description\nImporting the PS4 DualShock Python client on Python 3.11+ fails because PS4DualShock uses mutable dataclass instances as field defaults. On older Python versions, those defaults are shared between configurations. The teleop constructor also shares a default configuration across instances.\n\n### Reproduction\n```python\nfrom moveit.servo_client.devices.ps4_dualshock import PS4DualShock\n```\n\n### Expected behavior\nThe module imports successfully and each default configuration owns its axis/button mappings.\n\n### Actual behavior\n`ValueError: mutable default <class '...DualShockAxes'> for field Axes is not allowed: use default_factory`.\n\n### Environment\nReproduced at main (5399d29) using Python 3.12 with ROS imports stubbed for isolated testing. No robot or running ROS node is needed to reproduce the dataclass failure.\n",
+      "created_at": "2026-11-29T01:14:48Z",
+      "html_url": "https://github.com/moveit/moveit2/issues/4023",
+      "id": "moveit/moveit2#4023",
+      "issue_number": 4023,
+      "labels": [],
+      "repository": "moveit/moveit2",
+      "surface_sha256": "de39149cf58971abdb2f833f434a75b05e16aa0f2f7aca740ac86246471c9482",
+      "title": "PS4 DualShock client fails to import on Python 3.11 and newer"
+    },
+    {
+      "author_login": "sylvesterkaczmarek",
+      "body": "[written by AI]\n\n### Description\n`get_launch_params_filepaths()` returns an error message as a filename when a trailing `--params-file` lacks a value. It also accepts another option or an empty string as the path. The resulting invalid paths are forwarded to ROS when constructing MoveItPy.\n\n### Reproduction\n```python\nfrom moveit.utils import get_launch_params_filepaths\nget_launch_params_filepaths([\"--params-file\"])\nget_launch_params_filepaths([\"--params-file\", \"--ros-args\"])\n```\n\n### Expected behavior\nReject missing values with a clear exception.\n\n### Actual behavior\nReturn an invalid filename (an error-message string or command-line option).\n\n### Environment\nReproduced at main (5399d29) with Python 3.12.\n",
+      "created_at": "2026-11-29T01:14:49Z",
+      "html_url": "https://github.com/moveit/moveit2/issues/4024",
+      "id": "moveit/moveit2#4024",
+      "issue_number": 4024,
+      "labels": [],
+      "repository": "moveit/moveit2",
+      "surface_sha256": "ec6260d83e483b80d268db4013e6ef54e98c4984fd49e10753136fd57a117ccc",
+      "title": "Missing --params-file values become invalid paths in MoveItPy"
+    },
+    {
+      "author_login": "sylvesterkaczmarek",
+      "body": "[written by AI]\n\n### Description\nThe Python Policy activation service changes the policy's active state but returns the default unsuccessful SetBool response.\n\n### Reproduction\nCall the activation service with either true or false. The internal state changes to the requested value, but the response's success field remains false.\n\n### Expected behavior\nA successful state change returns success=true.\n\n### Environment\nReproduced at main (5399d29), using isolated Python 3.12 tests with ROS imports stubbed locally.\n",
+      "created_at": "2026-11-29T01:19:19Z",
+      "html_url": "https://github.com/moveit/moveit2/issues/4027",
+      "id": "moveit/moveit2#4027",
+      "issue_number": 4027,
+      "labels": [],
+      "repository": "moveit/moveit2",
+      "surface_sha256": "623c581397dd4689cdea9ad3ffbbe5ef5a6ccc6db6c06cea12ebbaf8088c4d5e",
+      "title": "Policy activation service returns failure after changing state"
+    },
+    {
+      "author_login": "sylvesterkaczmarek",
+      "body": "[written by AI]\n\n### Description\nThe IKFast COLLADA rounding script hard-codes the COLLADA 1.5 namespace. Valid COLLADA 1.4.1 documents are copied without rounding, and unsupported namespaces silently succeed.\n\n### Reproduction\nRun round_collada_numbers.py input.dae output.dae 2 with an input containing a translate element in the COLLADA 1.4 namespace (http://www.collada.org/2005/11/COLLADASchema), for example 1.23456 2.98765 3.0.\n\n### Expected behavior\nRound the translation to 1.23 2.99 3.0, as for COLLADA 1.5. Reject unsupported documents with an error.\n\n### Actual behavior\nThe script exits successfully but the original precision remains unchanged.\n\n### Environment\nReproduced at main (5399d29), Python 3.12 and lxml.\n",
+      "created_at": "2026-11-29T01:19:20Z",
+      "html_url": "https://github.com/moveit/moveit2/issues/4028",
+      "id": "moveit/moveit2#4028",
+      "issue_number": 4028,
+      "labels": [],
+      "repository": "moveit/moveit2",
+      "surface_sha256": "0b84f33c50553f78907379b49e663e58e8b9a41d8143cd5f847307c5f035ff92",
+      "title": "IKFast COLLADA rounding silently skips COLLADA 1.4 documents"
+    }
+  ],
+  "post_activation_issue_identities_observed": 944,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-11-29T08:40:30Z",
+  "schema_version": 1
+}
