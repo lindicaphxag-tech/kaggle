@@ -14110,6 +14110,28 @@
       "source": "inbox/FIRST_SEEN_20261129T084030Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "0b84f33c50553f78907379b49e663e58e8b9a41d8143cd5f847307c5f035ff92"
+    },
+    {
+      "created_at": "2026-11-29T08:46:08Z",
+      "first_frozen_at": "2026-11-29T09:24:03Z",
+      "id": "isaac-sim/IsaacSim#961",
+      "issue_number": 961,
+      "prediction_deadline_at": "2026-11-29T15:24:03Z",
+      "repository": "isaac-sim/IsaacSim",
+      "source": "inbox/FIRST_SEEN_20261129T092403Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "740609bda62fd5ee3129fd5e046aeec6bd06ca44d298f294b2149f01a9a1bb3f"
+    },
+    {
+      "created_at": "2026-11-29T08:47:33Z",
+      "first_frozen_at": "2026-11-29T09:24:03Z",
+      "id": "isaac-sim/IsaacSim#962",
+      "issue_number": 962,
+      "prediction_deadline_at": "2026-11-29T15:24:03Z",
+      "repository": "isaac-sim/IsaacSim",
+      "source": "inbox/FIRST_SEEN_20261129T092403Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "6c27f494adfc8b14b3f216b3a575c601c49d81e86fe0a037a45812e252e3eccb"
     }
   ]
 }
