@@ -1,0 +1,57 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 3,
+  "new_candidates": [
+    {
+      "author_login": "kalanos-rdq",
+      "body": "### \ud83d\udcda The doc issue\n\nThe data preparation guide covers format requirements but has no step for checking recording quality, such as frozen camera frames, before launching a GPU job. We build Kalanos, an open-source robotics dataset checker.\n\n### Suggest a potential alternative/fix\n\nWould a short, optional CPU-only preflight example fit in `getting_started/data_preparation.md`?\n\nWe tested NVIDIA\u2019s [five-episode `cube_to_bowl_5` example](https://github.com/NVIDIA/Isaac-GR00T/tree/708617f5716c63fc0a327391492ea2b91977ae90/demo_data/cube_to_bowl_5) with Kalanos 0.10.3 using `vision-imitation-v1 --tier full`. In a separate local copy, we held the wrist-camera view for eight seconds in episode `000000`, preserving frame count and timestamps. The untouched wrist stream had **0.00% frozen frames**; the modified stream had **42.08%**. Kalanos flagged episode `000000` for review, with a **7.97 s** longest wrist freeze.\n\nWe compared the frozen-frame result only. The lossless re-encode also triggered a high-bitrate warning. The modified copy was for the checker comparison only; we didn\u2019t test whether the NVIDIA loader could read it, and we didn\u2019t run training. NVIDIA\u2019s original files were unchanged. This tests one known injected fault, not how common faults are in the original data.\n\n**Reproduce:** [Pinned script, commands, and report hashes](https://gist.github.com/kalanos-rdq/ec76ea30c55a219a5988e8ef5f87e84b/2c780c4f3543ab74afdc0515e37a607c3cd6c225).\n\nIf this fits, we\u2019d be happy to draft the note, with no changes to the loader or trainer.",
+      "created_at": "2026-11-30T22:53:55Z",
+      "html_url": "https://github.com/NVIDIA/Isaac-GR00T/issues/827",
+      "id": "NVIDIA/Isaac-GR00T#827",
+      "issue_number": 827,
+      "labels": [
+        "documentation"
+      ],
+      "repository": "NVIDIA/Isaac-GR00T",
+      "surface_sha256": "bb0db95b25a1ec1199f0a64480a68f09d7ba0df3b6420e0a0e185e50549b5a88",
+      "title": "Optional dataset preflight example for the GR00T fine-tuning docs"
+    },
+    {
+      "author_login": "sherm1",
+      "body": "`AddMultibodyPlantConstraints()` is nearly an assembler for a plant whose constraints aren't satisfied yet, such as one with automatically modeled loops: add its constraints plus a quadratic cost toward the starting q, and solve. Three things keep it from serving that way, which is why the `four_bar_unassembled` example (#25300) carries its own weld-only `AssembleWelds()`:\n\n1. **Welds are exact.** Each weld becomes a `PositionConstraint` with equal bounds plus an `OrientationConstraint` with \u03b8 = 0, whose gradient is zero where it is satisfied. On the unassembled four-bar, IPOPT converges but closes the loop's angle only to about 3e-5 rad (`AssembleWelds()` gets 2e-6), and NLopt fails. An option to impose weld, ball, and distance constraints within a tolerance would fix this.\n2. **Active status is ignored.** Constraints deactivated with `SetConstraintActiveStatus()` are imposed anyway.\n3. **Tendon constraints throw.**\n\nWith those fixed, `AssembleWelds()` could become a thin wrapper that satisfies every kind of constraint and needs no internal API (today it uses `get_weld_constraint_specs()`).\n",
+      "created_at": "2026-11-30T21:23:10Z",
+      "html_url": "https://github.com/RobotLocomotion/drake/issues/25319",
+      "id": "RobotLocomotion/drake#25319",
+      "issue_number": 25319,
+      "labels": [
+        "type: feature request",
+        "component: planning and control"
+      ],
+      "repository": "RobotLocomotion/drake",
+      "surface_sha256": "17c1c895bb9ed1f23e6019cd387b4397523f0a0cbf5d7c3ca292134fa98a3436",
+      "title": "AddMultibodyPlantConstraints() can't yet serve as an assembler"
+    },
+    {
+      "author_login": "stock-code",
+      "body": "`merge` with the default `concatenate_videos=true` writes wrong video timestamps when the input videos use different time bases. Every frame after the first input fails to load. `delete_episodes` is one way to get there: it rewrites the video with a 1/90000 time base, while recorded videos use 1/15360.\n\n### Repro (lerobot 0.7.0, one dataset recorded with `lerobot-record`, 10 episodes, one camera)\n\n```bash\nlerobot-edit-dataset --repo_id=local/A --root=A --operation.type=delete_episodes \\\n  --operation.episode_indices=\"[0]\" --new_repo_id=local/A_del --new_root=A_del\n\nlerobot-edit-dataset --operation.type=merge --operation.repo_ids=\"[local/A, local/A_del]\" \\\n  --operation.roots=\"[A, A_del]\" --new_repo_id=local/M --new_root=M\n```\n\nThen `LeRobotDataset(\"local/M\", root=\"M\")[i]` for the first frame of episode 10 (the first from `A_del`):\n\n```\nOne or several query timestamps unexpectedly violate the tolerance (tensor([957.4589]) >= tolerance_s=0.0001)\n```\n\nEpisodes 0-9 load fine.\n\n### What the files look like\n\n| video | time_base | frames | duration |\n|---|---|---|---|\n| `A` (recorded) | 1/15360 | 5911 | 197.0 s |\n| `A_del` (after `delete_episodes`) | 1/90000 | 5320 | 177.3 s |\n| `M` (merged) | 1/15360 | 11231 | **2193.6 s** (expected ~374 s) |\n\nThe frame count is right; only the timestamps are off. At the boundary in `M`, packet pts jump from `8283136` to `48537000`. That is `A_del`'s 1/90000 ticks written unchanged into a 1/15360 stream. The episode metadata (`from_timestamp`/`to_timestamp`) is correct, so the decoder looks for 539.3 s and finds ~3160 s.\n\n### Where\n\n`concatenate_video_files` (`datasets/video_utils.py`) sets each output stream's `time_base` from the first input and muxes packets from the concat demuxer as-is, with no rescale when a later file has a different time base. The optional `compatibility_check` compares size, fps, codec and pix_fmt, but not time_base. Same code on `main` today.\n\n### Possible fixes\n- rescale packet pts/dts to the output stream's time base before muxing (or reject mismatched time bases in the compatibility check), and/or\n- have `delete_episodes` (and other video rewrites) keep the source video's time base.\n\n### Workaround\n`--operation.concatenate_videos=false` keeps one video file per source, and the merged dataset loads correctly.\n\nRelated but different: #3883 (chunk boundaries vs `chunks_size`).\n",
+      "created_at": "2026-11-30T23:32:50Z",
+      "html_url": "https://github.com/huggingface/lerobot/issues/5576",
+      "id": "huggingface/lerobot#5576",
+      "issue_number": 5576,
+      "labels": [
+        "dataset",
+        "performance",
+        "sensors"
+      ],
+      "repository": "huggingface/lerobot",
+      "surface_sha256": "e7f6f0e4f5a03b477256d6570f924c65f779869b414775192a7dea4bed491f09",
+      "title": "edit-dataset merge: concatenated videos get wrong timestamps when inputs have different time bases"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1001,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-11-30T23:41:24Z",
+  "schema_version": 1
+}

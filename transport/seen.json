@@ -14936,6 +14936,39 @@
       "source": "inbox/FIRST_SEEN_20261130T211755Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "33841143e175c3f7052d05131757a45dd19d6b25fa9884f9d7046667efdc6f8f"
+    },
+    {
+      "created_at": "2026-11-30T22:53:55Z",
+      "first_frozen_at": "2026-11-30T23:41:24Z",
+      "id": "NVIDIA/Isaac-GR00T#827",
+      "issue_number": 827,
+      "prediction_deadline_at": "2026-12-01T05:41:24Z",
+      "repository": "NVIDIA/Isaac-GR00T",
+      "source": "inbox/FIRST_SEEN_20261130T234124Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "bb0db95b25a1ec1199f0a64480a68f09d7ba0df3b6420e0a0e185e50549b5a88"
+    },
+    {
+      "created_at": "2026-11-30T21:23:10Z",
+      "first_frozen_at": "2026-11-30T23:41:24Z",
+      "id": "RobotLocomotion/drake#25319",
+      "issue_number": 25319,
+      "prediction_deadline_at": "2026-12-01T05:41:24Z",
+      "repository": "RobotLocomotion/drake",
+      "source": "inbox/FIRST_SEEN_20261130T234124Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "17c1c895bb9ed1f23e6019cd387b4397523f0a0cbf5d7c3ca292134fa98a3436"
+    },
+    {
+      "created_at": "2026-11-30T23:32:50Z",
+      "first_frozen_at": "2026-11-30T23:41:24Z",
+      "id": "huggingface/lerobot#5576",
+      "issue_number": 5576,
+      "prediction_deadline_at": "2026-12-01T05:41:24Z",
+      "repository": "huggingface/lerobot",
+      "source": "inbox/FIRST_SEEN_20261130T234124Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "e7f6f0e4f5a03b477256d6570f924c65f779869b414775192a7dea4bed491f09"
     }
   ]
 }
