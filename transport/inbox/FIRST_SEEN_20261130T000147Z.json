@@ -1,0 +1,48 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 3,
+  "new_candidates": [
+    {
+      "author_login": "capitanemanul77-svg",
+      "body": "### Proposal\n\nA clear and concise description of the proposal. In a few sentences, describe the feature and its core capabilities.\n\n### Motivation\n\nPlease outline the motivation for the proposal. Summarize the core use cases and user problems and needs you are trying to solve.\n\nIs your feature request related to a problem? e.g.,\"I'm always frustrated when [...]\".\n\nIf this is related to another GitHub issue, please link here too.\n\n### Alternatives\n\nA clear and concise description of any alternative solutions or features you've considered, if any.\n\n### Build Info\n\nDescribe the versions where you are observing the missing feature in:\n\n<!-- Please complete the following description. -->\n- Isaac Lab Version: [e.g. 3.0.0]\n- Isaac Sim Version: [e.g. 6.2, this can be obtained by `cat ${ISAACSIM_PATH}/VERSION`]\n\n### Additional context\n\nAdd any other context or screenshots about the feature request here.\n\n### Checklist\n\n- [ ] I have checked that there is no similar issue in the repo (**required**)\n\n### Acceptance Criteria\n\nAdd the criteria for which this task is considered **done**. If not known at issue creation time, you can add this once the issue is assigned.\n\n- [ ] Criteria 1\n- [ ] Criteria 2\n",
+      "created_at": "2026-11-29T19:49:30Z",
+      "html_url": "https://github.com/isaac-sim/IsaacLab/issues/9303",
+      "id": "isaac-sim/IsaacLab#9303",
+      "issue_number": 9303,
+      "labels": [],
+      "repository": "isaac-sim/IsaacLab",
+      "surface_sha256": "58fd0b33b64b81e09de4c2d3a685d4e6027323f267051da760f057c786d9a6d7",
+      "title": "[Proposal] Proposal title"
+    },
+    {
+      "author_login": "capitanemanul77-svg",
+      "body": "### Proposal\n\nA clear and concise description of the proposal. In a few sentences, describe the feature and its core capabilities.\n\n### Motivation\n\nPlease outline the motivation for the proposal. Summarize the core use cases and user problems and needs you are trying to solve.\n\nIs your feature request related to a problem? e.g.,\"I'm always frustrated when [...]\".\n\nIf this is related to another GitHub issue, please link here too.\n\n### Alternatives\n\nA clear and concise description of any alternative solutions or features you've considered, if any.\n\n### Build Info\n\nDescribe the versions where you are observing the missing feature in:\n\n<!-- Please complete the following description. -->\n- Isaac Lab Version: [e.g. 3.0.0]\n- Isaac Sim Version: [e.g. 6.2, this can be obtained by `cat ${ISAACSIM_PATH}/VERSION`]\n\n### Additional context\n\nAdd any other context or screenshots about the feature request here.\n\n### Checklist\n\n- [ ] I have checked that there is no similar issue in the repo (**required**)\n\n### Acceptance Criteria\n\nAdd the criteria for which this task is considered **done**. If not known at issue creation time, you can add this once the issue is assigned.\n\n- [ ] Criteria 1\n- [ ] Criteria 2\n",
+      "created_at": "2026-11-29T19:49:35Z",
+      "html_url": "https://github.com/isaac-sim/IsaacLab/issues/9304",
+      "id": "isaac-sim/IsaacLab#9304",
+      "issue_number": 9304,
+      "labels": [],
+      "repository": "isaac-sim/IsaacLab",
+      "surface_sha256": "58fd0b33b64b81e09de4c2d3a685d4e6027323f267051da760f057c786d9a6d7",
+      "title": "[Proposal] Proposal title"
+    },
+    {
+      "author_login": "christophfroehlich",
+      "body": "## Problem\n\nWith the reference limiter from #2413, `steering_controllers_library` still stops the traction wheels immediately when the reference times out. Its deceleration limits are not applied. `diff_drive_controller`, `tricycle_controller` and `mecanum_drive_controller` slow down within their deceleration limits on a timeout, because they feed a 0 reference through the limiter.\n\nThe other controllers' approach doesn't carry over directly:\n\n- `update_and_write_commands()` resets the reference interfaces to NaN at the end of every cycle. On a timeout, the no-reference branch writes 0 directly to the traction command interfaces and leaves the steering command untouched.\n- A 0 reference written every cycle while timed out, as in diff_drive, would go through `get_commands(0, 0)`. That returns a steering angle of 0, so the steering would turn back to straight.\n- While `v` and `omega` ramp down with different limits, `atan(omega * L / v)` would also wander.\n- `test_position_feedback_ref_timeout` and `test_velocity_feedback_ref_timeout` assert that the steering angle is held on timeout.\n\n## Proposal\n\nOn a timeout, ramp only the traction speed and hold the steering angle:\n\n- Run the linear limiter toward 0 in the no-reference branch, and keep the limiter history up to date.\n- Convert that speed into traction commands at the last commanded steering angle. This needs a traction-only conversion in `SteeringKinematics` for each kinematics type: bicycle, tricycle single and dual traction, and ackermann.\n- Keep the immediate stop for a NaN reference (e.g. a chained preceding controller that stopped writing), which matches `mecanum_drive_controller`.\n- Add tests that the traction ramps down within the deceleration limit after a timeout and the steering command doesn't change, and update the userdoc paragraph on the limiter.\n",
+      "created_at": "2026-11-29T18:18:01Z",
+      "html_url": "https://github.com/ros-controls/ros2_controllers/issues/2786",
+      "id": "ros-controls/ros2_controllers#2786",
+      "issue_number": 2786,
+      "labels": [],
+      "repository": "ros-controls/ros2_controllers",
+      "surface_sha256": "d30667031be134fe1046ee7e25e9a0782e02abb0b73c2d01fc2789722e1c6d0d",
+      "title": "[steering_controllers_library] Apply the deceleration limit on reference timeout while holding the steering angle"
+    }
+  ],
+  "post_activation_issue_identities_observed": 961,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-11-30T00:01:47Z",
+  "schema_version": 1
+}
