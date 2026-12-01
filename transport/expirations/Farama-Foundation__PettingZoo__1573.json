@@ -1,0 +1,13 @@
+{
+  "case_id": "Farama-Foundation/PettingZoo#1573",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-01T10:44:57Z",
+  "expiry_sha256": "79703a050eded232f0a16bf749a41ce04a65ffc9774c2aa2ddfaa2eddc7952f4",
+  "first_frozen_at": "2026-11-30T21:17:55Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-01T03:17:55Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "8c7fe729b48e5dca2e32c57da072103f5b591df54d2a2b172827b2694245c83e"
+}

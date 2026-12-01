@@ -1,0 +1,13 @@
+{
+  "case_id": "RobotLocomotion/drake#25314",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-01T10:44:57Z",
+  "expiry_sha256": "b3985323b02230bedf1293489bed6a2f3e0eff97e52d53336af4f8c604253c4d",
+  "first_frozen_at": "2026-11-30T21:17:55Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-01T03:17:55Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "91040d17266c2ac07e0987cf3b36611125fddf966bdc1827464dd4576ac56f06"
+}
