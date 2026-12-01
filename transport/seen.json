@@ -15200,6 +15200,83 @@
       "source": "inbox/FIRST_SEEN_20261201T104656Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "834620fa92ad6aff4b66c51cc63dbef50e853823792c06df4fde3a19a1759762"
+    },
+    {
+      "created_at": "2026-12-01T11:18:30Z",
+      "first_frozen_at": "2026-12-01T12:12:59Z",
+      "id": "ros-controls/ros2_control#3857",
+      "issue_number": 3857,
+      "prediction_deadline_at": "2026-12-01T18:12:59Z",
+      "repository": "ros-controls/ros2_control",
+      "source": "inbox/FIRST_SEEN_20261201T121259Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "5df9017431bf4ea9a40d15183976d7b31b6e62140417df1037b60f99e0deb3ce"
+    },
+    {
+      "created_at": "2026-12-01T11:15:08Z",
+      "first_frozen_at": "2026-12-01T12:12:59Z",
+      "id": "ros-controls/ros2_controllers#2806",
+      "issue_number": 2806,
+      "prediction_deadline_at": "2026-12-01T18:12:59Z",
+      "repository": "ros-controls/ros2_controllers",
+      "source": "inbox/FIRST_SEEN_20261201T121259Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "5ec0fcb62287de50d2c72f0352d1a45a2771a9315f3168414182ebdf4583ef93"
+    },
+    {
+      "created_at": "2026-12-01T11:17:00Z",
+      "first_frozen_at": "2026-12-01T12:12:59Z",
+      "id": "ros-controls/ros2_controllers#2807",
+      "issue_number": 2807,
+      "prediction_deadline_at": "2026-12-01T18:12:59Z",
+      "repository": "ros-controls/ros2_controllers",
+      "source": "inbox/FIRST_SEEN_20261201T121259Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "8468b280419b70a41e59cb38d2c845a27138a579bfd82d1cadc28a1fc644b340"
+    },
+    {
+      "created_at": "2026-12-01T11:18:27Z",
+      "first_frozen_at": "2026-12-01T12:12:59Z",
+      "id": "ros-controls/ros2_controllers#2808",
+      "issue_number": 2808,
+      "prediction_deadline_at": "2026-12-01T18:12:59Z",
+      "repository": "ros-controls/ros2_controllers",
+      "source": "inbox/FIRST_SEEN_20261201T121259Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "b4ad646c01b3af28ee9b842d5acda48da04504cc1d026b60c46b0d889af1647e"
+    },
+    {
+      "created_at": "2026-12-01T11:18:28Z",
+      "first_frozen_at": "2026-12-01T12:12:59Z",
+      "id": "ros-controls/ros2_controllers#2809",
+      "issue_number": 2809,
+      "prediction_deadline_at": "2026-12-01T18:12:59Z",
+      "repository": "ros-controls/ros2_controllers",
+      "source": "inbox/FIRST_SEEN_20261201T121259Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "238b224afed3c4aa814ef09bba3b342876c2748de43f32a077fc82f07a5492a4"
+    },
+    {
+      "created_at": "2026-12-01T11:18:49Z",
+      "first_frozen_at": "2026-12-01T12:12:59Z",
+      "id": "ros-controls/ros2_controllers#2810",
+      "issue_number": 2810,
+      "prediction_deadline_at": "2026-12-01T18:12:59Z",
+      "repository": "ros-controls/ros2_controllers",
+      "source": "inbox/FIRST_SEEN_20261201T121259Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "0a7d8f57fb023ab64aacf9929e8380332bbf3f2e15963035e2bf8dd78c950f88"
+    },
+    {
+      "created_at": "2026-12-01T11:13:10Z",
+      "first_frozen_at": "2026-12-01T12:12:59Z",
+      "id": "ros-navigation/navigation2#6891",
+      "issue_number": 6891,
+      "prediction_deadline_at": "2026-12-01T18:12:59Z",
+      "repository": "ros-navigation/navigation2",
+      "source": "inbox/FIRST_SEEN_20261201T121259Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "c89b27bfbaa410c2283626259bac9b8458b118234f8d69550cd57d9f590d2570"
     }
   ]
 }
