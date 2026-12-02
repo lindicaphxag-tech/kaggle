@@ -1,0 +1,36 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 2,
+  "new_candidates": [
+    {
+      "author_login": "peter941221",
+      "body": "### Bug Description\n\nWhen a MeshSet initializes an MPM entity, its member positions and rotations are applied to both the particles and the visual mesh. The MeshSet itself also accepts pos, euler, offset_pos, and offset_euler, but those fields have no effect during initialization.\n\n### Steps to Reproduce\n\n    import genesis as gs\n    import trimesh\n\n    gs.init(backend=gs.cpu)\n    scene = gs.Scene(show_viewer=False)\n    box = trimesh.creation.box(extents=(0.08, 0.16, 0.08))\n\n    for pos in ((0.0, 0.0, 0.0), (0.3, 0.2, 0.1)):\n        entity = scene.add_entity(\n            morph=gs.morphs.MeshSet(\n                files=(box,),\n                poss=((0.1, 0.0, 0.4),),\n                eulers=((0.0, 0.0, 0.0),),\n                pos=pos,\n            ),\n            material=gs.materials.MPM.Elastic(sampler=\"regular\"),\n        )\n        print(entity.init_particles.mean(axis=0).round(5))\n        print(entity.vmesh.verts.mean(axis=0).round(5))\n\nBoth particle and mesh centers are approximately (0.1, 0.0, 0.4) in both runs.\n\n### Expected Behavior\n\nThe second entity's particle and mesh centers should move by (0.3, 0.2, 0.1), placing both at (0.4, 0.2, 0.5). Group rotations and offsets should also affect both sets of points.\n\n### Environment\n\n- OS: Ubuntu 24.04 on WSL2\n- Backend: CPU (Intel Core Ultra 7 270K Plus)\n\n### Release version or Commit ID\n\n529310ce347b7d2a60b4a1e2311b75675fe1b623\n\n### Additional Context\n\nPR #3305 fixed member rotations and the reference point used by set_position. This report concerns the pose supplied to the MeshSet as a whole.\r\n",
+      "created_at": "2026-12-02T09:07:06Z",
+      "html_url": "https://github.com/Genesis-Embodied-AI/genesis-world/issues/3987",
+      "id": "Genesis-Embodied-AI/genesis-world#3987",
+      "issue_number": 3987,
+      "labels": [],
+      "repository": "Genesis-Embodied-AI/genesis-world",
+      "surface_sha256": "00d8a7c1271aa75a53e939cf5705117d66decde4b2a53800fe72aed6e32a0e07",
+      "title": "[Bug]: Particle MeshSet ignores the group pose"
+    },
+    {
+      "author_login": "opheadacheh",
+      "body": "### \ud83d\ude80 The feature, motivation and pitch\n\nHi Isaac GR00T maintainers,\n\nI'm an open-source developer working on TurboData, an Apache-2.0 format and SDK for timestamped, multimodal robotics data:\nhttps://github.com/opheadacheh/turbodata\n\nI'd like to ask whether an external dataset adapter/example would be useful for GR00T training, and where it should integrate.\n\n### Motivation\nFor large robotics recordings, repeated conversion from MCAP/rosbag into training-oriented datasets can be costly when sampling requirements change. With remote storage, training on short observation/action windows can also incur unnecessary chunk reads and requests.\n\n### Proposed experiment\nTurboData provides configurable chunking, topic/time-window selection, timestamp alignment, and GOP-aware video access. It has Python and Go readers/writers and MCAP conversion examples. Remote access is extensible through ReadSource; an adapter would need to implement and validate the relevant storage integration.\n\nI would start with a standalone example using a public dataset, exposing aligned observations and action windows in the structure expected by GR00T. It would preserve the current training-facing interface and leave existing dataset support unchanged.\n\nThe evaluation would compare:\n- Sample, timestamp, and action-window correctness.\n- Training data-loader throughput.\n- Transferred bytes and storage request counts under identical sampling patterns.\n\n### Questions\n1. What is the recommended extension point for an external dataset reader?\n2. Would you prefer this to remain a separate example/repository before considering upstream integration?\n3. Are there particular normalization, temporal alignment, or batching invariants that an adapter must preserve?\n\nThis is an integration proposal; there is no completed GR00T adapter or validated performance comparison yet. I'd appreciate guidance before developing a minimal reproducible example.\n\n### Alternatives\n\nKeep the existing dataset workflow and optimize preprocessing, sharding, and caching. An external TurboData adapter would only be worth pursuing if a reproducible comparison shows useful benefits without changing sample semantics.\n\n### Additional context\n\n_No response_",
+      "created_at": "2026-12-02T10:10:36Z",
+      "html_url": "https://github.com/NVIDIA/Isaac-GR00T/issues/829",
+      "id": "NVIDIA/Isaac-GR00T#829",
+      "issue_number": 829,
+      "labels": [],
+      "repository": "NVIDIA/Isaac-GR00T",
+      "surface_sha256": "6db55f36f2840f3713c41bb9c1268e6bf1bae03e42f3b6fb03e7bed3f45aeada",
+      "title": "Proposal: optional TurboData-backed dataset adapter for time-windowed training reads"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1040,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-02T11:18:04Z",
+  "schema_version": 1
+}
