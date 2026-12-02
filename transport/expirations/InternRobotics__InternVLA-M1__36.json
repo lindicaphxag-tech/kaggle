@@ -1,0 +1,13 @@
+{
+  "case_id": "InternRobotics/InternVLA-M1#36",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-02T08:50:40Z",
+  "expiry_sha256": "c20852fa7a0a295cf1fbd7214c80845f4c85fbbc3368dad6341cd5ac04947588",
+  "first_frozen_at": "2026-12-01T10:46:56Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-01T16:46:56Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "cc1e1bdfe88fbb68f7ed75bed45944d36c8cc72b25953343bfe907070f0543e9"
+}

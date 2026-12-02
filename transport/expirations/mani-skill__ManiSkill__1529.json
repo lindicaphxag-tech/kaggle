@@ -1,0 +1,13 @@
+{
+  "case_id": "mani-skill/ManiSkill#1529",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-02T08:50:40Z",
+  "expiry_sha256": "4bffd2bb7b6587e7fafe39e5b92992cf4491d3e67f15472865a2e2910f91af08",
+  "first_frozen_at": "2026-12-01T10:46:56Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-01T16:46:56Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "342b1129320a430f06fe0a935cacc7991fb910f537b5ce97943391e399356aa3"
+}
