@@ -1,0 +1,13 @@
+{
+  "case_id": "Genesis-Embodied-AI/genesis-world#3987",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-03T11:21:47Z",
+  "expiry_sha256": "1b88eb2418c100143c9b9c61235850ddeefcac43d0f624c884b92d6077409686",
+  "first_frozen_at": "2026-12-02T11:18:04Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-02T17:18:04Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "00d8a7c1271aa75a53e939cf5705117d66decde4b2a53800fe72aed6e32a0e07"
+}

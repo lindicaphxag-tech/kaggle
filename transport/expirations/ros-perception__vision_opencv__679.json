@@ -1,0 +1,13 @@
+{
+  "case_id": "ros-perception/vision_opencv#679",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-03T11:21:47Z",
+  "expiry_sha256": "1a9d98bb7f2a2a0679784f4ddb0429363c5979882ffc0f7df366fcac99df61df",
+  "first_frozen_at": "2026-12-02T08:52:14Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-02T14:52:14Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "08fcd19bdbf3640a5eb17914847a7551540d8b4f30be5b97834745d572b4e494"
+}
