@@ -1,0 +1,90 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 6,
+  "new_candidates": [
+    {
+      "author_login": "JustinS6626",
+      "body": "### \ud83d\ude80 Feature\n\nAs an additional feature, I would like to implement the selection of multiple options for loss functions in the algorithmic classes provided by stable-baselines3. For instance, for the actor-critic methods included in the project, I would like to add an option for selecting other candidates for the value loss calculation in addition to MSE loss.\n\n### Motivation\n\nThe algorithmic classes as currently implemented in stable-baseline3 are set up with only a single default loss function. The choice of value loss, in the case of the PPO, SAC, or TD3 methods, may have a significant impact on the performance of agent on test cases after training. Additionally, different choices for loss functions may be better or worse depending depending on the properties of the learning environment, for example, some loss functions might be better than other for environments with sparse reward functions.\n\n### Pitch\n\nWith permission, I would like to implement this feature myself and add it as a contribution to the project. I will work closely with the stable-baselines3 team to ensure that my proposed modification is done to the highest professional standards.\n\n### Alternatives\n\nThe clearest alternative is for users to modify the code in order to use their preferred loss function. My proposed enhancement would remove the need to do that and improve the overall plug-and-play value of stable-baselines3.\n\n### Additional context\n\n_No response_\n\n### Checklist\n\n- [x] I have checked that there is no similar [issue](https://github.com/DLR-RM/stable-baselines3/issues) in the repo\n- [x] If I'm requesting a new feature, I have proposed alternatives",
+      "created_at": "2026-12-04T22:01:54Z",
+      "html_url": "https://github.com/DLR-RM/stable-baselines3/issues/2303",
+      "id": "DLR-RM/stable-baselines3#2303",
+      "issue_number": 2303,
+      "labels": [
+        "duplicate",
+        "enhancement",
+        "LLM generated"
+      ],
+      "repository": "DLR-RM/stable-baselines3",
+      "surface_sha256": "0f4640f9b40b3972db156b4649fb4ee97065b193177fc81de68ce21cf8b38422",
+      "title": "[Feature Request] Additional loss fuction options for multiple algorithm classes"
+    },
+    {
+      "author_login": "christian-rauch",
+      "body": "### Feature summary\n\n*Short introduction to the feature and why it should be implemented*\n\nTo use the serial forwarding for the tool communication, one has to [manually set up the socat](https://docs.ros.org/en/rolling/p/ur_robot_driver/doc/setup_tool_communication.html). The [`tool_communication.py` helper](https://github.com/UniversalRobots/Universal_Robots_Client_Library/blob/master/scripts/tool_communication.py) make this more convenient. But since this launch file, and potential other launch files and hardware interfaces for tools, such as the Robotiq gripper, run in parallel, this is very \"racy\" and unreliable.\n\n*Followed by a longer description*\n\nMost of the time, when loading `ur_robot_driver/URPositionHardwareInterface` and `robotiq_driver/RobotiqGripperHardwareInterface` in the same resource manager, this causes the problem that the serial interface `/tmp/ttyUR` is not set up by socat in `tool_communication.py` yet.\n\nI suggest to move the socat setup into the `ur_robot_driver/URPositionHardwareInterface`, such that the initialisation of this hardware component only finishes, when the `/tmp/ttyUR` file (or any other user-chosen file) has been set up.\n\nSince the resource manager seems to load the components after each other, this should eliminate any non-determinism and produce a clean initialisation sequence, where `ur_robot_driver/URPositionHardwareInterface` sets up `/tmp/ttyUR` and the tool hardware component, such as `robotiq_driver/RobotiqGripperHardwareInterface`, that is launched after `ur_robot_driver/URPositionHardwareInterface`, can rely on this file to be present.\n\n### Related issues\n*Links to related issues internal or external to this repo*\n\n### Tasks\n*To complete this issue involves*\n- [ ] Implement the feature\n- [ ] Make documentation\n- [ ] Make Unit test\n- [ ] Make example\n- [ ] Test on real hardware\n",
+      "created_at": "2026-12-04T18:50:58Z",
+      "html_url": "https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver/issues/2111",
+      "id": "UniversalRobots/Universal_Robots_ROS2_Driver#2111",
+      "issue_number": 2111,
+      "labels": [
+        "enhancement"
+      ],
+      "repository": "UniversalRobots/Universal_Robots_ROS2_Driver",
+      "surface_sha256": "45c2331521e3a4a239be2864935860f86c9ec8e555967f631b868d067966e466",
+      "title": "set up socat in URPositionHardwareInterface"
+    },
+    {
+      "author_login": "ShuffleWire",
+      "body": "Hello,\n\nAs a follow up to https://github.com/cyberbotics/webots/pull/7120\nI think we should check that everywhere in the code we don't have this kind of issue\nIt look like using the flags -Wuninitialized -Wmaybe-uninitialized  with -O1 detect those kind of error\nYou can find an example right here\nhttps://gcc.godbolt.org/z/Wca9WoxvM\nwhere gcc flag the missing () on both the value and ptr (clang does it only on value, but maybe it need other flags)\n\nI think that would avoid waiting for an eventual hard to track bug, or AI to flag it. It should be detectable easily, and if included in the pipeline, will guard about future mistake.\n\nDoes our CI include that already ? if not, could those flag have flagged the issue raised on the linked PR ?\n\nThanks",
+      "created_at": "2026-12-04T23:44:30Z",
+      "html_url": "https://github.com/cyberbotics/webots/issues/7161",
+      "id": "cyberbotics/webots#7161",
+      "issue_number": 7161,
+      "labels": [],
+      "repository": "cyberbotics/webots",
+      "surface_sha256": "8442759f73f3ce0731b0a981f6dbc1a48043ac23f3ae990779151e68bf700a17",
+      "title": "Detect uninitialised variable"
+    },
+    {
+      "author_login": "byoverr",
+      "body": "## Feature request\n\n#### Feature description\n\nWith `CostCritic.consider_footprint: true`, polygon footprint checks can account for a substantial share of MPPI CPU time, especially near walls and shelving. I propose an opt-in filter that skips `footprintCostAtPose()` when a conservative bitmask check guarantees that the footprint is clear.\n\nThe table shows median CPU time per `CostCritic` call over five repetitions on Nav2 `bdb75f4`, with the critic running on one thread.\n\n| Platform | Scene | Trajectories | Stock Nav2 | Patched, filter off | Patched, filter on |\n|---|---|---:|---:|---:|---:|\n| Ryzen 7 9800X3D | Along a wall | 2,000 | 17.065 ms | 17.827 ms | **0.923 ms** |\n| Apple M4 | Along a wall | 2,000 | 15.530 ms | 15.803 ms | **0.598 ms** |\n| Ryzen 7 9800X3D | Corridor | 32 | 0.021 ms | 0.022 ms | **0.046 ms** |\n| Apple M4 | Corridor | 32 | 0.019 ms | 0.019 ms | **0.013 ms** |\n\nAn equivalence test checked 360,000 trajectories on each platform. Per-trajectory costs matched bit for bit, and all collision and failure flags matched.\n\nIn a separate synthetic full-MPPI benchmark with four workers and 64 controllers along a wall, the filter produced **zero 50 ms deadline misses out of 11,520 commands** on each platform. Stock Nav2 missed **85.66%** on Ryzen and **85.01%** on M4. Latency was measured from scheduled release to receipt by a local ROS 2 subscriber. [Benchmark code and reproduction steps](https://github.com/byoverr/fleet-mppi/blob/codex/full-mppi-x86/nav2/current/FLEET_BENCHMARK.md)\n\n#### Implementation considerations\n\nThe prototype packs obstacle cells into a bit plane on each `score()` call. It uses precomputed footprint masks for ranges of headings and sub-cell offsets. When the mask certifies that the footprint is clear, the critic skips the exact check. All other cases fall back to the existing `FootprintCollisionChecker`.\n\nNav2 already uses center-cell cost thresholds for early exits. A similar idea comes up in #6273, where thresholds are computed for speed-dependent footprints. This proposal keeps the existing footprint selection and adds a bitmask check against the costmap. [Discussion in #6273](https://github.com/ros-navigation/navigation2/issues/6273)\n\nI would keep the filter disabled by default. Building the bit plane adds a fixed cost, which increased the small corridor case on Ryzen by about 25 \u00b5s. For the PR, I would add tests for map boundaries, unknown cells, and footprint changes, and rerun the equivalence and performance tests on current `main`.\n\n**Would an opt-in filter inside `CostCritic` be a good fit? If so, I can prepare a PR with tests and a reproducible benchmark.**\n",
+      "created_at": "2026-12-04T18:59:18Z",
+      "html_url": "https://github.com/ros-navigation/navigation2/issues/6910",
+      "id": "ros-navigation/navigation2#6910",
+      "issue_number": 6910,
+      "labels": [],
+      "repository": "ros-navigation/navigation2",
+      "surface_sha256": "b13cb9e69c18de7b3337821de6cd9d53d87e6415826348f20b7403564f3da20a",
+      "title": "MPPI CostCritic: opt-in bitmask filter for polygon footprint checks"
+    },
+    {
+      "author_login": "mjcarroll",
+      "body": "### Generated by Generative AI\nYes, drafted with Claude Code.\n\n### Problem\n`tf2::toMsg()`, `tf2::fromMsg()` and `tf2::convert()` mix templates declared in `tf2/convert.hpp` with overloads and specializations in downstream headers. A missing or unmatched conversion can compile and then fail with an undefined symbol at link or load time (#242, #791).\n\n### Goal\nA conversion API where an unsupported or missing conversion is a compile error with a clear cause.\n\n### Prior work\n- #427 (rewrite of #368) by gleichdick implemented a new approach. It never landed: it is large, now conflicts with `rolling`, and the author is no longer working on it.\n- #242 discusses template specializations and a traits-based alternative.\n\n### Needed before implementation\nAs raised on #427:\n- A design document, or possibly a REP\n- An assessment of downstream breakage\n- A migration path with a deprecation process\n",
+      "created_at": "2026-12-04T21:12:48Z",
+      "html_url": "https://github.com/ros2/geometry2/issues/1026",
+      "id": "ros2/geometry2#1026",
+      "issue_number": 1026,
+      "labels": [],
+      "repository": "ros2/geometry2",
+      "surface_sha256": "8b1b64eca3de5b9ca55fbec5f974a14edc6b9f6f464cdce0f619a35ecb3ae080",
+      "title": "Redesign tf2 `toMsg()`/`fromMsg()` conversions so missing conversions fail at compile time"
+    },
+    {
+      "author_login": "mjcarroll",
+      "body": "### Generated by Generative AI\nYes, drafted with Claude Code.\n\n### Problem\nReported in #573: with `buffer_server` running and a client calling `tf2_buffer_server` at 10 Hz, CPU use grew from 3% to 100%. The `/tf2_buffer_server/_action/status` message keeps an entry for each recent goal, and every action client subscribes to it.\n\n### Current state\n- ros2/rcl#1012 reduced the default action result timeout from 15 minutes to 10 seconds, which bounds the growth.\n- The status message still scales with request rate: about 100 entries at a steady 10 Hz.\n- `BufferServer` in `rolling` does not override the result timeout.\n- CPU use with the 10 second default has not been re-measured for this issue.\n\n### Options discussed on #573\n- Set the result timeout to 0 in `BufferServer`. tfoote supported this, possibly as a parameter; clalancette objected to overriding the default here.\n- Limit the status history by depth as well as time, in `rcl_action`.\n- Offer lookup as a service instead of an action (#445, #574).\n\n### Next step\nMeasure with current `rolling` to see whether this is still a practical problem.\n",
+      "created_at": "2026-12-04T21:20:13Z",
+      "html_url": "https://github.com/ros2/geometry2/issues/1027",
+      "id": "ros2/geometry2#1027",
+      "issue_number": 1027,
+      "labels": [],
+      "repository": "ros2/geometry2",
+      "surface_sha256": "2e451be7fb974d894ef7413068be82e64e0bb482359fd65809546d758d699fdb",
+      "title": "`buffer_server` action status grows with request rate, raising CPU use in all clients"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1099,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-04T23:51:08Z",
+  "schema_version": 1
+}
