@@ -1,0 +1,13 @@
+{
+  "case_id": "BehaviorTree/BehaviorTree.CPP#1305",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-04T07:48:49Z",
+  "expiry_sha256": "e937786ecca7074c769c929d96ac5b0eeba3bf82738263eabbbdc04095c0b347",
+  "first_frozen_at": "2026-12-03T11:23:12Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-03T17:23:12Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "558cd9b99ec9ff0215441615a5e1631cd0f1000d1bba6926c5d3ff4e1fce2f50"
+}

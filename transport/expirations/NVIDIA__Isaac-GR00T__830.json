@@ -1,0 +1,13 @@
+{
+  "case_id": "NVIDIA/Isaac-GR00T#830",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-04T07:48:49Z",
+  "expiry_sha256": "5bd3e55a18df54b4f57070486a4b2a82b3772e9baa37d6000b6e986078886f50",
+  "first_frozen_at": "2026-12-03T11:23:12Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-03T17:23:12Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "18001c8c079bff3a18ae9ee9f763fe2f9b9c5ccf2fc7874883a3839df9427e9d"
+}

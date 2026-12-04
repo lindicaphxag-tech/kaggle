@@ -1,0 +1,13 @@
+{
+  "case_id": "gazebosim/gz-physics#1202",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-04T07:48:49Z",
+  "expiry_sha256": "457a62f3c76665f60665ec16351ab968b8939b8dbc03be4cff72a9b22d7101a7",
+  "first_frozen_at": "2026-12-03T11:23:12Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-03T17:23:12Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "fe46f8fbaaccfbce630ab04193b6fcf5612ca33278363e43dc0fbdf53c7a7d0e"
+}
