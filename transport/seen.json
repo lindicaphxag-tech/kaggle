@@ -16560,14 +16560,40 @@
     },
     {
       "created_at": "2026-12-05T01:07:05Z",
+      "expiry_recorded_at": "2026-12-05T17:05:17Z",
+      "expiry_sha256": "836690f80b11c9c44b084a0409fd219a889376c589bfb7e483a14ed8a872b170",
+      "expiry_source": "expirations/google-deepmind__mujoco__4059.json",
       "first_frozen_at": "2026-12-05T07:31:39Z",
       "id": "google-deepmind/mujoco#4059",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 4059,
       "prediction_deadline_at": "2026-12-05T13:31:39Z",
       "repository": "google-deepmind/mujoco",
       "source": "inbox/FIRST_SEEN_20261205T073139Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "455117673c85b193dfd94e994391d6e342c57f09210fc3a6d9a72710db2dfe9d"
+    },
+    {
+      "created_at": "2026-12-05T09:16:23Z",
+      "first_frozen_at": "2026-12-05T17:06:33Z",
+      "id": "google-deepmind/mujoco#4061",
+      "issue_number": 4061,
+      "prediction_deadline_at": "2026-12-05T23:06:33Z",
+      "repository": "google-deepmind/mujoco",
+      "source": "inbox/FIRST_SEEN_20261205T170633Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "f65230fe76f00e7f218be8b6acd5a9237928c87b6296e635fce1ae135f1893f6"
+    },
+    {
+      "created_at": "2026-12-05T14:32:54Z",
+      "first_frozen_at": "2026-12-05T17:06:33Z",
+      "id": "ros-navigation/navigation2#6913",
+      "issue_number": 6913,
+      "prediction_deadline_at": "2026-12-05T23:06:33Z",
+      "repository": "ros-navigation/navigation2",
+      "source": "inbox/FIRST_SEEN_20261205T170633Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "a524464caf28447fb7007e22e300499699b38f165645008eb01593dcaf2c9ca7"
     }
   ]
 }
