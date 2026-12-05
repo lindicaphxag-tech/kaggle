@@ -1,0 +1,36 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 2,
+  "new_candidates": [
+    {
+      "author_login": "dundysm",
+      "body": "### Describe the bug\n\nPopulation-Based Training with RL-Games never ranks, replaces or mutates any policy when the objective comes from the environment logs, which is how the shipped config and the docs set it up (`objective: episode.consecutive_successes` in the Shadow Hand reorient `rl_games_ppo_cfg.yaml`).\n\n`PbtAlgoObserver.process_infos` stores the objective as-is, and environments log it as a tensor (`self.extras[\"log\"][\"consecutive_successes\"] = self.consecutive_successes.mean()`, and the reward manager's `Episode_Reward/*` entries are tensors too). `save_pbt_checkpoint` writes that tensor into the PBT YAML, so `true_objective` becomes a `!!python/object/apply:torch._utils._rebuild_tensor_v2` node. `load_pbt_ckpts` reads it with `yaml.FullLoader`, which refuses that tag.\n\nThe failure is then hidden: `safe_filesystem_op(yaml.load, fobj, ...)` retries on the same file handle, which the first attempt already consumed, so the second attempt parses an empty document and returns `None`. Every policy's checkpoint loads as `None`, `after_steps` prints `No policies initialized; skipping PBT iteration.` at every interval, and training continues as N independent runs.\n\n### Steps to reproduce\n\nRuns on cpu without isaac sim (needs `rl_games` installed):\n\n```python\nimport tempfile\nfrom pathlib import Path\nfrom types import SimpleNamespace\n\nimport torch\n\nfrom isaaclab_rl.rl_games.pbt import pbt_utils\n\nws = Path(tempfile.mkdtemp())\n(ws / \"000\").mkdir()\nalgo = SimpleNamespace(frame=100, experiment_name=\"exp\", get_full_state_weights=lambda: {})\n# what the reorient env logs for episode.consecutive_successes\nobjective = torch.tensor([0.0, 1.0, 2.0]).mean()\npbt_utils.save_pbt_checkpoint(str(ws / \"000\"), objective, 1, algo, {\"agent.params.config.gamma\": 0.99})\nprint(pbt_utils.load_pbt_ckpts(str(ws), 0, 1, 1))\n```\n\n```\nPolicy 0 [...]: Loading policy-0 000001.yaml (created at ...)\nException during filesystem op: could not determine a constructor for the tag 'tag:yaml.org,2002:python/object/apply:torch._utils._rebuild_tensor_v2'\n{0: None}\n```\n\nThe checkpoint exists, but it comes back as `None`, so the policy counts as uninitialized.\n\n### Expected behavior\n\nThe objective is stored as a plain float and every policy's checkpoint loads, so PBT can compute leaders and underperformers. A retried checkpoint read should reopen the file instead of returning `None`.\n\n### System info\n\n- commit: af84b97\n- os: linux\n- cpu only, pyyaml 6.0.3 (the locked version)\n",
+      "created_at": "2026-12-05T17:57:59Z",
+      "html_url": "https://github.com/isaac-sim/IsaacLab/issues/9440",
+      "id": "isaac-sim/IsaacLab#9440",
+      "issue_number": 9440,
+      "labels": [],
+      "repository": "isaac-sim/IsaacLab",
+      "surface_sha256": "a3ac55a8b55768eb81d8edc2076ede0b02e1e73115f0f1bb17cd52c2d2513f3b",
+      "title": "[Bug Report] PBT never ranks policies because tensor objectives saved to the checkpoint YAML load back as None"
+    },
+    {
+      "author_login": "dundysm",
+      "body": "### Describe the bug\n\n`dump_yaml` writes Python `slice` objects with PyYAML's default python tag, but `load_yaml` reads with `yaml.full_load`, which refuses that tag. Every `SceneEntityCfg` defaults its `joint_ids`, `fixed_tendon_ids`, `body_ids` and `object_collection_ids` to `slice(None)`, and `to_dict` keeps those slices as they are, so the `params/env.yaml` that the training entrypoints dump (`isaaclab_rl/entrypoints/common.py`, `dump_yaml(os.path.join(log_dir, \"params\", \"env.yaml\"), env_cfg)`) cannot be loaded back with `load_yaml` for manager-based tasks.\n\n`_Dumper` already writes tensors as plain strings for the same reason (\"since `load_yaml` does not read pickled objects back\"); slices are not covered.\n\n### Steps to reproduce\n\nRuns on cpu without isaac sim:\n\n```python\nimport os\nimport tempfile\n\nfrom isaaclab.managers import RewardTermCfg, SceneEntityCfg\nfrom isaaclab.utils import configclass\nfrom isaaclab.utils.io import dump_yaml, load_yaml\n\n\ndef joint_torques_l2(env, asset_cfg): ...\n\n\n@configclass\nclass RewardsCfg:\n    joint_torques = RewardTermCfg(\n        func=joint_torques_l2, weight=-1e-5, params={\"asset_cfg\": SceneEntityCfg(\"robot\", joint_names=[\".*_hip\"])}\n    )\n\n\npath = os.path.join(tempfile.mkdtemp(), \"env.yaml\")\ndump_yaml(path, RewardsCfg())\nload_yaml(path)\n```\n\n```\n      joint_ids: !!python/object/apply:builtins.slice\n      - null\n      - null\n      - null\n...\nyaml.constructor.ConstructorError: could not determine a constructor for the tag 'tag:yaml.org,2002:python/object/apply:builtins.slice'\n```\n\nThe same happens for a full task: `parse_env_cfg(\"IsaacContrib-Velocity-Rough-AnymalC\")` dumped with `dump_yaml` contains 32 slice nodes and `load_yaml` fails on the first one. After converting the slices, the only other python tag left in that file is `!!python/tuple`, which `full_load` accepts.\n\n### Expected behavior\n\n`load_yaml` reads back what `dump_yaml` wrote. Slices could be written as the `\"slice(start,stop,step)\"` strings that `isaaclab.utils.dict.replace_slices_with_strings` already produces, so `replace_strings_with_slices` can restore them.\n\n### System info\n\n- commit: af84b97\n- os: linux\n- cpu only, pyyaml 6.0.3\n",
+      "created_at": "2026-12-05T19:02:24Z",
+      "html_url": "https://github.com/isaac-sim/IsaacLab/issues/9445",
+      "id": "isaac-sim/IsaacLab#9445",
+      "issue_number": 9445,
+      "labels": [],
+      "repository": "isaac-sim/IsaacLab",
+      "surface_sha256": "482b96b07fbdf32d3aa9078fae39f92e63590ce5c666c768619f49f9ee030775",
+      "title": "[Bug Report] dump_yaml writes slices as python tags that load_yaml cannot read, so params/env.yaml does not load back"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1105,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-05T23:08:50Z",
+  "schema_version": 1
+}
