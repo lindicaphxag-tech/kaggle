@@ -1,0 +1,13 @@
+{
+  "case_id": "UniversalRobots/Universal_Robots_ROS2_Driver#2111",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-05T07:30:13Z",
+  "expiry_sha256": "1968f591c666a7695ef3b9aefa491e34627a80b81b6919c3a3fbb6ff0a85e4bc",
+  "first_frozen_at": "2026-12-04T23:51:08Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-05T05:51:08Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "45c2331521e3a4a239be2864935860f86c9ec8e555967f631b868d067966e466"
+}
