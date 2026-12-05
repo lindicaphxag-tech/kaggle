@@ -1,0 +1,24 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 1,
+  "new_candidates": [
+    {
+      "author_login": "ShuffleWire",
+      "body": "Hello,\n\nFirst of all, I'm so happy that an official release did come out ! A lot of development and bugfixes took place recently, so I'm looking forward to it ! Congratulation on the progress :) \n\nI'm putting it there (again) that installing the .deb on Debian 13 is working out of the box.\nI did installed 2027a on my machine just now, and it worked without any issue.\nI think that users and CI pipeline are running Debian, and it would be an easy win to bring new users onboard.\n\nThanks, \n\nPS : I've found out about the 2027 only when read commit... I think we need to advertise this new release more, especially after 2years, some users could have forgot the tool exist and that it is not abandoned ! ",
+      "created_at": "2026-12-04T23:55:10Z",
+      "html_url": "https://github.com/cyberbotics/webots/issues/7162",
+      "id": "cyberbotics/webots#7162",
+      "issue_number": 7162,
+      "labels": [],
+      "repository": "cyberbotics/webots",
+      "surface_sha256": "228335d67c61ba04ed5c20e63117928acb4ff50708af793f8991bcea3522ea75",
+      "title": "Advertise Debian 13 compatibility"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1100,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-05T00:10:07Z",
+  "schema_version": 1
+}

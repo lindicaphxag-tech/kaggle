@@ -16518,6 +16518,17 @@
       "source": "inbox/FIRST_SEEN_20261204T235108Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "2e451be7fb974d894ef7413068be82e64e0bb482359fd65809546d758d699fdb"
+    },
+    {
+      "created_at": "2026-12-04T23:55:10Z",
+      "first_frozen_at": "2026-12-05T00:10:07Z",
+      "id": "cyberbotics/webots#7162",
+      "issue_number": 7162,
+      "prediction_deadline_at": "2026-12-05T06:10:07Z",
+      "repository": "cyberbotics/webots",
+      "source": "inbox/FIRST_SEEN_20261205T001007Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "228335d67c61ba04ed5c20e63117928acb4ff50708af793f8991bcea3522ea75"
     }
   ]
 }
