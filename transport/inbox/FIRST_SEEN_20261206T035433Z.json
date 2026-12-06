@@ -1,0 +1,36 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 2,
+  "new_candidates": [
+    {
+      "author_login": "Kashu7100",
+      "body": "### Bug Description\n\nA trimmed `get_contacts` call (`is_padded=False`, the default) synchronizes the host with the GPU twice, and it does so on every call, including repeated calls within one step. `_get_contacts_fields` runs `n_contacts.max().item()` to size the result ([collider.py#L972](https://github.com/Genesis-Embodied-AI/genesis-world/blob/98a27e0588b8ea0c06c846204204f53f91189e0f/genesis/engine/solvers/rigid/collider/collider.py#L972), or [#L979](https://github.com/Genesis-Embodied-AI/genesis-world/blob/98a27e0588b8ea0c06c846204204f53f91189e0f/genesis/engine/solvers/rigid/collider/collider.py#L979) when the contacts need sorting). It runs once for the contact-points cache and once for the forces cache. The count changes only when the solver writes `n_contacts` (a step, a reset, a restore), so every read after the first in a step synchronizes for a value it already had.\n\n1.4.7 cached the trimmed result per step, so the reads after the first in a step reused it. An RL loop whose reward, observation and termination terms each read contacts after a step now blocks the host twice per read. Downstream, in [Eden](https://github.com/embodied-ai-nexus/Eden), a motion-tracking task makes 3 trimmed reads per step: they cost 10 synchronizations over 5 steps on 1.4.7 and 30 on 1.5.0, which took the task from 3 synchronizations per step to 7.\n\n`is_padded=True` avoids the synchronization, but the caller then works on the full contact capacity rather than the live count.\n\n### Steps to Reproduce\n\n```python\nimport torch\n\nimport genesis as gs\n\ngs.init(backend=gs.gpu, logging_level=\"warning\")\nscene = gs.Scene(show_viewer=False)\nscene.add_entity(gs.morphs.Plane())\nbox = scene.add_entity(gs.morphs.Box(size=(0.1, 0.1, 0.1), pos=(0.0, 0.0, 0.2)))\nscene.build(n_envs=4)\nfor _ in range(60):\n    scene.step()\n\ntorch.cuda.synchronize()\ntorch.cuda.set_sync_debug_mode(\"warn\")\nfor i in range(3):\n    print(f\"read {i}\")\n    box.get_contacts()  # trimmed (is_padded=False), no step in between\ntorch.cuda.set_sync_debug_mode(\"default\")\n```\n\nRun with `python -W always repro.py`.\n\n### Expected Behavior\n\nOne synchronization for the first trimmed read after the contact count changes, and none for the later reads before the next change. On `main`, the three reads above cost 6 synchronizations.\n\n### Relevant log output\n\n```shell\ngenesis/engine/solvers/rigid/collider/collider.py:972: UserWarning: called a synchronizing CUDA operation (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:162.)\n  n_contacts_max = (n_contacts if n_envs == 0 else n_contacts.max()).item()\n```\n\nThe same warning appears six times: twice for each read.\n\n### Environment\n\n- OS: Ubuntu 24.04.5 LTS\n- GPU: NVIDIA GeForce RTX 3080\n- GPU driver: 580.196.11\n- CUDA 13.2, torch 2.15, quadrants 1.5.0\n\n### Release version or Commit ID\n\n1.5.0, and `main` at 98a27e0588b8ea0c06c846204204f53f91189e0f.\n\n### Additional Context\n\nA fix is in progress: the collider caches the count until a change-log tracker reports a write to it. With that change the repro above costs 1 synchronization instead of 6. A PR linking this issue will follow.\n",
+      "created_at": "2026-12-05T23:46:54Z",
+      "html_url": "https://github.com/Genesis-Embodied-AI/genesis-world/issues/4016",
+      "id": "Genesis-Embodied-AI/genesis-world#4016",
+      "issue_number": 4016,
+      "labels": [],
+      "repository": "Genesis-Embodied-AI/genesis-world",
+      "surface_sha256": "352544d8a9aad787eeb5fd0e7d0f863c98ba3232124258a89ec17c7a83b57014",
+      "title": "[Bug]: Trimmed get_contacts synchronizes with the GPU twice on every call"
+    },
+    {
+      "author_login": "jack60612",
+      "body": "### Intro\n\nI use MuJoCo in the farm-sim agricultural robotics simulator.\n\n### My setup\n\nMuJoCo 4.1.0, Python 3.12 bindings, Linux x86-64. This reproduces on CPU without assets or rendering.\n\n### What's happening? What did you expect?\n\nA velocity actuator with a joint-total \u00b150 N\u00b7m limit injects a two-step oscillation under the discrete integrator. From 1 rad/s, a drive targeting zero velocity repeatedly goes to \u2212276.77778 rad/s at \u221250 N\u00b7m, then back to +1 rad/s at +50 N\u00b7m. Removing only `actuatorfrcrange` is a stable control: 0.00224495, 5.0398e\u22126, 1.1314e\u22128 rad/s. I expected the force-limited damping drive to dissipate motion rather than enter a persistent oscillation. The force itself remains within the limit.\n\nCurrent `main` still has the joint-total clamp skip in [`mjd_actuatorDerivSkip`](https://github.com/google-deepmind/mujoco/blob/c571a981a6549447924cde0926f028b065726a44/src/engine/engine_derivative.c#L4105-L4164), shared by the derivative and discrete metric assemblers. The runtime observation above is on the released 4.1.0 wheel, not a build of that commit. Is there a supported stable implicit treatment of the bounded velocity drive? Retaining its unclamped derivative unconditionally is not proposed as an exact solution.\n\n### Steps for reproduction\n\nSave the XML below as `hinge.xml`, reset to keyframe 0, and print velocity and actuator force after stepping. Repeat after removing only `actuatorfrcrange` for the control.\n\n### Minimal model for reproduction\n\n```xml\n<mujoco>\n  <option integrator=\"discrete\" timestep=\".002\" gravity=\"0 0 0\"/>\n  <worldbody>\n    <body>\n      <joint name=\"j\" type=\"hinge\" actuatorfrcrange=\"-50 50\"/>\n      <geom type=\"sphere\" size=\".03\" mass=\"1\"/>\n    </body>\n  </worldbody>\n  <actuator><velocity joint=\"j\" kv=\"80\"/></actuator>\n  <keyframe><key qvel=\"1\"/></keyframe>\n</mujoco>\n```\n\n### Code required for reproduction\n\n```python\nimport mujoco\n\nm = mujoco.MjModel.from_xml_path(\"hinge.xml\")\nd = mujoco.MjData(m)\nmujoco.mj_resetDataKeyframe(m, d, 0)\nfor i in range(8):\n    mujoco.mj_step(m, d)\n    print(i + 1, d.qvel[0], d.qfrc_actuator[0])\n```\n\nI checked the joint-total actuator limit and discrete integrator documentation and searched existing reports for `actfrcrange` with discrete integration and actuator saturation.\n",
+      "created_at": "2026-12-06T00:52:14Z",
+      "html_url": "https://github.com/google-deepmind/mujoco/issues/4062",
+      "id": "google-deepmind/mujoco#4062",
+      "issue_number": 4062,
+      "labels": [],
+      "repository": "google-deepmind/mujoco",
+      "surface_sha256": "aae5376e009f55fe68aeef7d60bb765728e3b4ac8817da1169532a24d70cb3c2",
+      "title": "Discrete velocity drive oscillates at a joint-total actuator force limit"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1107,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-06T03:54:33Z",
+  "schema_version": 1
+}
