@@ -1,0 +1,26 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 1,
+  "new_candidates": [
+    {
+      "author_login": "Mathieu-Geisert",
+      "body": "### \ud83d\udc1e Bug\n\n(Disclosure: this was found by an AI agent (Claude Code) while exploring Pinocchio's performance)\n\nWith `Convention::LOCAL` (the default since 3.0), `aba()` returns a correct `ddq`, but `data.a` is wrong unless `data.oMi` already holds the placements for the same `q`.\n\nThe cause is in `AbaLocalConventionForwardStep2` (`include/pinocchio/src/algorithm/aba.hxx:474-475`):\n\n```\ndata.a[i] = data.a_gf[i];\ndata.a[i].linear().noalias() += data.oMi[i].rotation().transpose() * model.gravity.linear();\n```\n\nThe LOCAL pass 1 (`AbaLocalConventionForwardStep1`) only computes `liMi` and never updates `data.oMi`; only the WORLD pass 1 does. As a result, `data.a` is built from whatever `oMi` holds: identity on a fresh `Data`, or the placements from a previous call with a different `q`.\n\nThe line was added in 26fcbe67f (\"core: Add convention and use local convention by default in ABA\", released in v3.0.0). The tests in `unittest/[aba.cpp](https://github.com/home/mgeisert/pinocchio/unittest/aba.cpp)` only compare `ddq` for the LOCAL convention, never `data.a`. The usual call order also hides the bug: when `forwardKinematics(q)` or `computeAllTerms` runs first with the same `q`, `oMi` is valid and `data.a` comes out right.\n\n**Proposed fix**\n\nThe only thing needed from `oMi` here is gravity expressed in the joint frame, `oR_i\u1d40 g`. It can be propagated cheaply in the LOCAL pass 1 as `g_i = liMi[i].rotation()\u1d40 g_parent` (with `g_0 = model.gravity.linear()`). That costs one 3\u00d73 matrix-vector product per joint, which is negligible compared to the rest of ABA.\n\nFor example, the value can be stored temporarily in `data.a[i].linear()` during pass 1, which needs no new member, and pass 2 then adds `a_gf[i]` to it. Another option is to update `data.oMi` in the LOCAL pass 1, as the WORLD pass does. That is a bit more expensive (one SE3 product per joint), but it leaves `data.oMi` valid after any `aba()` call.\n\nA unit test should compare `data.a` after `aba(..., Convention::LOCAL)` on a fresh `Data` against `forwardKinematics(model, data_ref, q, v, ddq)`.\n\n### Reproduction steps\n\n```python\nimport numpy as np\nimport pinocchio as pin\n\nnp.random.seed(0)\nmodel = pin.buildSampleModelHumanoidRandom()\nq = pin.randomConfiguration(model)\nv = np.random.randn(model.nv)\ntau = np.random.randn(model.nv)\n\ndef err(data, ddq):\n    ref = model.createData()\n    pin.forwardKinematics(model, ref, q, v, ddq)\n    return max(np.linalg.norm((data.a[i] - ref.a[i]).vector) for i in range(1, model.njoints))\n\ndata = model.createData()  # fresh data, oMi not computed\nddq = pin.aba(model, data, q, v, tau, pin.Convention.LOCAL)\nprint(\"fresh data:\", err(data, ddq))\n\ndata = model.createData()\npin.forwardKinematics(model, data, q)  # fill oMi first\nddq = pin.aba(model, data, q, v, tau, pin.Convention.LOCAL)\nprint(\"after forwardKinematics(q):\", err(data, ddq))\n```\n\n\n### Relevant log output / Error message\n\n```shell\nfresh data: 18.877718467286893\nafter forwardKinematics(q): 4.5288390936029406e-15\n```\n\n### System Info\n\n- Ubuntu, Python 3.13\n- `pin` 4.1.0 from PyPI (installed with `uv pip install pin`)\n- The same code is present on `devel` (e9a23704f)\n\n### Checklist\n\n- [x] I have read the [contributing guidelines](https://github.com/stack-of-tasks/pinocchio/blob/devel/CONTRIBUTING.md)\n- [x] I have checked that all my packages are installed from the same package manager (conda-forge, Nix, PyPI, robotpkg, ROS, ...)\n- [x] I have checked that there is no similar [issue](https://github.com/stack-of-tasks/pinocchio/issues)/[discussion](https://github.com/stack-of-tasks/pinocchio/discussions) in the repo\n- [x] I have provided a minimal and working example to reproduce the bug\n- [x] I have used [Markdown code blocks](https://help.github.com/en/articles/creating-and-highlighting-code-blocks) for code, stack traces and compiler errors\n- [x] I have used an AI assistant",
+      "created_at": "2026-12-06T04:14:14Z",
+      "html_url": "https://github.com/stack-of-tasks/pinocchio/issues/2990",
+      "id": "stack-of-tasks/pinocchio#2990",
+      "issue_number": 2990,
+      "labels": [
+        "bug"
+      ],
+      "repository": "stack-of-tasks/pinocchio",
+      "surface_sha256": "eb51b94f8b5082e4bfd089f076d71ba1edd043b86b249e9e1a77e6ed9421d9da",
+      "title": "[Bug]: aba() with Convention::LOCAL computes data.a from a stale data.oMi"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1108,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-06T04:17:54Z",
+  "schema_version": 1
+}
