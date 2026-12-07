@@ -1,0 +1,38 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 2,
+  "new_candidates": [
+    {
+      "author_login": "github-actions[bot]",
+      "body": "An automated scheduled build failed on `humble`: https://github.com/ros-controls/ros2_controllers/actions/runs/47725152964\n",
+      "created_at": "2026-12-07T01:06:36Z",
+      "html_url": "https://github.com/ros-controls/ros2_controllers/issues/2836",
+      "id": "ros-controls/ros2_controllers#2836",
+      "issue_number": 2836,
+      "labels": [
+        "CI"
+      ],
+      "repository": "ros-controls/ros2_controllers",
+      "surface_sha256": "ddac7435fb120354795d446feb9bd33cd15a77119ee8647c32bbb21be63957d8",
+      "title": "CI build job humble/testing failed!"
+    },
+    {
+      "author_login": "jf---",
+      "body": "## Planar collision field for bodies riding a planar joint\n\n#1423 adds the URDF `planar` joint: x and y prismatic plus a continuous yaw, with the plane normal honoured. Some collision rules attached to such a joint are planar too. The rule that prompted this: a mobile base's footprint must stay off material it has deposited, at any height. Stated in 3D today, it becomes a box metres tall, which says a 2D thing in 3D, inflates every broad-phase AABB along the normal, and leaves a gradient along the normal that the rule doesn't have.\n\n### Proposal\n\nA collision geometry (or distance field) that is a 2D shape, rectangle first and polygon later, extruded along an axis, with:\n\n- **Distance:** the shape's 2D signed distance in the plane, independent of the coordinate along the axis.\n- **Normal:** in the plane, never along the axis, so derivatives with respect to a joint moving along the axis (a lift) are zero.\n- **Extent along the axis:** finite, and named explicitly, so the broad phase has a bounded box. Outside that slab the rule does not apply.\n- **Axis:** defaults to the link's z. For a link riding a planar joint it is the joint's normal (#1423).\n\n### Where it comes from\n\n`mobile_motion_planner` (an RB-VOGUI + lift + UR10e mobile 3D printer) runs this rule through a per-link deposited-collision term in trajectory optimisation. An analytic planar box there (`m3dp.planar_sdf.AnalyticPlanarBoxLinkSdf`) matches an axis-aligned box with a 1 km extent to 1e-12 in distance and normal at every point inside its slab. It also removes the tall box's cost in the broad phase. It will move upstream if a planar field lands here.\n\nRelated: #1423.\n",
+      "created_at": "2026-12-06T23:24:37Z",
+      "html_url": "https://github.com/tesseract-robotics/tesseract/issues/1437",
+      "id": "tesseract-robotics/tesseract#1437",
+      "issue_number": 1437,
+      "labels": [],
+      "repository": "tesseract-robotics/tesseract",
+      "surface_sha256": "dac4c5eb6fb9ecebaae81c57a736e21dba7cafaf5f63aaa1281dbe410db1f898",
+      "title": "Planar collision field for bodies riding a planar joint"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1126,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-07T03:21:59Z",
+  "schema_version": 1
+}
