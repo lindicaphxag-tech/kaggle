@@ -17050,6 +17050,17 @@
       "source": "inbox/FIRST_SEEN_20261207T150523Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "6bc8a7a3a5275773803da69dd1b39d462f6de8e099e1cd89a8c4bb1108edef4c"
+    },
+    {
+      "created_at": "2026-12-07T16:04:40Z",
+      "first_frozen_at": "2026-12-07T16:13:23Z",
+      "id": "ros-navigation/navigation2#6919",
+      "issue_number": 6919,
+      "prediction_deadline_at": "2026-12-07T22:13:23Z",
+      "repository": "ros-navigation/navigation2",
+      "source": "inbox/FIRST_SEEN_20261207T161323Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "d608f4e6b4e84eedaa0fd8ed3ee9241201ff807c20a67e4bc579924e95997afa"
     }
   ]
 }
