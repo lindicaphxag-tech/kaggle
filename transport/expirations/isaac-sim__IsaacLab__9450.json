@@ -1,0 +1,13 @@
+{
+  "case_id": "isaac-sim/IsaacLab#9450",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-07T15:03:26Z",
+  "expiry_sha256": "8e937070178de5e8d99d65f2b70f3b432a0d686688b7d6f33201055b7d0672ce",
+  "first_frozen_at": "2026-12-06T21:48:00Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-07T03:48:00Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "c3a9056262376649a72784c7bd167516a4db050d0cd0d8cdb88a2dc799473d38"
+}
