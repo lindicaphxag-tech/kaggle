@@ -16903,6 +16903,17 @@
       "source": "inbox/FIRST_SEEN_20261207T032159Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "dac4c5eb6fb9ecebaae81c57a736e21dba7cafaf5f63aaa1281dbe410db1f898"
+    },
+    {
+      "created_at": "2026-12-07T03:22:56Z",
+      "first_frozen_at": "2026-12-07T03:47:41Z",
+      "id": "google-deepmind/mujoco#4080",
+      "issue_number": 4080,
+      "prediction_deadline_at": "2026-12-07T09:47:41Z",
+      "repository": "google-deepmind/mujoco",
+      "source": "inbox/FIRST_SEEN_20261207T034741Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "49b196d17e92d5a559b4d7322cd25fbd3f41569537adb07de33ce882f57c171a"
     }
   ]
 }
