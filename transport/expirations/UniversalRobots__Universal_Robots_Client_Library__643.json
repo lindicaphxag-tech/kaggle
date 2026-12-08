@@ -1,0 +1,13 @@
+{
+  "case_id": "UniversalRobots/Universal_Robots_Client_Library#643",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-08T16:33:40Z",
+  "expiry_sha256": "23e9713380a74ee7d6f40645e64a0e1ffcc9d5032d7698bcc534625d012a4043",
+  "first_frozen_at": "2026-12-08T04:17:42Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-08T10:17:42Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "92ecf4ca3646652193038af26e69a4eb53593f93babf5ecb7d9251b65b5b9fd3"
+}

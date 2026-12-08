@@ -1,0 +1,13 @@
+{
+  "case_id": "Physical-Intelligence/openpi#1111",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-08T16:33:40Z",
+  "expiry_sha256": "02fa02434044d7a4996fbfd8fff2805b7c0d746f3f4848ba64cda87ec08f2d5a",
+  "first_frozen_at": "2026-12-08T04:17:42Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-08T10:17:42Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "1e465f3ef58238c8ad006f18846a6be5dd3de859fd867998223d910d71dd8122"
+}

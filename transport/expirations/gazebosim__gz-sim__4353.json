@@ -1,0 +1,13 @@
+{
+  "case_id": "gazebosim/gz-sim#4353",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-08T16:33:40Z",
+  "expiry_sha256": "20236d08844ba00da7ab841fa50e9f457efe72424970487000c54199c2b888c0",
+  "first_frozen_at": "2026-12-08T04:17:42Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-08T10:17:42Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "4244bf359830d2236e71e07e7ce16b60c936a876664994130b720dfd6925ee44"
+}
