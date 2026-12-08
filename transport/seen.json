@@ -17317,6 +17317,28 @@
       "source": "inbox/FIRST_SEEN_20261208T041742Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "b26237f8d5c943b53bc6f81380a2a1eda10a99a7aa45848cf7be4bc9e5b02ece"
+    },
+    {
+      "created_at": "2026-12-08T04:55:14Z",
+      "first_frozen_at": "2026-12-08T05:26:21Z",
+      "id": "ros-controls/control_toolbox#716",
+      "issue_number": 716,
+      "prediction_deadline_at": "2026-12-08T11:26:21Z",
+      "repository": "ros-controls/control_toolbox",
+      "source": "inbox/FIRST_SEEN_20261208T052621Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "0681f1d6896f70cdce715ae4f3a90a008419b820ba7d53ab0b25d42f871eec77"
+    },
+    {
+      "created_at": "2026-12-08T04:54:41Z",
+      "first_frozen_at": "2026-12-08T05:26:21Z",
+      "id": "ros-controls/ros2_control#3892",
+      "issue_number": 3892,
+      "prediction_deadline_at": "2026-12-08T11:26:21Z",
+      "repository": "ros-controls/ros2_control",
+      "source": "inbox/FIRST_SEEN_20261208T052621Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "bb11edee106aa7d3945ea1b67e74c50fefc2f7ed1a7b4c6b9c3613e2c6ad4d11"
     }
   ]
 }

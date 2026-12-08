@@ -1,0 +1,40 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 2,
+  "new_candidates": [
+    {
+      "author_login": "github-actions[bot]",
+      "body": "An automated scheduled build failed on `master`: https://github.com/ros-controls/control_toolbox/actions/runs/47987959614\n",
+      "created_at": "2026-12-08T04:55:14Z",
+      "html_url": "https://github.com/ros-controls/control_toolbox/issues/716",
+      "id": "ros-controls/control_toolbox#716",
+      "issue_number": 716,
+      "labels": [
+        "CI"
+      ],
+      "repository": "ros-controls/control_toolbox",
+      "surface_sha256": "0681f1d6896f70cdce715ae4f3a90a008419b820ba7d53ab0b25d42f871eec77",
+      "title": "CI build job lyrical/source failed!"
+    },
+    {
+      "author_login": "github-actions[bot]",
+      "body": "An automated scheduled build failed on `master`: https://github.com/ros-controls/ros2_control/actions/runs/47977183436\n",
+      "created_at": "2026-12-08T04:54:41Z",
+      "html_url": "https://github.com/ros-controls/ros2_control/issues/3892",
+      "id": "ros-controls/ros2_control#3892",
+      "issue_number": 3892,
+      "labels": [
+        "CI"
+      ],
+      "repository": "ros-controls/ros2_control",
+      "surface_sha256": "bb11edee106aa7d3945ea1b67e74c50fefc2f7ed1a7b4c6b9c3613e2c6ad4d11",
+      "title": "CI build job rolling/source failed!"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1158,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-08T05:26:21Z",
+  "schema_version": 1
+}
