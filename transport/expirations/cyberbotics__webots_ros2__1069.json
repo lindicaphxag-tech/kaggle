@@ -1,0 +1,13 @@
+{
+  "case_id": "cyberbotics/webots_ros2#1069",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-09T02:30:03Z",
+  "expiry_sha256": "6f6e3703293b824e7eeeeeec235c27eab48054c5b1d9563d3fa87819f54c298b",
+  "first_frozen_at": "2026-12-08T16:35:39Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-08T22:35:39Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "b1d499bfc7881531bd8d27ebe2e46cf0f29630248c79cc959fc20dddcb977e4f"
+}
