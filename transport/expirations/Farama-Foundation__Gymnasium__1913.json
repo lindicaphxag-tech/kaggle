@@ -1,0 +1,13 @@
+{
+  "case_id": "Farama-Foundation/Gymnasium#1913",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-10T06:46:29Z",
+  "expiry_sha256": "06df4ff5346d367342d5595449aac915b69acda0326f8e7b4e696da7b2742fed",
+  "first_frozen_at": "2026-12-09T16:26:33Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-09T22:26:33Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "1429f9e7eb430ea7310bb11046a4ed19acabcb894e1b6af7860e57c4fd4ea8f4"
+}
