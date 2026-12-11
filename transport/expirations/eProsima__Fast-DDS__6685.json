@@ -1,0 +1,13 @@
+{
+  "case_id": "eProsima/Fast-DDS#6685",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-11T14:54:46Z",
+  "expiry_sha256": "e86ca0ea5245cb178ba0a81c0eeaf285bbc28bb5c3361c86544c6bc3d34e35bd",
+  "first_frozen_at": "2026-12-11T00:00:29Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-11T06:00:29Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "eef1719b69fadd587d54117d20987424867e926a00b4a163d08d506121d3f108"
+}
