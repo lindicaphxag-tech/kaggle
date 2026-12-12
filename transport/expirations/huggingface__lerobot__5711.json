@@ -1,0 +1,13 @@
+{
+  "case_id": "huggingface/lerobot#5711",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-12T23:58:37Z",
+  "expiry_sha256": "ad72191ef302b9bb62e701eed2a1edbe60b09cd93032e8b35466e72a3f867569",
+  "first_frozen_at": "2026-12-12T07:39:19Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-12T13:39:19Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "48d4f7e5bbb6cc1de46dbdad298d2bb499b93b19777b06d37f441963144dd9a5"
+}

@@ -1,0 +1,13 @@
+{
+  "case_id": "stereolabs/zed-ros2-wrapper#471",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-12T23:58:37Z",
+  "expiry_sha256": "0906878d81503c6e43ffc95980f52ee0d45225adf9a8dad7205fec12e70f3809",
+  "first_frozen_at": "2026-12-12T07:39:19Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-12T13:39:19Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "97686fded9ef05b6fd7088b1243941f5ba3a1539e510e6fe717ef5e4fd1c8f84"
+}

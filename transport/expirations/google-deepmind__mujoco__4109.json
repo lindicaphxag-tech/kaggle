@@ -1,0 +1,13 @@
+{
+  "case_id": "google-deepmind/mujoco#4109",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-12T23:58:37Z",
+  "expiry_sha256": "61c667303dcb586d449c964b77d6a23e4fc79cc033ad65b31c5d0743852fe962",
+  "first_frozen_at": "2026-12-12T07:39:19Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-12T13:39:19Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "6f72ec5d1cbc7f7360f7329be65d7fee862e402efb15042f1fd1e4ec041e1494"
+}
