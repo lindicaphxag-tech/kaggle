@@ -1,0 +1,13 @@
+{
+  "case_id": "eProsima/Fast-CDR#383",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-12T07:37:47Z",
+  "expiry_sha256": "becae64a863321b0230415ee18543e7db33af15f4475fad77388e3b6992866c7",
+  "first_frozen_at": "2026-12-11T14:56:22Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-11T20:56:22Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "eca0a1a33ee33865059c29ad0ec149aa4a1b477b8e55954b13b19413b4e77f3d"
+}

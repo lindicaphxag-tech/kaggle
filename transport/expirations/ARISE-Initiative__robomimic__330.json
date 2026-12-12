@@ -1,0 +1,13 @@
+{
+  "case_id": "ARISE-Initiative/robomimic#330",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-12T07:37:47Z",
+  "expiry_sha256": "b8aed9bc1cfb488767dd1edd4853c0aecb55fa4524d42b3a5ef3123bba693d54",
+  "first_frozen_at": "2026-12-11T14:56:22Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-11T20:56:22Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "f537a5d32dd8bcdc8e6ae13b788edaaa5879d5f1eab32e3f464476c94b5be9b9"
+}
