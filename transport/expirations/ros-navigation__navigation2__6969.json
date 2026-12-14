@@ -1,0 +1,13 @@
+{
+  "case_id": "ros-navigation/navigation2#6969",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-14T04:58:46Z",
+  "expiry_sha256": "0d3d379fe5aea7006ea2356abe5dcc2b505d3e23ee3c077dde883fafd39fc287",
+  "first_frozen_at": "2026-12-13T13:14:31Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-13T19:14:31Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "ea802a82bc115367d5808f107417ca45e8ba7bc1c772b63e762d8791c3194042"
+}
