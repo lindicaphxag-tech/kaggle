@@ -19792,6 +19792,28 @@
       "source": "inbox/FIRST_SEEN_20261214T222226Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "7f49b4e7c5f64a74ad65fa4b5eadb1724e39c46f06e221e0515d36c6afe363a3"
+    },
+    {
+      "created_at": "2026-12-14T22:39:35Z",
+      "first_frozen_at": "2026-12-14T23:21:36Z",
+      "id": "Genesis-Embodied-AI/genesis-world#4107",
+      "issue_number": 4107,
+      "prediction_deadline_at": "2026-12-15T05:21:36Z",
+      "repository": "Genesis-Embodied-AI/genesis-world",
+      "source": "inbox/FIRST_SEEN_20261214T232136Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "e714a053201140929b1fdb1edc0a3d1b211f705ab2a70cdf7a32cf1abef298a0"
+    },
+    {
+      "created_at": "2026-12-14T23:18:54Z",
+      "first_frozen_at": "2026-12-14T23:21:36Z",
+      "id": "bulletphysics/bullet3#4835",
+      "issue_number": 4835,
+      "prediction_deadline_at": "2026-12-15T05:21:36Z",
+      "repository": "bulletphysics/bullet3",
+      "source": "inbox/FIRST_SEEN_20261214T232136Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "d36aae5079e01f83c3a155b1fc047a6cc15558062d1353b4422e4e46bcb6a33d"
     }
   ]
 }
