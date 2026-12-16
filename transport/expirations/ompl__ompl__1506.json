@@ -1,0 +1,13 @@
+{
+  "case_id": "ompl/ompl#1506",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-16T18:52:25Z",
+  "expiry_sha256": "2cf78fcb7984931aa432841c619fd80861b524a789ca177833930e5ee878bebb",
+  "first_frozen_at": "2026-12-16T08:00:50Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-16T14:00:50Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "270c436141f9571ce7226928efaab28b06d7716305bb010227bd011ed43ffd79"
+}
