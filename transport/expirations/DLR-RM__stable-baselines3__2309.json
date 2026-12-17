@@ -1,0 +1,13 @@
+{
+  "case_id": "DLR-RM/stable-baselines3#2309",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-17T07:08:34Z",
+  "expiry_sha256": "df383fe8ce4502e7a4c5ae05a2826de97e1db6aff7d0b803fd29132a729064b0",
+  "first_frozen_at": "2026-12-17T00:54:25Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-17T06:54:25Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "579ccdf30296370851b732a3c4144358cb0a49ccc5bac733333571b848e0b528"
+}
