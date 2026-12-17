@@ -1,0 +1,13 @@
+{
+  "case_id": "ros2/geometry2#1064",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-17T23:32:42Z",
+  "expiry_sha256": "cee7c2dd288649218f4968c796f97abc72418b829ee0cb012302ec8148527be7",
+  "first_frozen_at": "2026-12-17T14:17:57Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-17T20:17:57Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "57d0613e52f4988b197a6f2e8f398a97410f5a38ef716c9b603214df780fc094"
+}
