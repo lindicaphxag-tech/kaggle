@@ -20614,6 +20614,72 @@
       "source": "inbox/FIRST_SEEN_20261217T152225Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "c352d998df7eb9e1977790ff7229fe8ae1aea4ebc3edf2b79ab94b2629b3885e"
+    },
+    {
+      "created_at": "2026-12-17T15:41:45Z",
+      "first_frozen_at": "2026-12-17T19:42:01Z",
+      "id": "google-deepmind/mujoco#4155",
+      "issue_number": 4155,
+      "prediction_deadline_at": "2026-12-18T01:42:01Z",
+      "repository": "google-deepmind/mujoco",
+      "source": "inbox/FIRST_SEEN_20261217T194201Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "4e690cd9ff82b69bac0874cc4acb6fcf42c33dec4ad8dcbe84d6bfe08d0e24ea"
+    },
+    {
+      "created_at": "2026-12-17T16:22:47Z",
+      "first_frozen_at": "2026-12-17T19:42:01Z",
+      "id": "isaac-sim/IsaacSim#995",
+      "issue_number": 995,
+      "prediction_deadline_at": "2026-12-18T01:42:01Z",
+      "repository": "isaac-sim/IsaacSim",
+      "source": "inbox/FIRST_SEEN_20261217T194201Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "ce055bebee8719d327232f8891985e7cf96dbbb131edb80ac1d91d74a99908c6"
+    },
+    {
+      "created_at": "2026-12-17T15:54:17Z",
+      "first_frozen_at": "2026-12-17T19:42:01Z",
+      "id": "openvla/openvla#358",
+      "issue_number": 358,
+      "prediction_deadline_at": "2026-12-18T01:42:01Z",
+      "repository": "openvla/openvla",
+      "source": "inbox/FIRST_SEEN_20261217T194201Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "e190d9af002445f359b544608bfd3dc8f816e44f76b866787c9ce4d1ce4bad4d"
+    },
+    {
+      "created_at": "2026-12-17T16:48:25Z",
+      "first_frozen_at": "2026-12-17T19:42:01Z",
+      "id": "ros2/geometry2#1066",
+      "issue_number": 1066,
+      "prediction_deadline_at": "2026-12-18T01:42:01Z",
+      "repository": "ros2/geometry2",
+      "source": "inbox/FIRST_SEEN_20261217T194201Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "b9ad0055ba149f5cfa82443ecbd9943c84646bde6a85a987e25a4cc3bdf80514"
+    },
+    {
+      "created_at": "2026-12-17T15:36:41Z",
+      "first_frozen_at": "2026-12-17T19:42:01Z",
+      "id": "ros2/rclcpp#3511",
+      "issue_number": 3511,
+      "prediction_deadline_at": "2026-12-18T01:42:01Z",
+      "repository": "ros2/rclcpp",
+      "source": "inbox/FIRST_SEEN_20261217T194201Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "5f780a8d3a3b582e3633baf9bb6d2720701005418cb555f8b0d807c318769292"
+    },
+    {
+      "created_at": "2026-12-17T15:36:39Z",
+      "first_frozen_at": "2026-12-17T19:42:01Z",
+      "id": "ros2/rclpy#1818",
+      "issue_number": 1818,
+      "prediction_deadline_at": "2026-12-18T01:42:01Z",
+      "repository": "ros2/rclpy",
+      "source": "inbox/FIRST_SEEN_20261217T194201Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "25a430d3f1ce154de46521ad782b50da61b6c138ae40d3476a388ff462be068e"
     }
   ]
 }
