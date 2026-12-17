@@ -1,0 +1,67 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 4,
+  "new_candidates": [
+    {
+      "author_login": "RiddheshMore",
+      "body": "### \ud83d\udc1b Bug\n\n`VecMonitor` hides reset metadata from the environment being wrapped, so reset information is not available.\n\nThe wrapped environment should\u00a0retain the information returned by the last simulation reset.\n\nAI disclosure: I used OpenAI Codex (GPT-6.3 Astra) to assist with identifying and reproducing the issue, investigating its root cause, creating regression tests, and validating a potential fix.\n\n### To Reproduce\n\n```python\nimport gymnasium as gym\nfrom stable_baselines3.common.vec_env import DummyVecEnv, VecMonitor\n\nbase_env = DummyVecEnv([\n    lambda: gym.make(\"FrozenLake-v1\", max_episode_steps=1)\n])\n\nwrapped_env = VecMonitor(base_env)\nwrapped_env.reset()\n\nprint(\"Original:\", base_env.reset_infos)\nprint(\"Wrapped:\", wrapped_env.reset_infos)\n\n# Trigger an automatic reset\nwrapped_env.step([0])\n\nprint(\"Original after step:\", base_env.reset_infos)\nprint(\"Wrapped after step:\", wrapped_env.reset_infos)\n\nwrapped_env.close()\n```\n\n### Relevant log output / Error message\n\n```shell\nOriginal: [{'prob': 1}]\nWrapped: [{}]\nOriginal after step: [{'prob': 1}]\nWrapped after step: [{}]\n```\n\n### System Info\n\n- OS: Ubuntu 22.04 LTS (Linux 6.8.0-149-generic, x86_64)\n- Installation: Stable-Baselines3 from source (master, commit 9286377)\n- Stable-Baselines3: 2.10.0a0\n- Python: 3.10.12\n- PyTorch: 2.10.0+cu128\n- Gymnasium: 1.4.0 (source, commit 87e6a07)\n- OpenAI Gym: Not installed\n- NumPy: 1.26.4\n- Cloudpickle: 3.1.3\n- GPU: NVIDIA GeForce RTX 4060 Laptop GPU (8 GB VRAM)\n- GPU enabled during reproduction: False (CPU-only execution)\n\n### Checklist\n\n- [x] My issue does not relate to a custom gym environment. (Use the custom gym env template instead)\n- [x] I have checked that there is no similar [issue](https://github.com/DLR-RM/stable-baselines3/issues) in the repo\n- [x] I have read the [documentation](https://stable-baselines3.readthedocs.io/en/master/)\n- [x] I have provided a [minimal and working](https://github.com/DLR-RM/stable-baselines3/issues/982#issuecomment-1197044014) example to reproduce the bug\n- [x] I've used the [markdown code blocks](https://help.github.com/en/articles/creating-and-highlighting-code-blocks) for both code and stack traces.",
+      "created_at": "2026-12-16T19:26:21Z",
+      "html_url": "https://github.com/DLR-RM/stable-baselines3/issues/2309",
+      "id": "DLR-RM/stable-baselines3#2309",
+      "issue_number": 2309,
+      "labels": [
+        "bug"
+      ],
+      "repository": "DLR-RM/stable-baselines3",
+      "surface_sha256": "579ccdf30296370851b732a3c4144358cb0a49ccc5bac733333571b848e0b528",
+      "title": "[Bug]: VecEnvWrapper hides reset_infos from the underlying vectorized environment"
+    },
+    {
+      "author_login": "FranBesq",
+      "body": "### Bug Description\n\n`gs.sensors.Raycaster(min_range=...)` (and so `Lidar` / `DepthCamera`) has no effect: a hit closer than `min_range` is returned like any other hit, instead of reading as `no_hit_value`. The option is validated (`max_range > min_range`) and stored in `RaycasterSharedMetadata.min_ranges` (`genesis/engine/sensors/raycaster.py`), but `genesis/utils/raycast_qd.py::kernel_cast_rays` never reads it. It only checks `max_range`.\n\nHow it blocks me: I'm building a ROS 2 bridge for Genesis that publishes raycaster sensors as `sensor_msgs/PointCloud2` and `LaserScan`. The sensors are mounted on robot links (e.g. a depth sensor on a Franka arm's wrist). Real sensors have a minimum range, so I set `min_range` to match. Because it's ignored, a sensor whose origin sits inside or right next to its own link's collision mesh returns hits 7\u201310 mm away on every ray. The point cloud is then full of self-hits, and the `LaserScan` contains values below its own `range_min`. For now I mask these hits in the bridge after reading the sensor.\n\n### Steps to Reproduce\n\nA raycaster 0.5 m above a plane, rays pointing straight down. With `min_range=1.0` the plane is closer than the minimum range, so every ray should read `no_hit_value`:\n\n```python\nimport genesis as gs\n\ngs.init(backend=gs.cpu, logging_level=\"warning\")\nscene = gs.Scene(show_viewer=False)\nscene.add_entity(gs.morphs.Plane())\nmount = scene.add_entity(gs.morphs.Box(size=(0.05, 0.05, 0.05), pos=(0, 0, 0.5), fixed=True, collision=False))\nkw = dict(\n    pattern=gs.sensors.raycaster.GridPattern(resolution=0.1, size=(0.2, 0.2)),\n    entity_idx=mount.idx,\n    max_range=5.0,\n    no_hit_value=-1.0,\n    return_world_frame=True,\n)\nplain = scene.add_sensor(gs.sensors.Raycaster(**kw))\nnear = scene.add_sensor(gs.sensors.Raycaster(min_range=1.0, **kw))\nscene.build()\nscene.step()\nprint(\"without min_range:\", plain.read().distances.flatten().tolist())\nprint(\"min_range=1.0:    \", near.read().distances.flatten().tolist())\n```\n\n### Expected Behavior\n\nWith `min_range=1.0`, every ray reads `no_hit_value` (`[-1.0] * 9`), because the only hit (0.5 m) is closer than `min_range`. The near hit should still occlude what lies behind it, the same way a real sensor's blind zone does.\n\n\n### Screenshots/Videos\n\nN/A (sensor readout, no rendering).\n\n### Relevant log output\n\n```shell\nwithout min_range: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]\nmin_range=1.0:     [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]\n```\n\n### Environment\n\n- OS: Ubuntu 22.04.5 LTS\n- GPU/CPU: Intel Core i5-13600KF (reproduced on the CPU backend; GPU: RTX 3060 Ti, not needed)\n- GPU-driver version: 580.178.04 (not used by the repro)\n- CUDA / CUDA-toolkit version: N/A (CPU backend)\n\n\n### Release version or Commit ID\n\n- Reproduced on 1.6.0 (PyPI, `quadrants==1.5.0`) and 1.4.7.\n- Checked in the source at `main` 61b17d7: `genesis/utils/raycast_qd.py` still doesn't reference `min_range`.\n\n\n### Additional Context\n\n#3443 implements this (\"a closer hit reads as a miss and still occludes what lies behind it\"). That PR bundles several sensor fixes, links its fix to #3435 (an IMU issue), and is currently in merge conflict. #3478, a draft that may supersede it, removes `min_ranges` from the shared metadata without applying it. I couldn't find an issue that tracks `min_range` itself, so I'm opening this one so the fix doesn't get lost between the two PRs. If a standalone fix would help, I'm happy to open a small PR for just this one.\n",
+      "created_at": "2026-12-16T21:39:20Z",
+      "html_url": "https://github.com/Genesis-Embodied-AI/genesis-world/issues/4118",
+      "id": "Genesis-Embodied-AI/genesis-world#4118",
+      "issue_number": 4118,
+      "labels": [
+        "bug"
+      ],
+      "repository": "Genesis-Embodied-AI/genesis-world",
+      "surface_sha256": "29272f03ac381e4ce5d6de3692e72d27830c6a93de2fe2e87775e0295b6ce849",
+      "title": "[Bug]: Raycaster `min_range` is ignored"
+    },
+    {
+      "author_login": "cohnt",
+      "body": "With nanobind (the default for wheels since v1.58.0, and for all builds since v1.60.0), some getters that return a const reference in C++ return a writable NumPy view in Python. Writing to it silently changes the Drake object. With pybind11, the array was read-only and writing to it raised an error.\n\n```python\nfrom pydrake.geometry import Box\nfrom pydrake.math import RigidTransform\nfrom pydrake.systems.framework import BasicVector\n\nX = RigidTransform([1.0, 2.0, 3.0])\nv = BasicVector([1.0, 2.0])\nbox = Box(1.0, 2.0, 3.0)\n\nfor name, getter in [\n    (\"RigidTransform.translation()\", X.translation),\n    (\"BasicVector.value()\", v.value),\n    (\"Box.size()\", box.size),\n]:\n    try:\n        getter()[0] = 9.0\n        print(name, \"->\", getter())\n    except ValueError as e:\n        print(name, \"-> ValueError:\", e)\n```\n\nv1.60.0:\n```\nRigidTransform.translation() -> [9. 2. 3.]\nBasicVector.value() -> [9. 2.]\nBox.size() -> [9. 2. 3.]\n```\n\nWith the pybind11 bindings:\n```\nRigidTransform.translation() -> ValueError: assignment destination is read-only\nBasicVector.value() -> ValueError: assignment destination is read-only\nBox.size() -> ValueError: assignment destination is read-only\n```\n\nThis also bypasses cache invalidation. For example, `context.get_discrete_state_vector().value()[0] = 1.0` changes the state, but output ports that were already evaluated keep returning their old values.\n\nThe cause is that nanobind [casts away `const`](https://nanobind.readthedocs.io/en/latest/faq.html#how-can-i-preserve-the-const-ness-of-values-in-bindings) in return values. Its casters for `Eigen::Map` and `Eigen::Ref` do keep it, so `BasicVector.get_value()`, which returns `Eigen::Ref<const VectorX<T>>`, is still read-only, while `BasicVector.value()`, which returns `const VectorX<T>&`, is not.\n\nI checked 22 getters, and these three plus `SpatialVelocity.rotational()` changed from read-only to writable. (For `rotational()`, the write is accepted but has no effect.) There are probably others.\n\nDrake v1.60.0 built from source, Python 3.12, Ubuntu 24.04 (TUXEDO OS). The pybind11 output is from an October 2026 source build.",
+      "created_at": "2026-12-16T19:59:28Z",
+      "html_url": "https://github.com/RobotLocomotion/drake/issues/25425",
+      "id": "RobotLocomotion/drake#25425",
+      "issue_number": 25425,
+      "labels": [
+        "type: bug",
+        "component: pydrake"
+      ],
+      "repository": "RobotLocomotion/drake",
+      "surface_sha256": "39ea64cc781048c9103aac2557e905000f6604bf1f1683b187fdbdd823d2987e",
+      "title": "[pydrake] With nanobind, RigidTransform.translation(), BasicVector.value(), and other const getters return writable views"
+    },
+    {
+      "author_login": "ostjul",
+      "body": "## Summary\n\nWith the same seed, a kitchen can be built differently in different Python processes. The cause is one line in `robocasa/models/fixtures/counter.py` (line 813 on `main`, 8471065):\n\n```python\nvalid_geoms = list(set(valid_geoms))\n```\n\n`valid_geoms` holds XML elements. They hash by identity, so the order of `list(set(...))` follows their memory addresses, and those change from process to process. The list then goes into a seeded choice of a counter region: `fixture.py`, `self.rng.choice(valid_regions)`. Where a counter has two regions beside a fixture (`loc=\"left_right\"`), the same seed can pick a different region. From that draw on, the generator's state differs, so every later sample differs too: other objects, other placements, other model files.\n\n## How we saw it\n\nWe built `TurnSinkSpout` with seed 0 several times, each in a fresh process:\n\n| Task, seed 0 | Builds | Distinct kitchens |\n|---|---|---|\n| TurnSinkSpout | 7 | 6 |\n| TurnOnSinkFaucet | 4 | 2 |\n| OpenCabinet, OpenDrawer | 4 each | 1 each |\n\nSome TurnSinkSpout builds asked for an object file (a digital scale) that the others did not. OpenCabinet and OpenDrawer never reach two regions there, so they are unaffected.\n\nThings we ruled out:\n- `PYTHONHASHSEED=0` does not help. Element hashes are identity-based, not string hashes.\n- A single numeric thread does not help either.\n\nWith the order kept, 6 of 6 TurnSinkSpout builds were identical.\n\n## Suggested fix\n\nRemove duplicates while keeping the order in which they were found:\n\n```python\nvalid_geoms = list(dict.fromkeys(valid_geoms))\n```\n\nThis keeps the current behaviour (duplicates removed) and makes the order deterministic. We found no other `list(set(...))` over XML elements in the fixture code.\n",
+      "created_at": "2026-12-16T19:11:55Z",
+      "html_url": "https://github.com/robocasa/robocasa/issues/246",
+      "id": "robocasa/robocasa#246",
+      "issue_number": 246,
+      "labels": [],
+      "repository": "robocasa/robocasa",
+      "surface_sha256": "4ef3f250dd336a388538a3f79530d9d38592fa44f54c844f67a77560b463c85d",
+      "title": "Same seed builds different kitchens across processes: list(set(...)) over XML elements in counter.py"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1355,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-17T00:54:25Z",
+  "schema_version": 1
+}
