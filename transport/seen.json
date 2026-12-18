@@ -20910,24 +20910,32 @@
     },
     {
       "created_at": "2026-12-18T05:33:41Z",
+      "expiry_recorded_at": "2026-12-18T13:18:13Z",
+      "expiry_sha256": "288ff07327c697d88d6fcb790fb354e5c514ac9ee6c01ff8c2636a317502742f",
+      "expiry_source": "expirations/Farama-Foundation__Gymnasium__1921.json",
       "first_frozen_at": "2026-12-18T05:53:21Z",
       "id": "Farama-Foundation/Gymnasium#1921",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 1921,
       "prediction_deadline_at": "2026-12-18T11:53:21Z",
       "repository": "Farama-Foundation/Gymnasium",
       "source": "inbox/FIRST_SEEN_20261218T055321Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "48d7827817691da1877d1dd4811fb3f6828b80b8a52af931c0a6cbbc17cf3fa7"
     },
     {
       "created_at": "2026-12-18T05:33:43Z",
+      "expiry_recorded_at": "2026-12-18T13:18:13Z",
+      "expiry_sha256": "7a713f1efcdf71a79ad66159f4f9d499d208ee0d8932fb3dfa124dfbec765d48",
+      "expiry_source": "expirations/Farama-Foundation__Gymnasium__1922.json",
       "first_frozen_at": "2026-12-18T05:53:21Z",
       "id": "Farama-Foundation/Gymnasium#1922",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 1922,
       "prediction_deadline_at": "2026-12-18T11:53:21Z",
       "repository": "Farama-Foundation/Gymnasium",
       "source": "inbox/FIRST_SEEN_20261218T055321Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "4288113252cbb3c9e6c6406694d3d7031471ea9d7f7395b559bd8818e3974e9e"
     },
     {
@@ -20984,6 +20992,17 @@
       "source": "inbox/FIRST_SEEN_20261218T111218Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "f204e641f859bac3a74e0a73ff4b64ee3066be00c95a93091f58ba3e0932bedb"
+    },
+    {
+      "created_at": "2026-12-18T12:26:10Z",
+      "first_frozen_at": "2026-12-18T13:19:37Z",
+      "id": "eProsima/Fast-DDS#6710",
+      "issue_number": 6710,
+      "prediction_deadline_at": "2026-12-18T19:19:37Z",
+      "repository": "eProsima/Fast-DDS",
+      "source": "inbox/FIRST_SEEN_20261218T131937Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "a333308047292d37fe49caf40c90138b3b6f05bffb87916778d89f4bfb4f1702"
     }
   ]
 }
