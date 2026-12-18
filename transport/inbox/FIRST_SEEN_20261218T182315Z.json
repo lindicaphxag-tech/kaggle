@@ -1,0 +1,38 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 2,
+  "new_candidates": [
+    {
+      "author_login": "rpoyner-tri",
+      "body": "With `SetFuseWeldedLinks(true)`, `Finalize()` aborts when a loop has one non-weld joint and two plain welds, and the non-weld joint is registered first. The same joints registered in the other order work, and so does turning fusing off.\n\nReproduces on master at af757df0dc.\n\n```cpp\nMultibodyPlant<double> plant(0.001);\nplant.SetFuseWeldedLinks(true);\nconst SpatialInertia<double> M = SpatialInertia<double>::SolidCubeWithMass(1.0, 0.1);\nconst RigidBody<double>& A = plant.AddRigidBody(\"A\", M);\nconst RigidBody<double>& B = plant.AddRigidBody(\"B\", M);\n// Registered first.\nplant.AddJoint<RevoluteJoint>(\"rev_WB\", plant.world_body(), RigidTransformd{},\n                              B, RigidTransformd{}, Eigen::Vector3d::UnitZ());\nplant.AddJoint<WeldJoint>(\"WA\", plant.world_body(),\n                          RigidTransformd(Eigen::Vector3d(1, 0, 0)), A,\n                          RigidTransformd{}, RigidTransformd{});\nplant.AddJoint<WeldJoint>(\"AB\", A, RigidTransformd(Eigen::Vector3d(1, 0, 0)),\n                          B, RigidTransformd{}, RigidTransformd{});\nplant.Finalize();\n```\n\nResult:\n\n```\nabort: Failure at multibody/topology/spanning_forest.cc:1048 in GrowAssemblyMobod():\ncondition 'outboard_link.welded_links_assembly() == inboard_link.welded_links_assembly()' failed.\n```\n\n| Registration order | Fusing | Result |\n|---|---|---|\n| revolute World-B first | on | abort |\n| revolute World-B last | on | works: 2 mobods, 1 loop constraint |\n| revolute World-B first | off | works: 4 mobods, 1 loop constraint |\n\n`GrowAssemblyMobod()` has a comment saying a link already in the forest means \"a loop of welds within this WeldedLinksAssembly\", and it asserts that both links belong to the same assembly. That does not hold here: B is already on its own mobod through the revolute joint when the A-B weld is processed. I inferred this from the code and did not confirm B's assembly in a debugger. Expected: `Finalize()` succeeds and closes the loop with a loop constraint, as it does in the other registration order.\n\n`SetFuseWeldedLinks()` is documented as \"(Internal use only for now)\", so only callers that opt in can hit this.\n\nPR 25431 (`WeldJoint` `reaction_force_required`) makes a similar abort reachable with welds alone. A required weld is never fused, so in a loop of welds with the required weld registered first, `Finalize()` aborts in `AssignCoordinates()` (`spanning_forest.cc:374`). I saw that on an earlier revision of the PR and have not rechecked the latest.\n",
+      "created_at": "2026-12-18T16:52:47Z",
+      "html_url": "https://github.com/RobotLocomotion/drake/issues/25444",
+      "id": "RobotLocomotion/drake#25444",
+      "issue_number": 25444,
+      "labels": [
+        "component: multibody plant"
+      ],
+      "repository": "RobotLocomotion/drake",
+      "surface_sha256": "f83e456524cae312be71ac4c282c805b2e7de433164122bcbabc49b77d4b15d8",
+      "title": "[multibody] Finalize() aborts when fused welds close a loop through a joint that was registered first"
+    },
+    {
+      "author_login": "jf---",
+      "body": "published docs are 0.28 which is very far from what's current.",
+      "created_at": "2026-12-18T17:06:12Z",
+      "html_url": "https://github.com/tesseract-robotics/tesseract/issues/1461",
+      "id": "tesseract-robotics/tesseract#1461",
+      "issue_number": 1461,
+      "labels": [],
+      "repository": "tesseract-robotics/tesseract",
+      "surface_sha256": "5c21b2c25a8df9bbbb947288345883674bb4ef1b93add5eefc0022ab6d3dbcc8",
+      "title": "docs are stale"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1406,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-18T18:23:15Z",
+  "schema_version": 1
+}
