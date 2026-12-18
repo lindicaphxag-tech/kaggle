@@ -1,0 +1,75 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 5,
+  "new_candidates": [
+    {
+      "author_login": "Satyajit-147",
+      "body": "**Describe the bug**\nThe behavioral cloning tutorial (`docs/tutorials/using_datasets/behavioral_cloning.py`) has three problems in how it builds the dataset and computes the loss:\n\n1. `a_pred` has shape `(batch, time, num_actions)`, but `nn.CrossEntropyLoss` expects the class dimension right after the batch dimension. The loss is therefore computed over the **time** dimension instead of the 2 actions, which gives values in the thousands instead of below 1.\n2. Episodes are padded in `collate_fn`, but the padded steps are not masked out, so the model is also trained on padding.\n3. The dataset is generated with `env.reset(seed=42)` for every episode, so all 1,000 episodes start from the same state.\n\n**Code example**\n```python\nimport torch, torch.nn as nn, torch.nn.functional as F\n\ntorch.manual_seed(0)\nlogits = torch.randn(4, 500, 2)          # (batch, time, actions), like a_pred\nacts = torch.randint(0, 2, (4, 500))\n\ntutorial = nn.CrossEntropyLoss()(logits, F.one_hot(acts).float())\nover_time = -(F.one_hot(acts).float() * F.log_softmax(logits, dim=1)).sum(1).mean()\ncorrect = nn.CrossEntropyLoss()(logits.reshape(-1, 2), acts.reshape(-1))\nprint(tutorial, over_time, correct)\n```\nOutput:\n```\ntutorial loss line: 1681.99\nsoftmax over TIME:  1681.99\nreal CE over 2 actions: 0.895\n```\nThe tutorial's loss is exactly a softmax over time.\n\nFor the seed: running `env.reset(seed=42)` for 50 episodes gives **1** distinct start state out of 50; `env.reset(seed=i)` gives **50** out of 50.\n\n**System Info**\n * Minari installed from source (main branch, editable install with uv)\n * Operating system: Ubuntu 22.04.5 LTS\n * Python version: 3.12.16\n * torch 2.16.0 (CPU)\n\n**Additional context**\nI have a fix ready: add a boolean `mask` to `collate_fn`, compute the loss as `loss_fn(a_pred[mask], batch[\"actions\"][mask].type(torch.int64))`, and use `seed=i`. With the fix, the tutorial's loss goes from 0.645 (epoch 0) to 0.268 (epoch 31) and the cloned policy gets `Accumulated rew: 500.0`. I will open a PR linked to this issue.\n",
+      "created_at": "2026-12-18T08:55:28Z",
+      "html_url": "https://github.com/Farama-Foundation/Minari/issues/405",
+      "id": "Farama-Foundation/Minari#405",
+      "issue_number": 405,
+      "labels": [],
+      "repository": "Farama-Foundation/Minari",
+      "surface_sha256": "e5a5bef6a4c4a716871fdf94377bcec30975dd23bb33fbf21b93448955ffe85e",
+      "title": "[Bug Report] Behavioral cloning tutorial computes cross-entropy over the time dimension and trains on padding"
+    },
+    {
+      "author_login": "lky1433223",
+      "body": "### Bug Description\n\n`RigidEntity.plan_path()` can return `valid=True` even when one of the returned waypoints collides with an obstacle.\n\nI encountered this while generating demonstrations for the LIBERO-Spatial task \u201cPick up the black bowl on the cookie box and place it on the plate\u201d using official initial state 1. The planner marked the pregrasp path as valid. Replaying a waypoint from the recorded path showed the Franka in contact with both the distractor bowl and the cabinet. [LIBERO benchmark](https://github.com/Lifelong-Robot-Learning/LIBERO)\n\n### Steps to Reproduce\n\nRun the attached script with Genesis at commit `0b2c40f3230b6b59eb1b15ff54af3b1e0f96286a`:\n\n```bash\npython genesis_plan_path_collision_repro.py\n```\n\nThe script creates a one-axis slider with a fixed sphere blocking its only route. A separate compound body produces redundant ground contacts that trigger contact pruning. After `plan_path()` returns, the script queries contacts at a waypoint from the returned path.\n\nThe script uses public Genesis APIs and generates its scene files at runtime. To watch the path in the viewer, run `python genesis_plan_path_collision_repro.py --viewer`.\n\n[genesis_plan_path_collision_repro.py](https://github.com/user-attachments/files/36540584/genesis_plan_path_collision_repro.py)\n\n### Expected Behavior\n\nThe planner should report `valid=False` because the obstacle blocks the only route between the start and goal.\n\n\n### Screenshots/Videos\n\n_No response_\n\n### Relevant log output\n\n```shell\nPlanner accepted path: True\nObstacle contacts at q=0.400000 m: 1\nFAIL: The planner accepted a colliding waypoint.\n```\n\n### Environment\n\n- macOS 27.2.1 on Apple Silicon (`arm64`)\n- Genesis CPU backend\n- Python 3.12.16, PyTorch 2.15.0, Quadrants 1.5.0\n\n\n### Release version or Commit ID\n\nGenesis `1.5.0` from commit `0b2c40f3230b6b59eb1b15ff54af3b1e0f96286a`.\n\n### Additional Context\n\n_No response_",
+      "created_at": "2026-12-18T09:31:52Z",
+      "html_url": "https://github.com/Genesis-Embodied-AI/genesis-world/issues/4131",
+      "id": "Genesis-Embodied-AI/genesis-world#4131",
+      "issue_number": 4131,
+      "labels": [
+        "bug",
+        "guidelines violation"
+      ],
+      "repository": "Genesis-Embodied-AI/genesis-world",
+      "surface_sha256": "b04d76398f8b101128330a54182fcbfc7e3edcd9dc0fadc9f0bf8208ae75a797",
+      "title": "[Bug]: plan_path() accepts a colliding path after contact pruning"
+    },
+    {
+      "author_login": "gaseongpark",
+      "body": "### Summary\n\nWith MuJoCo 4.2.0, `mjx.forward` / `mjx.step` with `impl=\"warp\"` fail with an `OverflowError` for any model that has a sensor whose `mjtSensor` value is 31 or higher (for example `mjSENS_CONTACT` = 42 or `mjSENS_FRAMELINVEL` = 31), when JAX runs with the default `jax_enable_x64=False`. The same script works on 4.0.1.\n\n### Versions\n\n- mujoco, mujoco-mjx, mujoco-warp 4.2.0\n- warp-lang 1.20.1 (the JAX FFI code involved is identical in 1.20.0)\n- jax 0.12.1, Python 3.12, Linux; reproduces on both CPU and CUDA\n\n### Minimal repro\n\n```python\nimport jax\nimport mujoco\nfrom mujoco import mjx\n\nXML = \"\"\"\n<mujoco>\n  <worldbody>\n    <geom type=\"plane\" size=\"1 1 .1\"/>\n    <body name=\"ball\" pos=\"0 0 .1\">\n      <freejoint/>\n      <geom size=\".1\"/>\n    </body>\n  </worldbody>\n  <sensor>\n    <contact body1=\"ball\"/>\n  </sensor>\n</mujoco>\n\"\"\"\n\nm = mujoco.MjModel.from_xml_string(XML)\nmx = mjx.put_model(m, impl=\"warp\")\nd = mjx.make_data(m, impl=\"warp\")\nprint(jax.jit(mjx.forward)(mx, d).sensordata)\n```\n\n### Traceback\n\n```\nTraceback (most recent call last):\n  File \"repro.py\", line 23, in <module>\n  File \".../site-packages/mujoco/mjx/_src/forward.py\", line 63, in wrapper\n  File \".../site-packages/mujoco/mjx/_src/forward.py\", line 584, in forward\n  File \".../site-packages/mujoco/mjx/warp/ffi.py\", line 334, in wrapper\n  File \".../site-packages/mujoco/mjx/warp/forward.py\", line 3694, in forward\n  File \".../site-packages/mujoco/mjx/warp/forward.py\", line 2664, in _forward_jax_impl\n  File \".../site-packages/mujoco/mjx/warp/ffi.py\", line 227, in callable_wrapper\n  File \".../site-packages/warp/_src/jax/ffi.py\", line 874, in __call__\n  File \".../site-packages/jax/_src/ffi.py\", line 507, in wrapped\nOverflowError: Python int 4398046511104 too large to convert to int32\n```\n\n### Cause\n\n4.2.0 added the static model fields `sensor_plain_types` and `sensor_maybe_plain_types`, computed in `mujoco_warp/_src/io.py` as `sum(1 << int(t) for t in ...)`. They are passed to the Warp FFI callable as `int` scalars. `warp.jax_callable` keeps the real value for the callback in its static inputs, but it also passes every scalar to `jax.ffi.ffi_call` as a positional operand, and JAX types a Python int as int32 when x64 is off. A contact sensor sets bit 42, so the operand overflows and tracing fails before anything runs.\n\nThe scalar operand buffer is never read by the Warp callback, so only the JAX-side operand is the problem. Possible fixes: do not pass static scalars as FFI operands in `jax_callable`, or keep these masks within 32 bits / pass them as a `uint64` array on the MJX side.\n",
+      "created_at": "2026-12-18T08:45:10Z",
+      "html_url": "https://github.com/google-deepmind/mujoco/issues/4164",
+      "id": "google-deepmind/mujoco#4164",
+      "issue_number": 4164,
+      "labels": [],
+      "repository": "google-deepmind/mujoco",
+      "surface_sha256": "a545fb8c88d8a0853d3730f5e1de9bd7641c069fad76677462a9d43b21c7eb5a",
+      "title": "MJX (impl=\"warp\") 4.2.0: OverflowError for models with a contact sensor (sensor_plain_types exceeds int32)"
+    },
+    {
+      "author_login": "XiaoweiTSN",
+      "body": "### Description\n\nIn ROS 2 Humble, `ros-humble-moveit-task-constructor-core` `0.1.3-1` and `ros-humble-moveit-py` `2.5.10-1` cannot be installed together via `apt` because both packages own `/opt/ros/humble/local/lib/python3.10/dist-packages/moveit/__init__.py`.\n\nThis is the same conflict fixed for Jazzy, Kilted, Lyrical, and Rolling in #732 via `debian/rules.em`, but the fix was not applied to the Humble release track.\n\n### Environment\n\n- OS: Ubuntu 22.04 Jammy\n- ROS Distro: ROS 2 Humble\n- Architectures: Reproduced during `apt install` on `arm64`, and confirmed via `dpkg -L` that the `amd64` `ros-humble-moveit-task-constructor-core` `0.1.3-1` package also ships `/opt/ros/humble/local/lib/python3.10/dist-packages/moveit/__init__.py`\n- Packages:\n  - `ros-humble-moveit-py` `2.5.10-1jammy.20261124.021454`\n  - `ros-humble-moveit-task-constructor-core` `0.1.3-1jammy.20261124.025246`\n\n### Steps to Reproduce\n\n```bash\nsudo apt install ros-humble-moveit-py ros-humble-moveit-task-constructor-core\n```\n\n### Actual Output\n\n```text\nUnpacking ros-humble-moveit-task-constructor-core (0.1.3-1jammy.20261124.025246) ...\ndpkg: error processing archive .../ros-humble-moveit-task-constructor-core_0.1.3-1jammy.20261124.025246_arm64.deb (--unpack):\n trying to overwrite '/opt/ros/humble/local/lib/python3.10/dist-packages/moveit/__init__.py', which is also in package ros-humble-moveit-py 2.5.10-1jammy.20261124.021454\n```\n\nInstalling in the reverse order fails symmetrically when unpacking `ros-humble-moveit-py`.\n\n### Cause\n\nHumble `0.1.3-1` was released on 2025-10-15 in ros/rosdistro#48133, before the #732 fix on 2025-12-08.\n\n- Jazzy, Kilted, Lyrical, and Rolling all remove `moveit/__init__.py` in `debian/rules.em` after `dh_auto_install`, for example:\n  https://github.com/ros2-gbp/moveit_task_constructor-release/blob/debian/jazzy/moveit_task_constructor_core/debian/rules.em#L69-L71\n- Humble's `debian/rules.em` is missing those lines:\n  https://github.com/ros2-gbp/moveit_task_constructor-release/blob/debian/humble/moveit_task_constructor_core/debian/rules.em#L62-L67\n\n### Request\n\nCould the same `debian/rules.em` patch from #732 be applied to the `humble` release track in `ros2-gbp/moveit_task_constructor-release` and a new Humble `0.1.3-2` release be triggered?",
+      "created_at": "2026-12-18T09:16:29Z",
+      "html_url": "https://github.com/moveit/moveit_task_constructor/issues/766",
+      "id": "moveit/moveit_task_constructor#766",
+      "issue_number": 766,
+      "labels": [],
+      "repository": "moveit/moveit_task_constructor",
+      "surface_sha256": "b9a27cbef6489acf6aec884a6a7a6b67d50444f9d4017aa32fdb3c7150f8818a",
+      "title": "Humble deb conflict: moveit/__init__.py collides with ros-humble-moveit-py, apply #732 fix to Humble release"
+    },
+    {
+      "author_login": "AbhishekTyagi404",
+      "body": "- Problem: `OdomSmoother` does not clear its stored odometry history when timestamps jump backwards by more than the filter duration (0.3 s).\n- Expected behavior: Previous odometry samples should no longer affect the smoothed velocity after a clock reset.\n- Actual behavior: Old and new velocity samples continue to be averaged together until the clock catches up (about 100 s in this example).\n- Reproduction steps:\n  1. Publish odometry at 100.0 s with linear velocity 1.0 m/s.\n  2. Publish another sample at 100.1 s with velocity 1.0 m/s.\n  3. Jump backwards and publish at 0.5 s with velocity 5.0 m/s.\n  4. Publish again at 0.6 s with velocity 5.0 m/s.\n- Observed output: 2.33 m/s after the jump and 3.0 m/s on the next sample, instead of 5.0 m/s.\n- Environment: ROS 2 Rolling, Nav2 `nav2_util`, `OdomSmoother`. Ubuntu 26.04 (`ros:rolling` container), main at 2944f81.\n\nI have a fix with a regression test that fails on the original implementation and passes with the fix. I will open a PR.",
+      "created_at": "2026-12-18T08:39:55Z",
+      "html_url": "https://github.com/ros-navigation/navigation2/issues/6994",
+      "id": "ros-navigation/navigation2#6994",
+      "issue_number": 6994,
+      "labels": [],
+      "repository": "ros-navigation/navigation2",
+      "surface_sha256": "f204e641f859bac3a74e0a73ff4b64ee3066be00c95a93091f58ba3e0932bedb",
+      "title": "OdomSmoother retains stale velocity samples after backward odometry time jumps"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1398,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-18T11:12:18Z",
+  "schema_version": 1
+}
