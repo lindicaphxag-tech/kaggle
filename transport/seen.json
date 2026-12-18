@@ -21003,6 +21003,61 @@
       "source": "inbox/FIRST_SEEN_20261218T131937Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "a333308047292d37fe49caf40c90138b3b6f05bffb87916778d89f4bfb4f1702"
+    },
+    {
+      "created_at": "2026-12-18T15:08:23Z",
+      "first_frozen_at": "2026-12-18T16:46:09Z",
+      "id": "Farama-Foundation/Gymnasium#1928",
+      "issue_number": 1928,
+      "prediction_deadline_at": "2026-12-18T22:46:09Z",
+      "repository": "Farama-Foundation/Gymnasium",
+      "source": "inbox/FIRST_SEEN_20261218T164609Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "51681979728182edd993ef83130a97cdc9059545f3dc2c77799df00fa84a55c2"
+    },
+    {
+      "created_at": "2026-12-18T14:42:50Z",
+      "first_frozen_at": "2026-12-18T16:46:09Z",
+      "id": "RobotLocomotion/drake#25443",
+      "issue_number": 25443,
+      "prediction_deadline_at": "2026-12-18T22:46:09Z",
+      "repository": "RobotLocomotion/drake",
+      "source": "inbox/FIRST_SEEN_20261218T164609Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "c861762d44a00fa07a3de70fe13b21245c322de325983b335d1ddedb8c675ca4"
+    },
+    {
+      "created_at": "2026-12-18T16:05:43Z",
+      "first_frozen_at": "2026-12-18T16:46:09Z",
+      "id": "google-deepmind/mujoco#4166",
+      "issue_number": 4166,
+      "prediction_deadline_at": "2026-12-18T22:46:09Z",
+      "repository": "google-deepmind/mujoco",
+      "source": "inbox/FIRST_SEEN_20261218T164609Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "a94f9f399e15c7fac8a3b8076e31275a49f6126a64656de2251620478370d013"
+    },
+    {
+      "created_at": "2026-12-18T16:02:10Z",
+      "first_frozen_at": "2026-12-18T16:46:09Z",
+      "id": "isaac-sim/IsaacLab#9859",
+      "issue_number": 9859,
+      "prediction_deadline_at": "2026-12-18T22:46:09Z",
+      "repository": "isaac-sim/IsaacLab",
+      "source": "inbox/FIRST_SEEN_20261218T164609Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "e968365f26601f728abefcc1ca4b60962bf8ad00778f445de88948242d7c5b4a"
+    },
+    {
+      "created_at": "2026-12-18T14:03:24Z",
+      "first_frozen_at": "2026-12-18T16:46:09Z",
+      "id": "ros-controls/ros2_control#3911",
+      "issue_number": 3911,
+      "prediction_deadline_at": "2026-12-18T22:46:09Z",
+      "repository": "ros-controls/ros2_control",
+      "source": "inbox/FIRST_SEEN_20261218T164609Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "66a92dbd79da3e73912b4a8944e14b73731a439e6a8b07c98215ed80bec1475f"
     }
   ]
 }
