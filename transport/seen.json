@@ -20775,35 +20775,47 @@
     },
     {
       "created_at": "2026-12-17T22:17:47Z",
+      "expiry_recorded_at": "2026-12-18T05:51:51Z",
+      "expiry_sha256": "e652fd1a46225fc43fad4e4ccd75b0ac8cfa6ead7fe429b181bc5d88fbfc91d5",
+      "expiry_source": "expirations/RobotLocomotion__drake__25439.json",
       "first_frozen_at": "2026-12-17T23:33:55Z",
       "id": "RobotLocomotion/drake#25439",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 25439,
       "prediction_deadline_at": "2026-12-18T05:33:55Z",
       "repository": "RobotLocomotion/drake",
       "source": "inbox/FIRST_SEEN_20261217T233355Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "c890bc3f6193cbfa57a23c1c9bbccb268630044c4dbb7c5d90c36fb249e5ef41"
     },
     {
       "created_at": "2026-12-17T23:17:00Z",
+      "expiry_recorded_at": "2026-12-18T05:51:51Z",
+      "expiry_sha256": "b276b5403fca70c7785b4964a2b7722c13b690b615e764176068fbee52c42a92",
+      "expiry_source": "expirations/RobotLocomotion__drake__25440.json",
       "first_frozen_at": "2026-12-17T23:33:55Z",
       "id": "RobotLocomotion/drake#25440",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 25440,
       "prediction_deadline_at": "2026-12-18T05:33:55Z",
       "repository": "RobotLocomotion/drake",
       "source": "inbox/FIRST_SEEN_20261217T233355Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "cb7f0016808cf411761aaff94237e88369da9ac19ab2047d2579d7ce34c9dd52"
     },
     {
       "created_at": "2026-12-17T20:22:49Z",
+      "expiry_recorded_at": "2026-12-18T05:51:51Z",
+      "expiry_sha256": "7fc3b076207aa2bf02fa066d1b2857dcdc18e133928a02bd0c962eaa15c63544",
+      "expiry_source": "expirations/isaac-sim__IsaacLab__9826.json",
       "first_frozen_at": "2026-12-17T23:33:55Z",
       "id": "isaac-sim/IsaacLab#9826",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 9826,
       "prediction_deadline_at": "2026-12-18T05:33:55Z",
       "repository": "isaac-sim/IsaacLab",
       "source": "inbox/FIRST_SEEN_20261217T233355Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "b40a66b1af2505994f2bd3d6daf69d9d7c9259fc5c46033a2b2d3bb34dcb9153"
     },
     {
@@ -20871,6 +20883,28 @@
       "source": "inbox/FIRST_SEEN_20261218T050714Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "2a75dabfe1c9b342b83cac4f53d16f0859e56d528308657997edf6628ef0121e"
+    },
+    {
+      "created_at": "2026-12-18T05:33:41Z",
+      "first_frozen_at": "2026-12-18T05:53:21Z",
+      "id": "Farama-Foundation/Gymnasium#1921",
+      "issue_number": 1921,
+      "prediction_deadline_at": "2026-12-18T11:53:21Z",
+      "repository": "Farama-Foundation/Gymnasium",
+      "source": "inbox/FIRST_SEEN_20261218T055321Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "48d7827817691da1877d1dd4811fb3f6828b80b8a52af931c0a6cbbc17cf3fa7"
+    },
+    {
+      "created_at": "2026-12-18T05:33:43Z",
+      "first_frozen_at": "2026-12-18T05:53:21Z",
+      "id": "Farama-Foundation/Gymnasium#1922",
+      "issue_number": 1922,
+      "prediction_deadline_at": "2026-12-18T11:53:21Z",
+      "repository": "Farama-Foundation/Gymnasium",
+      "source": "inbox/FIRST_SEEN_20261218T055321Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "4288113252cbb3c9e6c6406694d3d7031471ea9d7f7395b559bd8818e3974e9e"
     }
   ]
 }

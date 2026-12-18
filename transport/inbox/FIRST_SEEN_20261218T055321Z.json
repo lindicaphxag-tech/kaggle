@@ -1,0 +1,36 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 2,
+  "new_candidates": [
+    {
+      "author_login": "Yasser-Ameur",
+      "body": "### Describe the bug\n\n`gymnasium.wrappers.vector.RecordVideo` lays the sub-environment frames out on a grid, and its docstring says the grid is chosen so that the video aspect ratio is as close as possible to `video_aspect_ratio`. The search in `_get_concat_frame_shape` only tries row counts up to `sqrt(num_envs)`, so a grid with more rows than columns is never considered.\n\nWith the default `video_aspect_ratio=(1, 1)` and CartPole frames (400 high, 600 wide), six environments are recorded as 2 rows by 3 columns, an 800 by 1800 video with aspect 2.25. Three rows by two columns would be 1200 by 1200, exactly the requested 1:1. Two environments give 1 by 2 (aspect 3.0) where 2 by 1 gives 0.75.\n\n### Code example\n\n```python\nimport gymnasium as gym\nfrom gymnasium.wrappers.vector import RecordVideo\n\nenvs = gym.make_vec(\"CartPole-v1\", num_envs=6, render_mode=\"rgb_array\")\nenvs = RecordVideo(envs, \"videos\")\nenvs.reset(seed=0)\nenvs._capture_frame()\nprint(envs.frame_rows, envs.frame_cols)  # 2 3, a 3 by 2 grid would be square\n```\n\n### System info\n\nGymnasium `main` at 87e6a07, installed from source, Python 3.14, Windows 11.\n\n### Additional context\n\nWidening the search to every divisor is one line, but on its own it is not enough: the distance is measured as `abs(aspect - target)`, which counts \"too wide\" much more than \"too tall\", so a 16:9 request with two CartPole environments would flip to a portrait 2 by 1 grid. Comparing the two as a ratio (for example `abs(log(aspect / target))`) keeps widescreen requests landscape.\n\nI have a two line change with a test ready. Over 1 to 32 environments, four aspect ratios and three frame sizes it never picks a grid further from the target, but it does change the layout of many existing recordings (most counts at 1:1 with landscape frames become taller grids, and a prime count becomes a single column instead of a single row). That is a visible change, so I would rather ask first: would you take it, and is the ratio distance the behaviour you want?\n\n### Checklist\n\n- [x] I have checked that there is no similar issue or pull request in the repo\n",
+      "created_at": "2026-12-18T05:33:41Z",
+      "html_url": "https://github.com/Farama-Foundation/Gymnasium/issues/1921",
+      "id": "Farama-Foundation/Gymnasium#1921",
+      "issue_number": 1921,
+      "labels": [],
+      "repository": "Farama-Foundation/Gymnasium",
+      "surface_sha256": "48d7827817691da1877d1dd4811fb3f6828b80b8a52af931c0a6cbbc17cf3fa7",
+      "title": "[Bug Report] Vector `RecordVideo` never picks a grid with more rows than columns"
+    },
+    {
+      "author_login": "Yasser-Ameur",
+      "body": "### Describe the bug\n\n`check_env` on an environment that has a spec and whose `metadata` does not contain `render_modes` stops with `KeyError: 'render_modes'` (or `TypeError: 'NoneType' object is not iterable` when the value is `None`). `gym.make` and the passive environment checker only warn for the same metadata.\n\nThe case I have in mind is an environment ported from old gym that still declares `\"render.modes\"`, or one whose metadata only sets `render_fps`. Running `check_env` on it is the natural first step of the port, and the traceback does not say what is wrong with the environment.\n\n### Code example\n\n```python\nimport gymnasium as gym\nfrom gymnasium.utils.env_checker import check_env\n\n\nclass Ported(gym.Env):\n    metadata = {\"render.modes\": [\"rgb_array\"]}\n    observation_space = gym.spaces.Discrete(2)\n    action_space = gym.spaces.Discrete(2)\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        return 0, {}\n\n    def step(self, action):\n        return 0, 0.0, False, False, {}\n\n\ngym.register(\"Ported-v0\", entry_point=Ported)\ncheck_env(gym.make(\"Ported-v0\").unwrapped)  # KeyError: 'render_modes'\n```\n\n### System info\n\nGymnasium `main` at 87e6a07, installed from source, Python 3.14, Windows 11.\n\n### Additional context\n\nThe lookup is `env.metadata[\"render_modes\"]` in the render block of `check_env`. The block next to it already warns when the environment has no spec, so a warning that the alternative render modes cannot be tested would match. I have that change with a test ready (seven lines in `env_checker.py`) if you think it is worth fixing.\n\n### Checklist\n\n- [x] I have checked that there is no similar issue or pull request in the repo\n",
+      "created_at": "2026-12-18T05:33:43Z",
+      "html_url": "https://github.com/Farama-Foundation/Gymnasium/issues/1922",
+      "id": "Farama-Foundation/Gymnasium#1922",
+      "issue_number": 1922,
+      "labels": [],
+      "repository": "Farama-Foundation/Gymnasium",
+      "surface_sha256": "4288113252cbb3c9e6c6406694d3d7031471ea9d7f7395b559bd8818e3974e9e",
+      "title": "[Bug Report] `check_env` raises a bare `KeyError: 'render_modes'` when the metadata has no `render_modes`"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1393,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-18T05:53:21Z",
+  "schema_version": 1
+}
