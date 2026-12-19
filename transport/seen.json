@@ -21265,6 +21265,39 @@
       "source": "inbox/FIRST_SEEN_20261219T133410Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "7bfc47b836719d8a2f5c3c2e7d2c484a5e04a18460cacd608dda259638dbc7f1"
+    },
+    {
+      "created_at": "2026-12-19T16:42:18Z",
+      "first_frozen_at": "2026-12-19T16:56:53Z",
+      "id": "FluxVLA/FluxVLA#172",
+      "issue_number": 172,
+      "prediction_deadline_at": "2026-12-19T22:56:53Z",
+      "repository": "FluxVLA/FluxVLA",
+      "source": "inbox/FIRST_SEEN_20261219T165653Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "df5f86758046845c8570040a2b4b964fd34785e846a669b9473a3c5ada50e763"
+    },
+    {
+      "created_at": "2026-12-19T14:21:46Z",
+      "first_frozen_at": "2026-12-19T16:56:53Z",
+      "id": "huggingface/lerobot#5781",
+      "issue_number": 5781,
+      "prediction_deadline_at": "2026-12-19T22:56:53Z",
+      "repository": "huggingface/lerobot",
+      "source": "inbox/FIRST_SEEN_20261219T165653Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "a954c05acb7626f6e779302de45d89389af454a8b8d0906e21e90e108f239f1d"
+    },
+    {
+      "created_at": "2026-12-19T15:30:25Z",
+      "first_frozen_at": "2026-12-19T16:56:53Z",
+      "id": "huggingface/lerobot#5782",
+      "issue_number": 5782,
+      "prediction_deadline_at": "2026-12-19T22:56:53Z",
+      "repository": "huggingface/lerobot",
+      "source": "inbox/FIRST_SEEN_20261219T165653Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "17a61238fc9b9f9994f83bed354c5e2257866a8d47dcd76c462a0b1fdafff623"
     }
   ]
 }

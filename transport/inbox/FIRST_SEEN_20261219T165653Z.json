@@ -1,0 +1,65 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 3,
+  "new_candidates": [
+    {
+      "author_login": "chaser12138",
+      "body": "",
+      "created_at": "2026-12-19T16:42:18Z",
+      "html_url": "https://github.com/FluxVLA/FluxVLA/issues/172",
+      "id": "FluxVLA/FluxVLA#172",
+      "issue_number": 172,
+      "labels": [],
+      "repository": "FluxVLA/FluxVLA",
+      "surface_sha256": "df5f86758046845c8570040a2b4b964fd34785e846a669b9473a3c5ada50e763",
+      "title": "\u8bf7\u95ee\u662f\u5426\u53ef\u4ee5\u63d0\u4f9brobodojo\u7684pi05\u5b50\u4efb\u52a1\u5fae\u8c03\u6743\u91cd"
+    },
+    {
+      "author_login": "ikalista",
+      "body": "### Ticket Type\n\n\ud83d\udc1b Bug Report (Something isn't working)\n\n### Environment & System Info\n\n```Shell\nLeRobot v0.7.0, LingBot-VLA v2, remote inference, 30 Hz, RTC disabled\n```\n\n### Description\n\nI ran into `ProtocolError: Invalid continuation` during remote inference after fine-tuning LingBot-VLA v2. The first chunk succeeds, but the next request fails if the client still has actions in the queue.\n\n### Context & Reproduction\n\n```text\n# Training / checkpoint\n--policy.type=lingbot_vla_v2 \n--policy.use_relative_actions=true\n--policy.chunk_size=50 \n--policy.n_action_steps=50\n\n# lerobot-policy-server\n--execution.supported_modes='[\"chunk\"]' \n--execution.action_fps=30\n\n# Rollout client\n--inference.type=remote \n--inference.mode=chunk\n--inference.refill_seconds=0.7 \n--fps=30\n```\n\nLingBot-VLA v2 uses a 55-D action layout with separate slots for arm joints, end-effector poses, grippers and base velocities. In this setup, `action_slots` selects 6 joint commands, 1 gripper command and 2 base velocities. The pose slots are unused.\n\n### Relevant logs or stack trace\n\n```Shell\nProtocolError: Invalid continuation\n```\n\n### Checklist\n\n- [x] I have searched existing tickets to ensure this isn't a duplicate.\n- [x] I am using the latest version of the `main` branch.\n- [x] I have verified this is not an environment-specific problem.\n\n### Additional Info / Workarounds\n\nAs a temporary workaround, I applied the following patch to `src/lerobot/remote_inference/client.py` in `RemoteClient.infer()`:\n\n```diff\n         body = self._observation_body(request.observation)\n         model_continuation = request.continuation.model_actions\n         canonical_continuation = request.continuation.canonical_actions\n+        if request.mode is ExecutionMode.CHUNK:\n+            model_continuation = canonical_continuation = None\n         body.update(\n             {\n                 \"delay\": request.delay,\n```\n\nThis prevents the client from sending 9-D postprocessed actions as a 55-D model continuation in plain chunk mode. It resolved the issue in my setup while preserving cursor handling and RTC behavior.\n\nI realize this is only a temporary workaround, and the dimension mismatch remains unresolved for RTC with relative actions, so I haven't opened a PR.",
+      "created_at": "2026-12-19T14:21:46Z",
+      "html_url": "https://github.com/huggingface/lerobot/issues/5781",
+      "id": "huggingface/lerobot#5781",
+      "issue_number": 5781,
+      "labels": [
+        "bug",
+        "policies",
+        "robots"
+      ],
+      "repository": "huggingface/lerobot",
+      "surface_sha256": "a954c05acb7626f6e779302de45d89389af454a8b8d0906e21e90e108f239f1d",
+      "title": "[Bug] LingBot-VLA v2 remote inference fails with `Invalid continuation`"
+    },
+    {
+      "author_login": "audrow",
+      "body": "Hey team! Big fan of LeRobot. I ran a timed fresh-user onboarding test on macOS (Apple Silicon, no physical arm on my desk yet) to see how fast a robotics engineer can go from zero to a working sim/policy demo.\n\n### What worked great\n- The 4-verb homepage overview (*teleoperate, record, train, deploy*) clicked immediately and honestly made me want to pick up an SO-101 arm.\n- Modular extras, the USB port finder, Rerun integration, and the zero-install Hub Dataset Visualizer are all super thoughtful.\n\n### 4 concrete snags from the first 60 minutes (with suggested fixes)\n\n1. **Zero-hardware \"turtlesim\" path (biggest gap, ~35 min lost)**\n   - Clicking **No hardware yet** on the homepage leads macOS users to sim benchmarks (`LIBERO` / `Meta-World`) whose linked instructions require Linux, or to Colab. Most subsystems sit at equal depth in the docs before you see one full loop run.\n   - **Suggestion:** Add a single zero-account, cross-platform command (e.g., `lerobot demo --sim`) that loads a small pretrained policy in simulation and prints the exact expanded CLI flags it used, so beginners get a 2-minute end-to-end picture and can tweak flags from there.\n\n2. **Colab quickstart (`training-act.ipynb`) breaks if you skip \"optional\" logins (~10 min lost)**\n   - HF Hub and W&B logins are framed as optional, but skipping them threw auth errors when running the training cell.\n   - **Suggestion:** Default the quickstart cell to `--policy.push_to_hub=false --wandb.enable=false` so Run All works with zero accounts/tokens, and move Hub/W&B upload to an optional final section.\n\n3. **Small macOS install doc snags (~8 min lost)**\n   - Step 1 uses `wget`, which isn't installed by default on macOS. Swapping to `curl -fsSLO` works out of the box on macOS and Linux.\n   - Running `conda create` right after `bash Miniforge3-...sh` fails until you open a new shell (a 1-line note would save a few minutes).\n   - Highlighting `uv` as the fast path and warning newcomers to install a single lightweight extra instead of `[all]` would cut install time dramatically (`[all]` took ~14 min).\n\n4. **Post-launch controls in `lerobot.rl.gym_manipulator`**\n   - When the MuJoCo Panda arm launched, `Svt[info]` AV1 encoder logs flooded the terminal and the viewer showed no keyboard control legend, so it wasn't clear how to move the arm.\n   - **Suggestion:** Quiet the `SVT-AV1` info output by default and print a short 4-line keybinding banner on startup.\n\nHappy to clarify any of these or open a small docs PR for 2/3 if helpful. Thanks for building such a cool open-source stack!",
+      "created_at": "2026-12-19T15:30:25Z",
+      "html_url": "https://github.com/huggingface/lerobot/issues/5782",
+      "id": "huggingface/lerobot#5782",
+      "issue_number": 5782,
+      "labels": [
+        "documentation",
+        "question",
+        "policies",
+        "dataset",
+        "simulation",
+        "tests",
+        "performance",
+        "visualization",
+        "sensors",
+        "examples",
+        "training",
+        "evaluation"
+      ],
+      "repository": "huggingface/lerobot",
+      "surface_sha256": "17a61238fc9b9f9994f83bed354c5e2257866a8d47dcd76c462a0b1fdafff623",
+      "title": "docs/ux: fresh-user macOS friction log (zero-hardware onboarding & quickstart)"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1420,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-19T16:56:53Z",
+  "schema_version": 1
+}
