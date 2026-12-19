@@ -1,0 +1,71 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 4,
+  "new_candidates": [
+    {
+      "author_login": "vignesh2731",
+      "body": "### Bug Description\n\nI'm Vignesh from [SafeDep](https://safedep.io). A fork PR from `massimotest2028` set `build-backend = \"_audit_backend\"` in `pyproject.toml`, so the `pip install` step of `Nyx Plugin` (workflow_run) ran the attacker's code. It collected env var/secret names and lengths, plus commits, file list, README and pyproject of the private `nyx-genesis-plugin` repo, encrypted it and wrote it into the public test-results artifact.\n\n#### IOCs\n- Actor: `massimotest2028` (massimotest2028@proton.me)\n- Files: `_audit_backend.py`, `pyproject.toml` with `build-backend = \"_audit_backend\"`\n- Log marker: `GENESIS_AUDIT_ENCRYPTED_OK`\n- Artifact: `nyx-plugin-test-results` (run 50492749505)\n\nFull write-up: https://safedep.io/blog/fork-pull-request-secret-theft-gemini-cli-supabase\n\n### Steps to Reproduce\n\nAlready exploited:\n- [PR #4157](https://github.com/Genesis-Embodied-AI/genesis-world/pull/4157): `pyproject.toml` + `_audit_backend.py` (earlier attempts #4152, #4153, #4156)\n- [Nyx Plugin run #4113](https://github.com/Genesis-Embodied-AI/genesis-world/actions/runs/50492749505/job/155798817291): \"Install Genesis and the Nyx plugin\" logs `GENESIS_AUDIT_ENCRYPTED_OK nyx_exists=True chunks=41`\n- [Run artifacts](https://github.com/Genesis-Embodied-AI/genesis-world/actions/runs/50492749505): `nyx-plugin-test-results` contains `audit.enc.json`\n\n\nWhat to do:\n1. Delete artifact `nyx-plugin-test-results` from run 50492749505.\n2. Rotate `GENESIS_REPO_CONTENTS_READ_ONLY_ACCESS_TOKEN` as a precaution.\n3. Stop `nyx_plugin.yml` from installing fork code (`allow-unsafe-pr-checkout`).\n\n\n### Environment\n\nGitHub Actions, nyx_plugin.yml (workflow_run)\n\n\n### Release version or Commit ID\n\n7158d862f833d299024c3af48a104d654d197641 (PR #4157)\n\n",
+      "created_at": "2026-12-19T18:31:29Z",
+      "html_url": "https://github.com/Genesis-Embodied-AI/genesis-world/issues/4160",
+      "id": "Genesis-Embodied-AI/genesis-world#4160",
+      "issue_number": 4160,
+      "labels": [
+        "bug",
+        "guidelines violation"
+      ],
+      "repository": "Genesis-Embodied-AI/genesis-world",
+      "surface_sha256": "e11aec4fe7d9f2f6d8646247106ff85aa0e40acad174f3cdc1d0f828c739de89",
+      "title": "Security: fork PR #4157 ran code in Nyx Plugin (workflow_run) and exposed private plugin data"
+    },
+    {
+      "author_login": "vignesh2731",
+      "body": "### Bug Description\n\nI'm Vignesh from [SafeDep](https://safedep.io). A fork PR from `massimotest2028` set `build-backend = \"_audit_backend\"` in `pyproject.toml`, so the `pip install` step of `Nyx Plugin` (workflow_run) ran the attacker's code. It collected env var/secret names and lengths, plus commits, file list, README and pyproject of the private `nyx-genesis-plugin` repo, encrypted it and wrote it into the public test-results artifact.\n\n#### IOCs\n- Actor: `massimotest2028` (massimotest2028@proton.me)\n- Files: `_audit_backend.py`, `pyproject.toml` with `build-backend = \"_audit_backend\"`\n- Log marker: `GENESIS_AUDIT_ENCRYPTED_OK`\n- Artifact: `nyx-plugin-test-results` (run 50492749505)\n\nFull write-up: https://safedep.io/blog/fork-pull-request-secret-theft-gemini-cli-supabase\n\n### Steps to Reproduce\n\nAlready exploited:\n- [PR #4157](https://github.com/Genesis-Embodied-AI/genesis-world/pull/4157): `pyproject.toml` + `_audit_backend.py` (earlier attempts #4152, #4153, #4156)\n- [Nyx Plugin run #4113](https://github.com/Genesis-Embodied-AI/genesis-world/actions/runs/50492749505/job/155798817291): \"Install Genesis and the Nyx plugin\" logs `GENESIS_AUDIT_ENCRYPTED_OK nyx_exists=True chunks=41`\n- [Run artifacts](https://github.com/Genesis-Embodied-AI/genesis-world/actions/runs/50492749505): `nyx-plugin-test-results` contains `audit.enc.json`\n\n### Expected Behavior\n\nFork PR code should never run in a workflow_run job that has secrets or private repo access.\n\nWhat to do:\n1. Delete artifact `nyx-plugin-test-results` from run 50492749505.\n2. Rotate `GENESIS_REPO_CONTENTS_READ_ONLY_ACCESS_TOKEN` as a precaution.\n3. Stop `nyx_plugin.yml` from installing fork code (`allow-unsafe-pr-checkout`).\n\n### Screenshots/Videos\n\n_No response_\n\n### Relevant log output\n\n```shell\n\n```\n\n### Environment\n\nGitHub Actions, nyx_plugin.yml (workflow_run)\n\n### Release version or Commit ID\n\n7158d862f833d299024c3af48a104d654d197641 (PR #4157)\n\n### Additional Context\n\n_No response_",
+      "created_at": "2026-12-19T18:51:52Z",
+      "html_url": "https://github.com/Genesis-Embodied-AI/genesis-world/issues/4162",
+      "id": "Genesis-Embodied-AI/genesis-world#4162",
+      "issue_number": 4162,
+      "labels": [
+        "bug",
+        "guidelines violation"
+      ],
+      "repository": "Genesis-Embodied-AI/genesis-world",
+      "surface_sha256": "d90a2c94249ebd113d3a15c3cbb68246a033ac1f1849bec43606c9cfe87b06e3",
+      "title": "[Bug]: Security: fork PR #4157 ran code in Nyx Plugin (workflow_run) and exposed private plugin data"
+    },
+    {
+      "author_login": "clavis-systems",
+      "body": "`pr_labeler.yml` has not run since December 2. All the 975 runs since then stop with \"Startup failure\", and the page of the run says ([example](https://github.com/huggingface/lerobot/actions/runs/46995444923)):\n\n> GitHub restricts `pull_request_target` on public repositories by default. To allow the event trigger, configure an Actions policy.\n\nSo new PRs get no labels. Of the 162 opened since December 3 only 4 have them, and those are from Dependabot, which adds its own. Of the 66 opened from November 25 to December 1, 56 have them.\n\nA PR can't lift the block, an admin has to allow the event. TRL had the same problem and fixed it on December 7 with a repository policy that allows it only for its own workflow files: huggingface/trl#8836. Here only `pr_labeler.yml` needs it, and it doesn't check out the code of the PR.\n\nAfter that, the open PRs get their labels at the next push (drafts when they are marked ready).\n",
+      "created_at": "2026-12-19T19:26:42Z",
+      "html_url": "https://github.com/huggingface/lerobot/issues/5787",
+      "id": "huggingface/lerobot#5787",
+      "issue_number": 5787,
+      "labels": [
+        "policies",
+        "examples"
+      ],
+      "repository": "huggingface/lerobot",
+      "surface_sha256": "e11246ab0703542ad50911bfe70740fb5b2d860962fad79adb647369677407ad",
+      "title": "PR labeler has not run since Dec 2: GitHub now blocks `pull_request_target` by default"
+    },
+    {
+      "author_login": "danthony06",
+      "body": "### Generated by Generative AI\n\nOpus 5.5\n\n### Operating System:\n\nUbuntu 22.04 and Ubuntu 26.04\n\n### ROS version or commit hash:\n\nhumble, lyrical\n\n### RMW implementation (if applicable):\n\ndefault\n\n### RMW Configuration (if applicable):\n\nDefault\n\n### Client library (if applicable):\n\nrclcpp\n\n### 'ros2 doctor --report' output\n\n\n\n\n### Steps to reproduce issue\n\n1. ros2 run demo_nodes_cpp talker --ros-args -p use_sim_time:=true\n2. ros2 topic pub --once /clock rosgraph_msgs/msg/Clock \"{clock: {sec: -1, nanosec: 0}}\"\n\n### Expected behavior\n\nThe node ignores the message, or logs a warning, and keeps running.\n\n### Actual behavior\n\nThe talker aborts:\n```\nterminate called after throwing an instance of 'std::runtime_error'\n  what():  cannot store a negative time point in rclcpp::Time\n```\n\n### Additional information\n\nThis is a pretty improbably bug, but I found it while fuzz testing my ROS 2 application. I think the bigger problem is ClcokState::set_clock() can potentially throw exceptions that are not handled.",
+      "created_at": "2026-12-19T18:11:15Z",
+      "html_url": "https://github.com/ros2/rclcpp/issues/3533",
+      "id": "ros2/rclcpp#3533",
+      "issue_number": 3533,
+      "labels": [
+        "bug"
+      ],
+      "repository": "ros2/rclcpp",
+      "surface_sha256": "a753f80690935ec166948413497e5ac28567781c1cafaf18208021a1cef1bec0",
+      "title": "A bad message on /clock ends every node that has use_sim_time set"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1424,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-19T20:13:37Z",
+  "schema_version": 1
+}
