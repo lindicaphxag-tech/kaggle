@@ -1,0 +1,13 @@
+{
+  "case_id": "FluxVLA/FluxVLA#172",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-19T23:50:06Z",
+  "expiry_sha256": "aef661ec74c1a29a429c6671c020ff027ae281177483ecccdc2fa72e8cc5ddb8",
+  "first_frozen_at": "2026-12-19T16:56:53Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-19T22:56:53Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "df5f86758046845c8570040a2b4b964fd34785e846a669b9473a3c5ada50e763"
+}
