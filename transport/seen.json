@@ -21135,35 +21135,47 @@
     },
     {
       "created_at": "2026-12-19T03:24:05Z",
+      "expiry_recorded_at": "2026-12-19T13:32:44Z",
+      "expiry_sha256": "0e1f1ff993f66da553f06b62f45be9477c9710a52e8afe7aeb748e2a84afcad8",
+      "expiry_source": "expirations/bulletphysics__bullet3__4836.json",
       "first_frozen_at": "2026-12-19T06:06:39Z",
       "id": "bulletphysics/bullet3#4836",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 4836,
       "prediction_deadline_at": "2026-12-19T12:06:39Z",
       "repository": "bulletphysics/bullet3",
       "source": "inbox/FIRST_SEEN_20261219T060639Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "95b2921025896ff38d95f35fb733991231e16be53961f5541b075e1e242aafbe"
     },
     {
       "created_at": "2026-12-19T03:27:21Z",
+      "expiry_recorded_at": "2026-12-19T13:32:44Z",
+      "expiry_sha256": "a1629fe8b0357aed0ad6c4398a072825280cf1a6834762a31db9e2fa6cd20287",
+      "expiry_source": "expirations/bulletphysics__bullet3__4837.json",
       "first_frozen_at": "2026-12-19T06:06:39Z",
       "id": "bulletphysics/bullet3#4837",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 4837,
       "prediction_deadline_at": "2026-12-19T12:06:39Z",
       "repository": "bulletphysics/bullet3",
       "source": "inbox/FIRST_SEEN_20261219T060639Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "95b2921025896ff38d95f35fb733991231e16be53961f5541b075e1e242aafbe"
     },
     {
       "created_at": "2026-12-19T03:30:06Z",
+      "expiry_recorded_at": "2026-12-19T13:32:44Z",
+      "expiry_sha256": "23e90c6a3314a60d5f40ca6f8c4eb6f3fa0ae0988d2c5a78ea78f13a050e1f9c",
+      "expiry_source": "expirations/bulletphysics__bullet3__4838.json",
       "first_frozen_at": "2026-12-19T06:06:39Z",
       "id": "bulletphysics/bullet3#4838",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 4838,
       "prediction_deadline_at": "2026-12-19T12:06:39Z",
       "repository": "bulletphysics/bullet3",
       "source": "inbox/FIRST_SEEN_20261219T060639Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "e22bd44055d4d05ecaa712079ec4ba9bb1f4e3e261373fd04dd70a4aa38caa43"
     },
     {
@@ -21220,6 +21232,39 @@
       "source": "inbox/FIRST_SEEN_20261219T115503Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "cd5ac037ee5cf07ab993eee091e2f7f6c012417bf0f0ae5d136c1cbe2344d594"
+    },
+    {
+      "created_at": "2026-12-19T13:17:10Z",
+      "first_frozen_at": "2026-12-19T13:34:10Z",
+      "id": "Genesis-Embodied-AI/genesis-world#4154",
+      "issue_number": 4154,
+      "prediction_deadline_at": "2026-12-19T19:34:10Z",
+      "repository": "Genesis-Embodied-AI/genesis-world",
+      "source": "inbox/FIRST_SEEN_20261219T133410Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "83f78a286bc54cae127ffe1c50ce75617d2cca6ad6c3949af9443a0406493599"
+    },
+    {
+      "created_at": "2026-12-19T13:19:00Z",
+      "first_frozen_at": "2026-12-19T13:34:10Z",
+      "id": "Genesis-Embodied-AI/genesis-world#4155",
+      "issue_number": 4155,
+      "prediction_deadline_at": "2026-12-19T19:34:10Z",
+      "repository": "Genesis-Embodied-AI/genesis-world",
+      "source": "inbox/FIRST_SEEN_20261219T133410Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "dc0b28150c7060ff3b5a4660d7f2a112852d020dc2b6c3bbec3366270e4e6e70"
+    },
+    {
+      "created_at": "2026-12-19T12:09:31Z",
+      "first_frozen_at": "2026-12-19T13:34:10Z",
+      "id": "ros-controls/ros2_control#3915",
+      "issue_number": 3915,
+      "prediction_deadline_at": "2026-12-19T19:34:10Z",
+      "repository": "ros-controls/ros2_control",
+      "source": "inbox/FIRST_SEEN_20261219T133410Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "7bfc47b836719d8a2f5c3c2e7d2c484a5e04a18460cacd608dda259638dbc7f1"
     }
   ]
 }
