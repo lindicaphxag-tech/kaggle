@@ -21165,6 +21165,61 @@
       "source": "inbox/FIRST_SEEN_20261219T060639Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "e22bd44055d4d05ecaa712079ec4ba9bb1f4e3e261373fd04dd70a4aa38caa43"
+    },
+    {
+      "created_at": "2026-12-19T07:09:38Z",
+      "first_frozen_at": "2026-12-19T11:55:03Z",
+      "id": "Genesis-Embodied-AI/genesis-world#4148",
+      "issue_number": 4148,
+      "prediction_deadline_at": "2026-12-19T17:55:03Z",
+      "repository": "Genesis-Embodied-AI/genesis-world",
+      "source": "inbox/FIRST_SEEN_20261219T115503Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "9122e2b82e080fe5a44b36891632711c190374423dd558ece518a459e5636067"
+    },
+    {
+      "created_at": "2026-12-19T09:55:45Z",
+      "first_frozen_at": "2026-12-19T11:55:03Z",
+      "id": "Genesis-Embodied-AI/genesis-world#4149",
+      "issue_number": 4149,
+      "prediction_deadline_at": "2026-12-19T17:55:03Z",
+      "repository": "Genesis-Embodied-AI/genesis-world",
+      "source": "inbox/FIRST_SEEN_20261219T115503Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "626f1bbea32666d6e8c780bb67897891a7d9d5cb23a1424105516ea8e40b857c"
+    },
+    {
+      "created_at": "2026-12-19T10:05:00Z",
+      "first_frozen_at": "2026-12-19T11:55:03Z",
+      "id": "Genesis-Embodied-AI/genesis-world#4150",
+      "issue_number": 4150,
+      "prediction_deadline_at": "2026-12-19T17:55:03Z",
+      "repository": "Genesis-Embodied-AI/genesis-world",
+      "source": "inbox/FIRST_SEEN_20261219T115503Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "c535655dd0d19cd7d9d72370aa7067205dd114ad6ad8f4060419554ef6bb7e71"
+    },
+    {
+      "created_at": "2026-12-19T11:53:26Z",
+      "first_frozen_at": "2026-12-19T11:55:03Z",
+      "id": "cyberbotics/webots#7218",
+      "issue_number": 7218,
+      "prediction_deadline_at": "2026-12-19T17:55:03Z",
+      "repository": "cyberbotics/webots",
+      "source": "inbox/FIRST_SEEN_20261219T115503Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "f685c1cb197e041eadcd5edd8b8661062c8f56cd21ac251f1990736aa774abc6"
+    },
+    {
+      "created_at": "2026-12-19T09:44:19Z",
+      "first_frozen_at": "2026-12-19T11:55:03Z",
+      "id": "isaac-sim/IsaacLab#9873",
+      "issue_number": 9873,
+      "prediction_deadline_at": "2026-12-19T17:55:03Z",
+      "repository": "isaac-sim/IsaacLab",
+      "source": "inbox/FIRST_SEEN_20261219T115503Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "cd5ac037ee5cf07ab993eee091e2f7f6c012417bf0f0ae5d136c1cbe2344d594"
     }
   ]
 }
