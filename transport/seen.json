@@ -21132,6 +21132,39 @@
       "source": "inbox/FIRST_SEEN_20261218T182315Z.json",
       "status": "deadline_missed_unadjudicated",
       "surface_sha256": "5c21b2c25a8df9bbbb947288345883674bb4ef1b93add5eefc0022ab6d3dbcc8"
+    },
+    {
+      "created_at": "2026-12-19T03:24:05Z",
+      "first_frozen_at": "2026-12-19T06:06:39Z",
+      "id": "bulletphysics/bullet3#4836",
+      "issue_number": 4836,
+      "prediction_deadline_at": "2026-12-19T12:06:39Z",
+      "repository": "bulletphysics/bullet3",
+      "source": "inbox/FIRST_SEEN_20261219T060639Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "95b2921025896ff38d95f35fb733991231e16be53961f5541b075e1e242aafbe"
+    },
+    {
+      "created_at": "2026-12-19T03:27:21Z",
+      "first_frozen_at": "2026-12-19T06:06:39Z",
+      "id": "bulletphysics/bullet3#4837",
+      "issue_number": 4837,
+      "prediction_deadline_at": "2026-12-19T12:06:39Z",
+      "repository": "bulletphysics/bullet3",
+      "source": "inbox/FIRST_SEEN_20261219T060639Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "95b2921025896ff38d95f35fb733991231e16be53961f5541b075e1e242aafbe"
+    },
+    {
+      "created_at": "2026-12-19T03:30:06Z",
+      "first_frozen_at": "2026-12-19T06:06:39Z",
+      "id": "bulletphysics/bullet3#4838",
+      "issue_number": 4838,
+      "prediction_deadline_at": "2026-12-19T12:06:39Z",
+      "repository": "bulletphysics/bullet3",
+      "source": "inbox/FIRST_SEEN_20261219T060639Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "e22bd44055d4d05ecaa712079ec4ba9bb1f4e3e261373fd04dd70a4aa38caa43"
     }
   ]
 }
