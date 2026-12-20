@@ -21465,6 +21465,83 @@
       "source": "inbox/FIRST_SEEN_20261220T104538Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "0514cf47fc46a92c48ce324da806a0c413099c3dc299daeebb7c643faab7bdbd"
+    },
+    {
+      "created_at": "2026-12-20T12:55:54Z",
+      "first_frozen_at": "2026-12-20T16:05:30Z",
+      "id": "Farama-Foundation/Gymnasium#1940",
+      "issue_number": 1940,
+      "prediction_deadline_at": "2026-12-20T22:05:30Z",
+      "repository": "Farama-Foundation/Gymnasium",
+      "source": "inbox/FIRST_SEEN_20261220T160530Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "ab8dd517dd70c25ddfffda95596149a42fb1183d0b92335e459a46443f0f50e9"
+    },
+    {
+      "created_at": "2026-12-20T13:08:47Z",
+      "first_frozen_at": "2026-12-20T16:05:30Z",
+      "id": "Farama-Foundation/Gymnasium-Robotics#398",
+      "issue_number": 398,
+      "prediction_deadline_at": "2026-12-20T22:05:30Z",
+      "repository": "Farama-Foundation/Gymnasium-Robotics",
+      "source": "inbox/FIRST_SEEN_20261220T160530Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "38bad7e1f87826a8f55b3cdcaa5a7ec8338b697bdbb8598a4320fc437695cb2d"
+    },
+    {
+      "created_at": "2026-12-20T11:43:33Z",
+      "first_frozen_at": "2026-12-20T16:05:30Z",
+      "id": "Farama-Foundation/Minari#415",
+      "issue_number": 415,
+      "prediction_deadline_at": "2026-12-20T22:05:30Z",
+      "repository": "Farama-Foundation/Minari",
+      "source": "inbox/FIRST_SEEN_20261220T160530Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "a735fca153896b8166b02ba9b5489143db30d65ab9e541b000ed41efaec503fb"
+    },
+    {
+      "created_at": "2026-12-20T15:38:54Z",
+      "first_frozen_at": "2026-12-20T16:05:30Z",
+      "id": "UniversalRobots/Universal_Robots_ROS2_Driver#2129",
+      "issue_number": 2129,
+      "prediction_deadline_at": "2026-12-20T22:05:30Z",
+      "repository": "UniversalRobots/Universal_Robots_ROS2_Driver",
+      "source": "inbox/FIRST_SEEN_20261220T160530Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "ba4c83c157e8072d54cc91f305da2187c8d185c5c1bfa46ee81d0b39f3d1f8be"
+    },
+    {
+      "created_at": "2026-12-20T13:11:23Z",
+      "first_frozen_at": "2026-12-20T16:05:30Z",
+      "id": "bulletphysics/bullet3#4841",
+      "issue_number": 4841,
+      "prediction_deadline_at": "2026-12-20T22:05:30Z",
+      "repository": "bulletphysics/bullet3",
+      "source": "inbox/FIRST_SEEN_20261220T160530Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "82545bb4b2812e030065423041be426135cbda27160a2b32675b6701ed8a5aa8"
+    },
+    {
+      "created_at": "2026-12-20T13:11:25Z",
+      "first_frozen_at": "2026-12-20T16:05:30Z",
+      "id": "google-deepmind/mujoco#4186",
+      "issue_number": 4186,
+      "prediction_deadline_at": "2026-12-20T22:05:30Z",
+      "repository": "google-deepmind/mujoco",
+      "source": "inbox/FIRST_SEEN_20261220T160530Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "966767274cc32ad2b036048da2a57c26740967e353aab7c589e5a0664305906a"
+    },
+    {
+      "created_at": "2026-12-20T14:48:33Z",
+      "first_frozen_at": "2026-12-20T16:05:30Z",
+      "id": "google-deepmind/mujoco#4188",
+      "issue_number": 4188,
+      "prediction_deadline_at": "2026-12-20T22:05:30Z",
+      "repository": "google-deepmind/mujoco",
+      "source": "inbox/FIRST_SEEN_20261220T160530Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "5c2068de153586608b327bc27841f82ac8f68222d2956f322e97fa43ce5e8839"
     }
   ]
 }
