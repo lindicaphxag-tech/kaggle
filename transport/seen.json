@@ -21435,35 +21435,47 @@
     },
     {
       "created_at": "2026-12-20T06:20:24Z",
+      "expiry_recorded_at": "2026-12-20T19:57:24Z",
+      "expiry_sha256": "afede5af1708fe14ef584ff7c68ad3a68cb87e86c45f0ab8e397cb1353218e3b",
+      "expiry_source": "expirations/Farama-Foundation__Gymnasium-Robotics__395.json",
       "first_frozen_at": "2026-12-20T10:45:38Z",
       "id": "Farama-Foundation/Gymnasium-Robotics#395",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 395,
       "prediction_deadline_at": "2026-12-20T16:45:38Z",
       "repository": "Farama-Foundation/Gymnasium-Robotics",
       "source": "inbox/FIRST_SEEN_20261220T104538Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "318f243808c60c19f3cdc36ca51ac90f073f8ed9b486adfbbfbb51394fd39041"
     },
     {
       "created_at": "2026-12-20T05:50:29Z",
+      "expiry_recorded_at": "2026-12-20T19:57:24Z",
+      "expiry_sha256": "ae62bb4deefd90384a48a276e5a5d0e424d0d535106447c88a8b75e19996e639",
+      "expiry_source": "expirations/gazebosim__gz-sim__4437.json",
       "first_frozen_at": "2026-12-20T10:45:38Z",
       "id": "gazebosim/gz-sim#4437",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 4437,
       "prediction_deadline_at": "2026-12-20T16:45:38Z",
       "repository": "gazebosim/gz-sim",
       "source": "inbox/FIRST_SEEN_20261220T104538Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "e78a187c8868f81419ae1d93b70f66d30a315d2c40f5e5513a6e01ee3622d88f"
     },
     {
       "created_at": "2026-12-20T08:26:28Z",
+      "expiry_recorded_at": "2026-12-20T19:57:24Z",
+      "expiry_sha256": "f4b7aef862f8bf389c247f3fa5ccecff0185d0058f6a704434e8750038473b96",
+      "expiry_source": "expirations/ros-controls__ros2_control__3917.json",
       "first_frozen_at": "2026-12-20T10:45:38Z",
       "id": "ros-controls/ros2_control#3917",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 3917,
       "prediction_deadline_at": "2026-12-20T16:45:38Z",
       "repository": "ros-controls/ros2_control",
       "source": "inbox/FIRST_SEEN_20261220T104538Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "0514cf47fc46a92c48ce324da806a0c413099c3dc299daeebb7c643faab7bdbd"
     },
     {
@@ -21542,6 +21554,72 @@
       "source": "inbox/FIRST_SEEN_20261220T160530Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "5c2068de153586608b327bc27841f82ac8f68222d2956f322e97fa43ce5e8839"
+    },
+    {
+      "created_at": "2026-12-20T18:07:23Z",
+      "first_frozen_at": "2026-12-20T19:58:36Z",
+      "id": "Farama-Foundation/Gymnasium#1942",
+      "issue_number": 1942,
+      "prediction_deadline_at": "2026-12-21T01:58:36Z",
+      "repository": "Farama-Foundation/Gymnasium",
+      "source": "inbox/FIRST_SEEN_20261220T195836Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "eb9dc61ea15b6279fe1633de52208d71fb9d8a9c12b5fc585bfa9c5770e8bd9f"
+    },
+    {
+      "created_at": "2026-12-20T17:01:28Z",
+      "first_frozen_at": "2026-12-20T19:58:36Z",
+      "id": "UniversalRobots/Universal_Robots_ROS2_Driver#2131",
+      "issue_number": 2131,
+      "prediction_deadline_at": "2026-12-21T01:58:36Z",
+      "repository": "UniversalRobots/Universal_Robots_ROS2_Driver",
+      "source": "inbox/FIRST_SEEN_20261220T195836Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "c8ebef4a9adda8433e6d5e61910465c79f12d0a898fd23ba73dc8cc5f0800853"
+    },
+    {
+      "created_at": "2026-12-20T17:37:59Z",
+      "first_frozen_at": "2026-12-20T19:58:36Z",
+      "id": "gazebosim/gz-physics#1228",
+      "issue_number": 1228,
+      "prediction_deadline_at": "2026-12-21T01:58:36Z",
+      "repository": "gazebosim/gz-physics",
+      "source": "inbox/FIRST_SEEN_20261220T195836Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "4e27c70ef46f08e5823027c1242a9187f164575902816210d82317c4996ac09b"
+    },
+    {
+      "created_at": "2026-12-20T19:51:33Z",
+      "first_frozen_at": "2026-12-20T19:58:36Z",
+      "id": "gazebosim/gz-sim#4440",
+      "issue_number": 4440,
+      "prediction_deadline_at": "2026-12-21T01:58:36Z",
+      "repository": "gazebosim/gz-sim",
+      "source": "inbox/FIRST_SEEN_20261220T195836Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "beb5cec702eeaa40cd453239a6edff409ae83b25f379268d3b7fa0a43c542659"
+    },
+    {
+      "created_at": "2026-12-20T19:53:19Z",
+      "first_frozen_at": "2026-12-20T19:58:36Z",
+      "id": "gazebosim/gz-sim#4441",
+      "issue_number": 4441,
+      "prediction_deadline_at": "2026-12-21T01:58:36Z",
+      "repository": "gazebosim/gz-sim",
+      "source": "inbox/FIRST_SEEN_20261220T195836Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "eb8f86bc87612b74bc9b422010a68ec87f43766d4ae645e963f6d7799e47ccfa"
+    },
+    {
+      "created_at": "2026-12-20T18:46:12Z",
+      "first_frozen_at": "2026-12-20T19:58:36Z",
+      "id": "ros-navigation/navigation2#6998",
+      "issue_number": 6998,
+      "prediction_deadline_at": "2026-12-21T01:58:36Z",
+      "repository": "ros-navigation/navigation2",
+      "source": "inbox/FIRST_SEEN_20261220T195836Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "a35d73487a2e1016f7755178a935b6ed8465b5f7687b7996fc0c9af058b0e0e1"
     }
   ]
 }
