@@ -1,0 +1,54 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 3,
+  "new_candidates": [
+    {
+      "author_login": "github-actions[bot]",
+      "body": "@younik @mwydmuch @Trenza1ore\n\n<!-- main-ci-failure -->\n\n<!-- main-ci-status:37970711 -->\n[Checks on main at 371aa39e2b9b](https://github.com/Farama-Foundation/Minari/commit/371aa39e2b9bfa27e8e09c1137ab356b8bb8de85/checks)\nThis issue closes automatically when CI passes.\n\n- [pre-commit](https://github.com/Farama-Foundation/Minari/actions/runs/50675069184/attempts/1) failed.\n<!-- /main-ci-status -->",
+      "created_at": "2026-12-20T21:29:52Z",
+      "html_url": "https://github.com/Farama-Foundation/Minari/issues/419",
+      "id": "Farama-Foundation/Minari#419",
+      "issue_number": 419,
+      "labels": [],
+      "repository": "Farama-Foundation/Minari",
+      "surface_sha256": "a4eea679c44bdbde773c1ce219c3cdb44202913f02c44b05e8a130518471c755",
+      "title": "CI failed on main"
+    },
+    {
+      "author_login": "sherm1",
+      "body": "### What happened?\n\nA disconnected desired-state port should [disarm that model instance\u2019s PD controllers](https://github.com/RobotLocomotion/drake/blob/692ce2f12980d7afd7825e1fb78084755b38d1a5/multibody/plant/multibody_plant.h#L661-L670) and leave feedforward actuation intact. In a discrete plant using SAP, two identical unit-inertia joints show two failures.\n\n* **Both ports disconnected.** Net actuation reports `[2, 2]` N\u00b7m, but generalized acceleration is `[0, 0]` instead of `[2, 2]` rad/s\u00b2. The same loss of feedforward occurs with just one actuator.\n* **Only the first port connected.** Evaluating net actuation fails the bounds check in `SapContactProblem::get_constraint()`. The expected result is `[3, 2]` N\u00b7m. The first controller saturates at its effort limit and the second should pass through its feedforward torque.\n\nFound while reviewing #25447. This reproduces directly on the original plant without cloning.\n\n### Reproduction\n\n```python\nfrom pydrake.multibody.plant import DiscreteContactApproximation, MultibodyPlant\nfrom pydrake.multibody.tree import (\n    PdControllerGains, RevoluteJoint, SpatialInertia, UnitInertia)\n\nplant = MultibodyPlant(0.01)\nplant.set_discrete_contact_approximation(DiscreteContactApproximation.kSap)\nplant.SetUseSampledOutputPorts(False)\nM = SpatialInertia(1.0, [0, 0, 0], UnitInertia(1, 1, 1))\nmodels = [plant.AddModelInstance(name) for name in (\"a\", \"b\")]\nfor model in models:\n    body = plant.AddRigidBody(\"body\", model, M)\n    joint = plant.AddJoint(RevoluteJoint(\n        \"joint\", plant.world_frame(), body.body_frame(), [0, 0, 1]))\n    actuator = plant.AddJointActuator(\"act\", joint, 3.0)\n    actuator.set_controller_gains(PdControllerGains(p=10.0, d=1.0))\nplant.Finalize()\ncontext = plant.CreateDefaultContext()\nplant.get_actuation_input_port().FixValue(context, [2.0, 2.0])\neffort = plant.get_net_actuation_output_port()\naccel = plant.get_generalized_acceleration_output_port()\n\n# Both controllers disarmed.\nprint(effort.Eval(context))  # [2. 2.]\nprint(accel.Eval(context))   # [0. 0.] (expected [2. 2.])\n\n# Arm only the first controller.\nplant.get_desired_state_input_port(models[0]).FixValue(context, [0.5, 0.0])\nprint(effort.Eval(context))  # Fails (expected [3. 2.])\n```\n\n### Likely cause\n\n[CalcJointActuationForces](https://github.com/RobotLocomotion/drake/blob/692ce2f12980d7afd7825e1fb78084755b38d1a5/multibody/plant/discrete_update_manager.cc#L356-L368) classifies every actuator with gains as PD-controlled. SAP [excludes that feedforward from free motion](https://github.com/RobotLocomotion/drake/blob/692ce2f12980d7afd7825e1fb78084755b38d1a5/multibody/plant/compliant_contact_manager.cc#L130-L136), but [AddPdControllerConstraints](https://github.com/RobotLocomotion/drake/blob/692ce2f12980d7afd7825e1fb78084755b38d1a5/multibody/plant/sap_driver.cc#L783-L795) only adds constraints for active controllers. A disarmed actuator therefore loses its feedforward torque. When at least one controller is active, [CalcActuation](https://github.com/RobotLocomotion/drake/blob/692ce2f12980d7afd7825e1fb78084755b38d1a5/multibody/plant/sap_driver.cc#L1288-L1311) also tries to read a constraint for each unlocked actuator with gains, including disarmed ones.\n\n### Proposed fix\n\nIn `DiscreteUpdateManager::CalcJointActuationForces`, reserve feedforward for the PD constraint only when the controller is active. Keep the existing effort-limited input for disarmed actuators.\n\n```cpp\nconst bool active =\n    actuator.has_controller() && !joint.is_locked(context) &&\n    plant().get_desired_state_input_port(actuator.model_instance())\n        .HasValue(context);\nVectorX<T>& actuation = active ? *actuation_w_pd : *actuation_wo_pd;\nactuation[v_index] = u[actuator.input_start()];\n```\n\nIn `SapDriver::CalcActuation`, replace the loop over all actuators with a loop over the same cached items used to add PD constraints. Keep the existing initialization of `constraint_index` and the final count check. Disarmed actuators retain their baseline feedforward output.\n\n```cpp\nfor (const auto& item : manager().EvalDesiredStateInput(context).items) {\n  const JointActuator<T>& actuator =\n      plant().get_joint_actuator(item.actuator_index);\n  const SapConstraint<T>& c = sap_problem.get_constraint(constraint_index++);\n  DRAKE_DEMAND(c.num_constraint_equations() == 1);\n  actuation->coeffRef(actuator.input_start()) =\n      tau_pd(actuator.joint().velocity_start());\n}\n```\n\nI tested these changes locally with a C++ version of the repro. Both effort and acceleration were `[2, 2]` with neither port connected, `[3, 2]` or `[2, 3]` with either port connected, and `[3, 3]` with both connected. These would make good regression cases. All 210 tests in the actuated models, discrete update manager, SAP driver, and SAP PD constraint suites also passed.\n\n### Version and environment\n\nReproduced in C++ at 692ce2f12980d7afd7825e1fb78084755b38d1a5 (the base of #25447) and with local `pydrake` bindings on Ubuntu 24.04, built from source with Bazel.\n",
+      "created_at": "2026-12-20T22:57:24Z",
+      "html_url": "https://github.com/RobotLocomotion/drake/issues/25449",
+      "id": "RobotLocomotion/drake#25449",
+      "issue_number": 25449,
+      "labels": [
+        "type: bug",
+        "component: multibody plant"
+      ],
+      "repository": "RobotLocomotion/drake",
+      "surface_sha256": "3d5c054fc2e605b9b7c1323d9bbd6e27856166a4eaa38b576753c2754eb7a7d1",
+      "title": "[multibody] SAP drops feedforward torque or fails a constraint check when PD controllers are disarmed"
+    },
+    {
+      "author_login": "sherm1",
+      "body": "### What happened?\n\nA continuous-time `MultibodyPlant<symbolic::Expression>` with a PD-controlled actuator throws when its desired position is a free variable. Evaluating the net actuation output fails before the caller can substitute a value for the variable.\n\n```text\nRuntimeError: The following environment does not have an entry for the variable desired\n```\n\nWith the joint at rest, zero feedforward, proportional gain 10 and an effort limit of 3 N\u00b7m, the output should be `max(-3, min(3, 10 * desired))`. Evaluating that expression at `desired = 0.1` should give 1 N\u00b7m. Supplying a constant `Expression(0.1)` at the input already works.\n\nFound while reviewing #25447. Constructing the symbolic plant directly reproduces the failure without scalar conversion.\n\n### Reproduction\n\n```python\nfrom pydrake.multibody.plant import MultibodyPlant_\nfrom pydrake.multibody.tree import (\n    PdControllerGains, RevoluteJoint_, SpatialInertia, UnitInertia)\nfrom pydrake.symbolic import Expression, Variable\n\nplant = MultibodyPlant_[Expression](0.0)\nM = SpatialInertia(1.0, [0, 0, 0], UnitInertia(1, 1, 1))\nbody = plant.AddRigidBody(\"body\", M)\njoint = plant.AddJoint(RevoluteJoint_[Expression](\n    \"joint\", plant.world_frame(), body.body_frame(), [0, 0, 1]))\nactuator = plant.AddJointActuator(\"act\", joint, 3.0)\nactuator.set_controller_gains(PdControllerGains(p=10.0, d=1.0))\nplant.Finalize()\ncontext = plant.CreateDefaultContext()\ndesired = Variable(\"desired\")\nport = plant.get_desired_state_input_port(actuator.model_instance())\nport.FixValue(context, [Expression(desired), Expression(0.0)])\nu = plant.get_net_actuation_output_port().Eval(context)[0]  # Throws here.\nprint(u.Evaluate({desired: 0.1}))  # Expected 1.0\n```\n\n### Cause and proposed fix\n\n[CalcDesiredStateInput](https://github.com/RobotLocomotion/drake/blob/692ce2f12980d7afd7825e1fb78084755b38d1a5/multibody/plant/multibody_plant.cc#L3103-L3116) tests `isnan(qd[a]) || isnan(vd[a])` in a C++ `if`. This tries to evaluate a symbolic formula without an environment. Guard just the NaN check, as [HasNaN](https://github.com/RobotLocomotion/drake/blob/692ce2f12980d7afd7825e1fb78084755b38d1a5/multibody/plant/multibody_plant.cc#L284-L293) does. Keep the existing `items.push_back(...)` outside the guard so that symbolic targets reach the controller.\n\n```cpp\nif constexpr (scalar_predicate<T>::is_bool) {\n  using std::isnan;\n  if (isnan(qd[a]) || isnan(vd[a])) {\n    throw std::runtime_error(fmt::format(\n        \"Desired state input port for model instance {} contains NaN.\",\n        GetModelInstanceName(i)));\n  }\n}\n```\n\nI tested this guard locally. The output was `max(-3, min(3, 10 * desired))` and substituting 0.1 gave 1 N\u00b7m. A regression test should exercise free variables in both position and velocity and retain the numeric NaN checks.\n\n### Version and environment\n\nReproduced in C++ at 692ce2f12980d7afd7825e1fb78084755b38d1a5 (the base of #25447) and with local `pydrake` bindings on Ubuntu 24.04, built from source with Bazel.\n",
+      "created_at": "2026-12-20T22:57:29Z",
+      "html_url": "https://github.com/RobotLocomotion/drake/issues/25450",
+      "id": "RobotLocomotion/drake#25450",
+      "issue_number": 25450,
+      "labels": [
+        "type: bug",
+        "component: multibody plant"
+      ],
+      "repository": "RobotLocomotion/drake",
+      "surface_sha256": "e9c72279ffe7ba657223b059abbaecf117f01f75990c09ec6bb7a4105984602a",
+      "title": "[multibody] Net actuation throws for a symbolic PD desired state"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1445,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-20T23:26:38Z",
+  "schema_version": 1
+}
