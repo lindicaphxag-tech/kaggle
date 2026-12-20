@@ -1,0 +1,50 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 3,
+  "new_candidates": [
+    {
+      "author_login": "github-actions[bot]",
+      "body": "@Kallinteris-Andreas @mwydmuch @Trenza1ore\n\n[GitHub release 1.4.3](https://github.com/Farama-Foundation/Gymnasium-Robotics/releases/tag/v1.4.3-pypi) was published more than two hours ago, but [PyPI](https://pypi.org/project/gymnasium-robotics/#history) has no distribution files for `gymnasium-robotics==1.4.3`.\n\nPlease check the [publishing logs](https://github.com/Farama-Foundation/Gymnasium-Robotics/actions), retry publication if needed, and close this issue after verifying the files. If this release intentionally skipped PyPI, close the issue to acknowledge it.\n\n<!-- missing-pypi:gymnasium-robotics:1.4.3 -->",
+      "created_at": "2026-12-20T06:20:24Z",
+      "html_url": "https://github.com/Farama-Foundation/Gymnasium-Robotics/issues/395",
+      "id": "Farama-Foundation/Gymnasium-Robotics#395",
+      "issue_number": 395,
+      "labels": [],
+      "repository": "Farama-Foundation/Gymnasium-Robotics",
+      "surface_sha256": "318f243808c60c19f3cdc36ca51ac90f073f8ed9b486adfbbfbb51394fd39041",
+      "title": "Missing PyPI release for gymnasium-robotics 1.4.3"
+    },
+    {
+      "author_login": "patelshivani2283-lab",
+      "body": "## Description\n`Elevator` does not implement `ISystemReset`. After a world reset (`Server::ResetAll()`), `simTime` rewinds to zero while `lastUpdateTime` and `lastStatePubTime` retain their pre-reset simulation times, causing negative elapsed durations in `Elevator::PostUpdate` and stalling state publication.",
+      "created_at": "2026-12-20T05:50:29Z",
+      "html_url": "https://github.com/gazebosim/gz-sim/issues/4437",
+      "id": "gazebosim/gz-sim#4437",
+      "issue_number": 4437,
+      "labels": [],
+      "repository": "gazebosim/gz-sim",
+      "surface_sha256": "e78a187c8868f81419ae1d93b70f66d30a315d2c40f5e5513a6e01ee3622d88f",
+      "title": "Elevator does not reset lastUpdateTime and lastStatePubTime on world reset"
+    },
+    {
+      "author_login": "OceanicKr",
+      "body": "**Description**\n`advanced_spawner_test_with_wildcard_entries_with_no_ctrl_name` and `advanced_spawner_test_with_global_wildcard_entries` fail randomly for me. When they fail, the spawner exits with 1 (`256` from `std::system`) and the test then finds 0 loaded controllers.\n\nBoth tests call the spawner with `--controller-manager-timeout 1.0`. The spawner runs as a fresh `python3 -m coverage run spawner` process, and sometimes it needs more than 1 s to start up and discover the controller manager's services, so it gives up before connecting.\n\n**Steps to reproduce**\n./build/controller_manager/test_advanced_spawner --gtest_filter='*wildcard*' --gtest_repeat=20\n\n**What I got** (Jazzy, Ubuntu 24.04, `jazzy` at 99e78467)\n- with `--controller-manager-timeout 1.0` (unchanged): 16/40 runs fail\n- with `--controller-manager-timeout 5.0` in just these two tests: 0/40 fail\n- when it does connect, the spawner loads and activates the controller in ~30 ms, so it's just startup/discovery time\n\n`master` has the same 1.0 s timeout in these two tests.\n\n**Suggested fix**\nBump the timeout to 5.0 s in just these two tests. The tests that are supposed to hit the timeout stay at 1.0 s. Happy to open a PR for it.\n",
+      "created_at": "2026-12-20T08:26:28Z",
+      "html_url": "https://github.com/ros-controls/ros2_control/issues/3917",
+      "id": "ros-controls/ros2_control#3917",
+      "issue_number": 3917,
+      "labels": [
+        "bug"
+      ],
+      "repository": "ros-controls/ros2_control",
+      "surface_sha256": "0514cf47fc46a92c48ce324da806a0c413099c3dc299daeebb7c643faab7bdbd",
+      "title": "Flaky wildcard tests in test_advanced_spawner (1 s controller-manager-timeout too short)"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1429,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-20T10:45:38Z",
+  "schema_version": 1
+}
