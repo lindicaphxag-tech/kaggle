@@ -1,0 +1,13 @@
+{
+  "case_id": "Farama-Foundation/Gymnasium-Robotics#400",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-21T22:30:46Z",
+  "expiry_sha256": "fa017d6b8bfe776ef9f05b70e553f056aab5a8ba25fb6893711d44cffe2582eb",
+  "first_frozen_at": "2026-12-21T14:58:12Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-21T20:58:12Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "5b900fcbfb8bb0142e8c2bb2c4ea8eafca6405e41745d71568d302eb4777a9e6"
+}
