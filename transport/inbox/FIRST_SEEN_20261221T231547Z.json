@@ -1,0 +1,24 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 1,
+  "new_candidates": [
+    {
+      "author_login": "yuvaltassa",
+      "body": "Split out from #3695 (reported by @andrewkaufman).\n\nOn Linux, `src/experimental/usd/CMakeLists.txt` and `plugin/usd_decoder/CMakeLists.txt` unconditionally set `_GLIBCXX_USE_CXX11_ABI=0` to match the `manylinux2014` `usd-core==25.11` wheel. Against a GCC-default source build of OpenUSD or `usd-core` 26.x (`manylinux_2_28`, C++11 ABI), `libmujoco_usd`, `libmjcPhysics`, and `libusdMjcf` build with unresolved OpenUSD symbols unless MuJoCo is configured with `-DCMAKE_CXX_FLAGS=-D_GLIBCXX_USE_CXX11_ABI=0`.\n\nSee @andrewkaufman's comment on #3695 for full details (including `libusd_ms` symbol counts and skipped USD test targets). Ideally we should derive the ABI from `pxr_DIR` (or gate the flag behind a packaging option with a configure-time mismatch error), or move the `usd-core` pin to 26.x.\n\ncc @havess",
+      "created_at": "2026-12-21T22:50:03Z",
+      "html_url": "https://github.com/google-deepmind/mujoco/issues/4192",
+      "id": "google-deepmind/mujoco#4192",
+      "issue_number": 4192,
+      "labels": [],
+      "repository": "google-deepmind/mujoco",
+      "surface_sha256": "d41255280739fc8876250b4e16a0b22348726828ee4489d239e7d7a2e66b2f2f",
+      "title": "MUJOCO_WITH_USD=ON: avoid unconditionally forcing _GLIBCXX_USE_CXX11_ABI=0 on Linux"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1471,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-21T23:15:47Z",
+  "schema_version": 1
+}
