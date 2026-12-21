@@ -1,0 +1,106 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 7,
+  "new_candidates": [
+    {
+      "author_login": "CAgent05",
+      "body": "### Describe the bug\n\nIn `gymnasium==1.4.0`, `BipedalWalker-v3` and `BipedalWalkerHardcore-v3` are **not deterministic across `reset(seed=...)`** when an environment instance is reused across episodes.\n\nIn Gymnasium **PR #979**, `LunarLander.reset()` was fixed to recreate `Box2D.b2World` after `_destroy()`, eliminating residual C++ Box2D solver/broadphase state across resets. However, `BipedalWalker._destroy()` / `BipedalWalker.reset()` still **reuses the same `self.world` instance** across episodes.\n\nImmediately after `reset(seed=43)`, **zero Python-level attributes differ** between a fresh instance and a reused instance, yet the very first `step()` already diverges (up to **`max_obs_diff = 1.000`**). Recreating `self.world = Box2D.b2World(gravity=gravity)` inside `_destroy()` reduces divergence from **`21/25`** (Hardcore) and **`1/25`** (Standard) down to **`0/25` (`0.000e+00`)**.\n\nIn a 100-seed evaluation with a fixed deterministic walking controller (`BipedalWalkerHardcore-v3`):\n- Fresh-vs-fresh control error: **`0.0e+00`**.\n- Reused sequential vs fresh: **`59/100` episodes corrupted** (all 59 lower!), mean return shifts from **`-102.77` to `-110.07`** (**`-7.31` points**, Wilcoxon $p = 2.45 \\times 10^{-11}$, max single-episode drop **`15.07`**).\n- Shuffling the exact same 100 seeds on a reused instance changes **`44/100` episodes** (mean shifts `-110.07 -> -108.57`).\n\n### Code example\n\n```shell\nimport Box2D\nimport gymnasium as gym\nimport numpy as np\n\n\ndef random_piecewise(space, horizon, rng):\n    cuts = sorted(rng.choice(np.arange(1, horizon), size=int(rng.integers(0, 4)), replace=False).tolist())\n    stops = [0, *cuts, horizon]\n    seq = []\n    for s, e in zip(stops[:-1], stops[1:]):\n        a = rng.uniform(space.low, space.high).astype(space.dtype)\n        seq.extend([a.copy() for _ in range(e - s)])\n    return seq\n\n\ndef rollout(env, seed, actions):\n    obs, _ = env.reset(seed=seed)\n    out = [np.asarray(obs, dtype=np.float64)]\n    for a in actions:\n        obs, _, term, trunc, _ = env.step(a.copy())\n        out.append(np.asarray(obs, dtype=np.float64))\n        if term or trunc:\n            break\n    return out\n\n\nenv_id = \"BipedalWalker-v3\"\nf1, f2, reused, patched = (gym.make(env_id) for _ in range(4))\n\norig_destroy = patched.unwrapped._destroy\ndef patched_destroy():\n    g = tuple(patched.unwrapped.world.gravity)\n    orig_destroy()\n    patched.unwrapped.world = Box2D.b2World(gravity=g)\npatched.unwrapped._destroy = patched_destroy\n\nrng = np.random.default_rng(np.random.SeedSequence([20261217, sum(ord(c) for c in env_id)]))\np42 = random_piecewise(f1.action_space, 15, rng)\np43 = random_piecewise(f1.action_space, 15, rng)\n\nt_f1 = rollout(f1, 43, p43)\nt_f2 = rollout(f2, 43, p43)\n\nfor e in (reused, patched):\n    rollout(e, 42, p42)\n    rollout(e, 42, p42)\nt_reused = rollout(reused, 43, p43)\nt_patched = rollout(patched, 43, p43)\n\nmax_diff = lambda a, b: max(np.max(np.abs(x - y)) for x, y in zip(a, b))\nprint(\"fresh_1 vs fresh_2 (seed=43)        :\", max_diff(t_f1, t_f2))\nprint(\"reused (after 42) vs fresh (seed=43):\", max_diff(t_f1, t_reused))\nprint(\"patched(after 42) vs fresh (seed=43):\", max_diff(t_f1, t_patched))\n\nfor e in (f1, f2, reused, patched):\n    e.close()\n```\n\n### System info\n\n- Python: `3.11.13`\n- `gymnasium`: `1.4.0`\n- `Box2D`: *(paste from script output)*\n- `numpy`: `2.3.3`\n\n### Additional context\n\n=== Part 1: Minimal Causal Proof (BipedalWalker-v3, seed=42 -> seed=43) ===\nC:\\Users\\250010037\\AppData\\Local\\miniconda3\\envs\\GymEnvTest\\Lib\\site-packages\\pygame\\pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.\n  from pkg_resources import resource_stream, resource_exists\n  fresh_1 vs fresh_2 (seed=43)        : obs_diff=0.000e+00, rew_diff=0.000e+00, diverged=False\n  orig (after 42) vs fresh (seed=43)  : obs_diff=1.000e+00, rew_diff=3.666e-03, first_step=1\n  patch (after 42) vs fresh (seed=43) : obs_diff=0.000e+00, rew_diff=0.000e+00, first_step=None\n  Python attr diffs after reset(43)   : 0 []\n\nVerdict: [REPRODUCED & FIXED BY b2World RECREATION]\n\n=== Part 2: Chained Reuse Audit (25 episodes, Original vs b2World Patch) ===\nEnv                        | b2WorldInReset |  OrigFails | PatchFails | MaxOrigObs | MaxPatchObs | Verdict\n------------------------------------------------------------------------------------------------------------------------\nBipedalWalker-v3           |          False |       1/25 |       0/25 |  1.000e+00 |   0.000e+00 | CONFIRMED_B2WORLD_BUG\nBipedalWalkerHardcore-v3   |          False |      21/25 |       0/25 |  1.000e+00 |   0.000e+00 | CONFIRMED_B2WORLD_BUG\nLunarLander-v3             |           True |       0/25 |       0/25 |  0.000e+00 |   0.000e+00 | CLEAN\n\nMinimal causal proof passed: True\n\n### Checklist\n\n- [x] I have checked that there is no similar [issue](https://github.com/Farama-Foundation/Gymnasium/issues) in the repo\n",
+      "created_at": "2026-12-21T04:37:35Z",
+      "html_url": "https://github.com/Farama-Foundation/Gymnasium/issues/1943",
+      "id": "Farama-Foundation/Gymnasium#1943",
+      "issue_number": 1943,
+      "labels": [
+        "bug"
+      ],
+      "repository": "Farama-Foundation/Gymnasium",
+      "surface_sha256": "22b2f2f62ef8151f838a2af98370cb0dd899a3c82d6833cd35b1fd8dd1eff097",
+      "title": "[Bug Report] BipedalWalker-v3 / BipedalWalkerHardcore-v3 leak Box2D b2World state across reset(seed=...) (missed sibling of PR #979)"
+    },
+    {
+      "author_login": "chuangye-gu",
+      "body": "### Expected behavior\n\nA reader should keep processing HEARTBEAT messages after the writer's 32-bit `Count_t` heartbeat counter wraps around from `0xFFFFFFFF` to `0`, and should continue sending ACKNACK/NACK_FRAG so that reliable delivery and fragment retransmission keep working.\n\nOMG DDSI-RTPS 2.3, section 8.4.15.7 (Implementation Guidelines) explicitly calls this out:\n\n> The Count element should be incremented and compared according to modular arithmetic rules in order to accommodate the integer overflow.\n\n(Also clarified in OMG issue DDSIRTP23-18: https://issues.omg.org/issues/DDSIRTP23-18)\n\n### Current behavior\n\n`WriterProxy::process_heartbeat()` accepts a HEARTBEAT only when the incoming 32-bit count is strictly greater than the last one:\n\nhttps://github.com/eProsima/Fast-DDS/blob/v2.13.1/src/cpp/rtps/reader/WriterProxy.cpp#L565\n\n```cpp\nif (state_ != StateCode::STOPPED && last_heartbeat_count_ < count)\n{\n    last_heartbeat_count_ = count;\n    ...\n    heartbeat_response_->restart_timer();\n}\n```\n\n`Count_t` is `uint32_t`:\n\n- 2.x: https://github.com/eProsima/Fast-DDS/blob/v2.13.1/include/fastdds/rtps/common/Types.h#L92\n- 3.x: https://github.com/eProsima/Fast-DDS/blob/v3.6.3/include/fastdds/rtps/common/Types.hpp#L87\n\nThe writer increments the counter and piggybacks a HEARTBEAT on every DATA_FRAG when the send-buffer budget is exceeded:\n\n- https://github.com/eProsima/Fast-DDS/blob/v2.13.1/include/fastdds/rtps/writer/StatefulWriter.h#L108\n- https://github.com/eProsima/Fast-DDS/blob/v2.13.1/include/fastdds/rtps/writer/StatefulWriter.h#L180\n- https://github.com/eProsima/Fast-DDS/blob/v2.13.1/src/cpp/rtps/writer/StatefulWriter.cpp#L1891\n- https://github.com/eProsima/Fast-DDS/blob/v2.13.1/src/cpp/rtps/writer/StatefulWriter.cpp#L1899\n\nWhen the writer's counter wraps from `0xFFFFFFFF` to `0`, the reader's `last_heartbeat_count_` stays at `0xFFFFFFFF`. Since `last_heartbeat_count_ < count` is false for every possible `uint32_t` value (including `count == 0xFFFFFFFF`, because the comparison is strict `<`), the reader permanently ignores all subsequent HEARTBEATs from that writer:\n\n- `process_heartbeat()` always returns `false`;\n- `heartbeat_response_->restart_timer()` is never called again;\n- no more ACKNACK / NACK_FRAG are sent;\n- lost DATA_FRAGs are never retransmitted;\n- only samples whose fragments all arrive by chance are delivered.\n\nThis never self-recovers: `last_heartbeat_count_` is only reset in `WriterProxy::clear()` (called from construction and `stop()`, i.e. unmatch/destroy), not in the heartbeat/data path. The reader keeps running, logs nothing, and shows no error.\n\nIn a real deployment this caused a large point-cloud topic to drop from 10 frames/s to 2-4 frames/s after ~35 days of uptime, while small topics on the same participant were unaffected. The trigger was:\n\n- fixed-size sample: 7,372,800 bytes, fragmented into 113 DATA_FRAG of 65,456 bytes;\n- 10 samples/s \u2192 ~1,250-1,400 piggybacked HEARTBEATs/s;\n- `2^32 / ~1350/s` \u2248 35-38 days until the 32-bit count wraps.\n\n### Steps to reproduce\n\nReproduced locally against the unmodified `libfastrtps.so.2.13.1`, over UDPv4 only (`data_sharing().off()`), with a 7,372,800-byte fixed-size type and writer/reader QoS matching the deployment (`RELIABLE`, `TRANSIENT_LOCAL`, `KEEP_LAST` depth 3, `ASYNCHRONOUS` publish mode, 10 Hz):\n\n1. Run publisher and subscriber on loopback with 1% packet loss (`tc netem loss 1%`). Baseline: 10 delivered frames/s; per second ~1,000-1,400 DATA_FRAG and the same number of piggybacked HEARTBEATs; ~25-30 ACKNACK and ~15-20 NACK_FRAG/s.\n2. Instead of waiting 35+ days, attach gdb to the test publisher process and set `StatefulWriter::m_heartbeatCount = 0xFFFFFFF0` (this only edits the test process memory; the library binary is untouched).\n3. Packet capture shows the HEARTBEAT count reaching `0xFFFFFFFF`, then wrapping to `0` (~0.3 s later), then `1, 2, ...`.\n4. Immediately after the wrap, ACKNACK and NACK_FRAG drop to 0 and stay at 0; delivered frames drop from 10/s to 2-4/s (only complete 113-fragment samples get through).\n5. Reading the reader `WriterProxy` with gdb confirms `last_heartbeat_count_ == 0xFFFFFFFF` while incoming heartbeats have `count = 5184, 5185, ...`; the stored value never changes and no ACKNACK/NACK_FRAG is emitted.\n6. Restarting either endpoint process restores 10 frames/s (a new writer GUID creates a fresh `WriterProxy` with `last_heartbeat_count_ = 0`, or restarting the reader resets its proxy).\n\nNote: resetting the writer's counter while keeping the same writer GUID does **not** recover the reader; it stays stuck at `0xFFFFFFFF` forever.\n\n### Fast DDS version/commit\n\nConfirmed on **v2.13.1** (the deployed library). The same comparison is present in all newer versions checked:\n\n| Tag | `WriterProxy.cpp` check |\n|---|---|\n| v2.13.1, v2.13.6 | `last_heartbeat_count_ < count` (line 565) |\n| v2.14.2 | `last_heartbeat_count_ < count` (line 566) |\n| v3.0.0, v3.2.0 | `last_heartbeat_count_ < count` |\n| v3.6.3 / master | `last_heartbeat_count_ < count` (line 591) |\n\n`Count_t` is still `uint32_t` in 3.6.3 (`Types.hpp:87`), `StatefulWriter::heartbeat_count_` is still incremented per heartbeat (`StatefulWriter.hpp:232,442`), and piggyback heartbeats are still enabled (`StatefulWriter.cpp:1919`).\n\n### Platform/Architecture\n\n- Ubuntu 20.04 amd64, g++ 9.3/9.4, Release build\n- Fast DDS v2.13.1\n\n### Transport layer\n\n- UDPv4 (tested with SHM disabled and data sharing off)\n\n### Additional context\n\n#### Impact\n\nBecause this fails silently (no warning, no log, no crash), it is easy to misattribute to network or application load. Any long-running reliable deployment that sends large fragmented samples at high rate (so that `send_heartbeat_piggyback_nts_` emits one HEARTBEAT per fragment) will hit this within weeks/months.\n\n#### Suggested fix\n\nUse modular-arithmetic comparison for the heartbeat count, while keeping the \"no heartbeat received yet\" state separate from the numeric value. Note that `last_heartbeat_count_ == 0` is currently also used as an initial sentinel in `perform_initial_ack_nack()` (`WriterProxy.cpp:515`), so simply checking `0 == last_heartbeat_count_` in `process_heartbeat()` would be wrong after a legitimate wrap to 0. `WriterProxy` already tracks `received_at_least_one_heartbeat_` (reset in `start()`, set after the first accepted heartbeat), which can be used for this:\n\n```cpp\nconst uint32_t last = last_heartbeat_count_.load(std::memory_order_relaxed);\nconst bool newer = !received_at_least_one_heartbeat_ ||\n        static_cast<int32_t>(count - last) > 0;\nif (state_ != StateCode::STOPPED && newer)\n{\n    last_heartbeat_count_ = count;\n    ...\n}\n```\n\nThis accepts the first heartbeat regardless of its value, then accepts only forward-progressing counts modulo 2^32, and ignores duplicates/old heartbeats (`count == last` gives 0).\n\n#### Network capture notes\n\nWith 1% loss on the loopback link, baseline traffic includes retransmissions (ACKNACK + NACK_FRAG present), and after the wrap the ACKNACK/NACK_FRAG disappear completely while the writer continues sending DATA_FRAG + HEARTBEAT at the same rate.\n",
+      "created_at": "2026-12-21T03:40:56Z",
+      "html_url": "https://github.com/eProsima/Fast-DDS/issues/6714",
+      "id": "eProsima/Fast-DDS#6714",
+      "issue_number": 6714,
+      "labels": [],
+      "repository": "eProsima/Fast-DDS",
+      "surface_sha256": "2b94918abdb7a689e2834a3f718d654e48443fb9734a088bf5dcf2ac1b86e2b3",
+      "title": "HEARTBEAT count uint32 wrap permanently breaks WriterProxy: reader ignores all heartbeats and stops ACKNACK/NACK_FRAG"
+    },
+    {
+      "author_login": "carlosqwqqwq",
+      "body": "## Summary\n\nFast-DDS bundles Boost 1.73.0 (`BOOST_VERSION 107300`) at `thirdparty/boost/` and builds its SHM transport (`src/cpp/utils/shared_memory/`) against `thirdparty/boost/include/boost/interprocess/detail/atomic.hpp` (`CMakeLists.txt:264`). In this vendored copy of `atomic.hpp`, both the Windows MSVC path and the Linux PowerPC GCC path omit hardware memory barriers required for shared-memory synchronization. Note that upstream `boostorg/interprocess` has already fixed both paths in newer Boost releases, whereas Fast-DDS still ships the unpatched Boost 1.73.0 header.\n\n## Affected Code\n\nCommit: `54feba3eb3e9d80f25469a64a5ac2bff8d0a944b` (unchanged at `ceccd915105a95f06873b06a5a86d7b4042aa9a2`)  \nLocation: `thirdparty/boost/include/boost/interprocess/detail/atomic.hpp:64-98,207-285`\n\n1. **Windows MSVC (`lines 64-67, 93-98`)**: `BOOST_INTERPROCESS_READ_WRITE_BARRIER` expands to `_ReadWriteBarrier()`, which is a compiler-only barrier. `atomic_read32` executes `*mem; _ReadWriteBarrier();` with no hardware barrier on Windows ARM64 (`_M_ARM64` / `_M_ARM64EC`).\n2. **Linux PowerPC (`lines 207-285`)**:\n   - `atomic_add32` and `atomic_cas32` execute bare `lwarx`/`stwcx.` with no `sync`/`lwsync`.\n   - `atomic_read32` executes `*mem;` followed only by `__asm__ __volatile__(\"\" ::: \"memory\")`.\n   - `atomic_write32` executes a plain `*mem = val;` with no `sync`/`lwsync`.\n\n```cpp\ninline void atomic_write32(volatile boost::uint32_t *mem, boost::uint32_t val)\n{  *mem = val; }\n```\n\n## Verification\n\n- **PowerPC64 codegen (`clang-18 --target=powerpc64le-linux-gnu -O2 -S`)**: `atomic_cas32` emits bare `lwarx`/`stwcx.` and `atomic_write32` emits bare `stw 4, 0(3)` with no `sync`/`lwsync`, whereas `__atomic_*(__ATOMIC_SEQ_CST)` emits `sync` / `lwsync` around `lwarx`/`stwcx.` and `sync` before `stw`.\n- **`herd7` (`ppc.cat`) on `repro.litmus`**: `Observation Boost_Interprocess_PPC_Bug Sometimes 1 3` (`1:r1=1 /\\ 1:r3=0` allowed without barriers); adding `lwsync` yields `Observation Boost_Interprocess_PPC_Fix Never 0 3`.\n- Windows ARM64 MSVC builds and full Fast-DDS SHM runtime tests on PowerPC64/ARM64 hardware were not run in this environment; the Windows ARM64 defect is confirmed by source inspection against MSVC `_ReadWriteBarrier()` semantics and upstream `boostorg/interprocess` history.\n\n## Impact\n\nShared-memory spin mutexes, semaphores, and segment initialization (`boost/interprocess/sync/spin/mutex.hpp`, `spin/semaphore.hpp`, `managed_open_or_create_impl.hpp`) used by Fast-DDS SHM transport lack acquire/release and sequential-consistency ordering on Linux PowerPC and Windows ARM64.\n\n## Suggested Fix\n\nEither update the vendored `thirdparty/boost` Boost.Interprocess headers to a newer upstream Boost release (where `boostorg/interprocess` replaced these paths with `__atomic_*` / `__ldar32` / `__stlr32`), or apply a minimal patch adding `sync`/`lwsync` to the PowerPC primitives and `__dmb(...)` on `_M_ARM64`/`_M_ARM` in `thirdparty/boost/include/boost/interprocess/detail/atomic.hpp`.\n\n### Standalone Reproducer (`repro.litmus`)\n\n```text\nPPC Boost_Interprocess_PPC_Bug\n{ 0:r2=x; 0:r4=y; 1:r2=x; 1:r4=y; }\n P0           | P1           ;\n li r1,1      | lwz r1,0(r4) ;\n stw r1,0(r2) | lwz r3,0(r2) ;\n stw r1,0(r4) |              ;\nexists (1:r1=1 /\\ 1:r3=0)\n```\n",
+      "created_at": "2026-12-21T04:51:49Z",
+      "html_url": "https://github.com/eProsima/Fast-DDS/issues/6715",
+      "id": "eProsima/Fast-DDS#6715",
+      "issue_number": 6715,
+      "labels": [],
+      "repository": "eProsima/Fast-DDS",
+      "surface_sha256": "d2606178cc776de216dad60592c2646f6b40a3a85dd23d0d35c328c1d56fcf1c",
+      "title": "thirdparty/boost: vendored Boost 1.73.0 `atomic.hpp` lacks hardware barriers on Linux PPC and Windows ARM64"
+    },
+    {
+      "author_login": "github-actions[bot]",
+      "body": "An automated scheduled build failed on `master`: https://github.com/ros-controls/ros2_control/actions/runs/50701840897\n",
+      "created_at": "2026-12-21T00:54:34Z",
+      "html_url": "https://github.com/ros-controls/ros2_control/issues/3920",
+      "id": "ros-controls/ros2_control#3920",
+      "issue_number": 3920,
+      "labels": [
+        "CI"
+      ],
+      "repository": "ros-controls/ros2_control",
+      "surface_sha256": "91f2173b6a4c1338e4f1f94b6bfd24929af62ba98e9191c8a48201f277e75ad4",
+      "title": "CI build job rolling/testing failed!"
+    },
+    {
+      "author_login": "github-actions[bot]",
+      "body": "An automated scheduled build failed on `master`: https://github.com/ros-controls/ros2_control/actions/runs/50719763233\n",
+      "created_at": "2026-12-21T04:36:47Z",
+      "html_url": "https://github.com/ros-controls/ros2_control/issues/3921",
+      "id": "ros-controls/ros2_control#3921",
+      "issue_number": 3921,
+      "labels": [
+        "CI"
+      ],
+      "repository": "ros-controls/ros2_control",
+      "surface_sha256": "a50f24f9fc1905fc9bc19ba9116cc795a08ecc9f94aa43f6aa65bf1d9b0c2a7e",
+      "title": "CI build job rolling/source failed!"
+    },
+    {
+      "author_login": "github-actions[bot]",
+      "body": "An automated scheduled build failed on `master`: https://github.com/ros-controls/ros2_controllers/actions/runs/50704003468\n",
+      "created_at": "2026-12-21T00:59:01Z",
+      "html_url": "https://github.com/ros-controls/ros2_controllers/issues/2867",
+      "id": "ros-controls/ros2_controllers#2867",
+      "issue_number": 2867,
+      "labels": [
+        "CI"
+      ],
+      "repository": "ros-controls/ros2_controllers",
+      "surface_sha256": "bd12527016e48235c865dee3deeaffbe73d4c1d7b2a53386f0902543a887fb4c",
+      "title": "CI build job rolling/testing failed!"
+    },
+    {
+      "author_login": "github-actions[bot]",
+      "body": "An automated scheduled build failed on `master`: https://github.com/ros-controls/ros2_controllers/actions/runs/50722493795\n",
+      "created_at": "2026-12-21T05:08:29Z",
+      "html_url": "https://github.com/ros-controls/ros2_controllers/issues/2868",
+      "id": "ros-controls/ros2_controllers#2868",
+      "issue_number": 2868,
+      "labels": [
+        "CI"
+      ],
+      "repository": "ros-controls/ros2_controllers",
+      "surface_sha256": "db27bb22e4263e9aa8331bdac42b1dd099e63d7c03d1cb04033b0f79bc1c9fd0",
+      "title": "CI build job rolling/source failed!"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1452,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-21T05:21:59Z",
+  "schema_version": 1
+}
