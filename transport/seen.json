@@ -21980,6 +21980,17 @@
       "source": "inbox/FIRST_SEEN_20261221T145812Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "4c16a9d5bc0f156862fa86f75b60e4b982cf35963cfad155e7a9d3096132b4c2"
+    },
+    {
+      "created_at": "2026-12-21T15:24:53Z",
+      "first_frozen_at": "2026-12-21T16:09:24Z",
+      "id": "Farama-Foundation/Minari#425",
+      "issue_number": 425,
+      "prediction_deadline_at": "2026-12-21T22:09:24Z",
+      "repository": "Farama-Foundation/Minari",
+      "source": "inbox/FIRST_SEEN_20261221T160924Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "c2768e73fed89621856e10caa5e6fbd392204c70db1e065bf76d6e108d9cbe82"
     }
   ]
 }
