@@ -1,0 +1,24 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 1,
+  "new_candidates": [
+    {
+      "author_login": "benjaminxie1",
+      "body": "### What happened?\n\n`MultibodyPlant.RegisterAsSourceForSceneGraph()` stores a raw pointer to the `SceneGraph`, and the plant uses it for every later registration until `Finalize()`. The binding in `plant_py.cc` has no lifetime annotation, so nothing keeps the `SceneGraph` alive. If it is collected first, the next registration reads freed memory:\n\n```python\nimport gc\nfrom pydrake.geometry import SceneGraph\nfrom pydrake.multibody.plant import MultibodyPlant\n\ndef make_plant():\n    plant = MultibodyPlant(time_step=0.0)\n    scene_graph = SceneGraph()\n    plant.RegisterAsSourceForSceneGraph(scene_graph)\n    return plant  # scene_graph is dropped here.\n\nplant = make_plant()\ngc.collect()\nplant.AddRigidBody(\"body\")\n# RuntimeError: Referenced geometry source 13 is not registered.\n```\n\nSame result with `plant.RegisterAsSourceForSceneGraph(SceneGraph())` (3 of 3 runs each). The error is misleading since it's undefined behavior.\n\nThe `Parser` constructors that take a `scene_graph` forward it to the same call and have no annotation either, so `Parser(plant, SceneGraph())` likely has the same problem.\n\n### Possible fix\n\nTie the `SceneGraph` to the plant in the binding. Plain `keep_alive<1, 2>` is probably wrong here since the builder already holds both through `ref_cycle`, and a hidden keep-alive could make the group uncollectable (cf. #25389). `ref_cycle<1, 2>` seems more likely.\n\n### Version\n\nmaster (1d287de828)\n\n### What operating system are you using?\n\nUbuntu 24.04\n\n### What installation option are you using?\n\ncompiled from source code using Bazel\n",
+      "created_at": "2026-12-21T05:53:40Z",
+      "html_url": "https://github.com/RobotLocomotion/drake/issues/25452",
+      "id": "RobotLocomotion/drake#25452",
+      "issue_number": 25452,
+      "labels": [],
+      "repository": "RobotLocomotion/drake",
+      "surface_sha256": "4d9334c298e399e87b06910b49656543b064b0ccb71c84ed91f0a9280f0888a0",
+      "title": "[pydrake] MultibodyPlant.RegisterAsSourceForSceneGraph does not keep the SceneGraph alive"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1453,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-21T06:15:56Z",
+  "schema_version": 1
+}

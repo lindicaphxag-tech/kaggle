@@ -21675,35 +21675,47 @@
     },
     {
       "created_at": "2026-12-20T21:29:52Z",
+      "expiry_recorded_at": "2026-12-21T06:14:34Z",
+      "expiry_sha256": "257b30d5724344f1d8312e76830d3453990f87fcb8011e47ddba1342ed147d2f",
+      "expiry_source": "expirations/Farama-Foundation__Minari__419.json",
       "first_frozen_at": "2026-12-20T23:26:38Z",
       "id": "Farama-Foundation/Minari#419",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 419,
       "prediction_deadline_at": "2026-12-21T05:26:38Z",
       "repository": "Farama-Foundation/Minari",
       "source": "inbox/FIRST_SEEN_20261220T232638Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "a4eea679c44bdbde773c1ce219c3cdb44202913f02c44b05e8a130518471c755"
     },
     {
       "created_at": "2026-12-20T22:57:24Z",
+      "expiry_recorded_at": "2026-12-21T06:14:34Z",
+      "expiry_sha256": "3fd54da0eb4fb8335c3a571c767f3c23b88d58be0df230c9c53573f1a28f0772",
+      "expiry_source": "expirations/RobotLocomotion__drake__25449.json",
       "first_frozen_at": "2026-12-20T23:26:38Z",
       "id": "RobotLocomotion/drake#25449",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 25449,
       "prediction_deadline_at": "2026-12-21T05:26:38Z",
       "repository": "RobotLocomotion/drake",
       "source": "inbox/FIRST_SEEN_20261220T232638Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "3d5c054fc2e605b9b7c1323d9bbd6e27856166a4eaa38b576753c2754eb7a7d1"
     },
     {
       "created_at": "2026-12-20T22:57:29Z",
+      "expiry_recorded_at": "2026-12-21T06:14:34Z",
+      "expiry_sha256": "d2c7752521e985211051e0f38c40146fce3601c7aa93fd592cd5e0caa97af4a7",
+      "expiry_source": "expirations/RobotLocomotion__drake__25450.json",
       "first_frozen_at": "2026-12-20T23:26:38Z",
       "id": "RobotLocomotion/drake#25450",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 25450,
       "prediction_deadline_at": "2026-12-21T05:26:38Z",
       "repository": "RobotLocomotion/drake",
       "source": "inbox/FIRST_SEEN_20261220T232638Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "e9c72279ffe7ba657223b059abbaecf117f01f75990c09ec6bb7a4105984602a"
     },
     {
@@ -21782,6 +21794,17 @@
       "source": "inbox/FIRST_SEEN_20261221T052159Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "db27bb22e4263e9aa8331bdac42b1dd099e63d7c03d1cb04033b0f79bc1c9fd0"
+    },
+    {
+      "created_at": "2026-12-21T05:53:40Z",
+      "first_frozen_at": "2026-12-21T06:15:56Z",
+      "id": "RobotLocomotion/drake#25452",
+      "issue_number": 25452,
+      "prediction_deadline_at": "2026-12-21T12:15:56Z",
+      "repository": "RobotLocomotion/drake",
+      "source": "inbox/FIRST_SEEN_20261221T061556Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "4d9334c298e399e87b06910b49656543b064b0ccb71c84ed91f0a9280f0888a0"
     }
   ]
 }
