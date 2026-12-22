@@ -22091,6 +22091,105 @@
       "source": "inbox/FIRST_SEEN_20261221T231547Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "d41255280739fc8876250b4e16a0b22348726828ee4489d239e7d7a2e66b2f2f"
+    },
+    {
+      "created_at": "2026-12-22T02:03:37Z",
+      "first_frozen_at": "2026-12-22T03:51:58Z",
+      "id": "Genesis-Embodied-AI/genesis-world#4186",
+      "issue_number": 4186,
+      "prediction_deadline_at": "2026-12-22T09:51:58Z",
+      "repository": "Genesis-Embodied-AI/genesis-world",
+      "source": "inbox/FIRST_SEEN_20261222T035158Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "26c1ebab63d8bcbb9aa5c450be26d9f887903dffc0f07195179b960b71d5c562"
+    },
+    {
+      "created_at": "2026-12-22T00:50:04Z",
+      "first_frozen_at": "2026-12-22T03:51:58Z",
+      "id": "NVIDIA/Isaac-GR00T#852",
+      "issue_number": 852,
+      "prediction_deadline_at": "2026-12-22T09:51:58Z",
+      "repository": "NVIDIA/Isaac-GR00T",
+      "source": "inbox/FIRST_SEEN_20261222T035158Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "2bb31db7154f9bcd165404f841163b1b141ba0fcd002a47c8d7014bf78d3e175"
+    },
+    {
+      "created_at": "2026-12-22T00:55:40Z",
+      "first_frozen_at": "2026-12-22T03:51:58Z",
+      "id": "NVIDIA/Isaac-GR00T#853",
+      "issue_number": 853,
+      "prediction_deadline_at": "2026-12-22T09:51:58Z",
+      "repository": "NVIDIA/Isaac-GR00T",
+      "source": "inbox/FIRST_SEEN_20261222T035158Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "245bb7d4eacb17e747733a36e4d455835958fbac15d64a92ea45e2ec17c708f9"
+    },
+    {
+      "created_at": "2026-12-22T00:55:33Z",
+      "first_frozen_at": "2026-12-22T03:51:58Z",
+      "id": "huggingface/lerobot#5809",
+      "issue_number": 5809,
+      "prediction_deadline_at": "2026-12-22T09:51:58Z",
+      "repository": "huggingface/lerobot",
+      "source": "inbox/FIRST_SEEN_20261222T035158Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "d35d7aec00feb4b40d5e274546927c703817cc499c70bbe1868804f67a41e9c3"
+    },
+    {
+      "created_at": "2026-12-22T00:56:54Z",
+      "first_frozen_at": "2026-12-22T03:51:58Z",
+      "id": "ros-controls/ros2_control#3926",
+      "issue_number": 3926,
+      "prediction_deadline_at": "2026-12-22T09:51:58Z",
+      "repository": "ros-controls/ros2_control",
+      "source": "inbox/FIRST_SEEN_20261222T035158Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "43b8dd0904b1a67ced033d196887de6844da703b1bc7cdc458d98e617295416a"
+    },
+    {
+      "created_at": "2026-12-22T01:07:35Z",
+      "first_frozen_at": "2026-12-22T03:51:58Z",
+      "id": "ros-controls/ros2_controllers#2874",
+      "issue_number": 2874,
+      "prediction_deadline_at": "2026-12-22T09:51:58Z",
+      "repository": "ros-controls/ros2_controllers",
+      "source": "inbox/FIRST_SEEN_20261222T035158Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "d6eb38cfdc4ea7a0c6c015cd4c5280b36f875564a072e62ffde92bc2429b5845"
+    },
+    {
+      "created_at": "2026-12-22T02:38:44Z",
+      "first_frozen_at": "2026-12-22T03:51:58Z",
+      "id": "stack-of-tasks/pinocchio#3009",
+      "issue_number": 3009,
+      "prediction_deadline_at": "2026-12-22T09:51:58Z",
+      "repository": "stack-of-tasks/pinocchio",
+      "source": "inbox/FIRST_SEEN_20261222T035158Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "f5d7fe23c24948432532643a1a2a62e45317997638b803fdab792e2d9b0feb08"
+    },
+    {
+      "created_at": "2026-12-22T03:12:13Z",
+      "first_frozen_at": "2026-12-22T03:51:58Z",
+      "id": "stack-of-tasks/pinocchio#3010",
+      "issue_number": 3010,
+      "prediction_deadline_at": "2026-12-22T09:51:58Z",
+      "repository": "stack-of-tasks/pinocchio",
+      "source": "inbox/FIRST_SEEN_20261222T035158Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "670fbfc81446bbd5e40df10e1dc7edfe83681c80396babb865dad147295162dc"
+    },
+    {
+      "created_at": "2026-12-22T03:30:38Z",
+      "first_frozen_at": "2026-12-22T03:51:58Z",
+      "id": "stack-of-tasks/pinocchio#3011",
+      "issue_number": 3011,
+      "prediction_deadline_at": "2026-12-22T09:51:58Z",
+      "repository": "stack-of-tasks/pinocchio",
+      "source": "inbox/FIRST_SEEN_20261222T035158Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "e66ff78a9923bbf654bfdcc66524424de6a0490df4e84343b57cf34f273b92e0"
     }
   ]
 }
