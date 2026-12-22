@@ -1,0 +1,40 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 2,
+  "new_candidates": [
+    {
+      "author_login": "carrollco",
+      "body": "**Affected ROS2 Driver version(s):** main at 5deabbf, and #2132\n\n**Used ROS distribution.:** Other (Lyrical)\n\n**Which combination of platform is the ROS driver running on.:** Docker, Windows using WSL2\n\n**How is the UR ROS2 Driver installed.:** Build both the ROS driver and UR Client Library from source\n\n**Which robot platform is the driver connected to.:** URSim in docker\n\n**Robot SW / URSim version(s):** URSim 5.26.3, UR5e\n\n**How is the ROS driver used.:** Headless without using the teach pendant\n\n**Issue details:**\n\n# Summary\n\nIf the passthrough controller is switched off in the same instant it accepts a goal, whoever sent it gets no result while the controller is off. When the controller is switched on again, the arm can make that move by itself.\n\nI listed this in #2132 as something I had only read in the code. Now I have run it.\n\n**What can go wrong (an example):** someone stops the robot program just as a move is sent. The arm stands still, so they reach in to clear a part. They press play, the arm makes the old move and hits their hand.\n\n## Issue details\n\nA goal passes through two callbacks. The first one checks that the controller is running, the second one stores the goal. If `on_deactivate()` runs in between, it finds no goal to abort, and the goal is stored after it. It then waits there for the next activation.\n\n| Run | Result |\n|---|---|\n| Controller test, switched off after the goal is accepted and before it is stored | No result while the controller is off. Once it is on again, all 3 points are sent. |\n| URSim, the gap widened to 300 ms with a sleep | The arm makes the whole 0.4 rad (23 degree) move once the controller is on again, in 4 of 4 runs. |\n| URSim, the code as it is, 200 tries on main | Every goal got its result. |\n| URSim, the code as it is, 200 tries on #2132 | 1 goal had no result while the controller was off. It was aborted once the controller was on again, and the arm did not move. |\n\nThat is 1 in 400 tries, and I have only seen the arm move with the gap widened.\n\nThe controller stopper switches the controller off when the robot program stops, and on again when it resumes. So stop and play on the teach pendant should be enough to get there. I read that part, I did not run it.\n\n## Steps to Reproduce\n\n1. Put `rclcpp::sleep_for(std::chrono::milliseconds(300));` at the top of `goal_accepted_callback()`.\n2. Activate `passthrough_trajectory_controller`, send a goal, and deactivate the controller within those 300 ms.\n3. Activate it again. Keep the arm clear of everything.\n\n## Expected Behavior\n\nThe goal is aborted when the controller is switched off, and it never runs later.\n\n## Actual Behavior\n\nSee the table.\n\n# Workaround Suggestion\n\nNone that I would trust near a robot.\n\nThe fix is in my pull request, with four tests. It builds on #2132, so it goes in after that one.\n\n## What I did not test\n\n- A real robot. This is URSim and controller tests.\n- Stop and play on the teach pendant.\n- Any ROS distribution other than Lyrical.\n\n## How I found it\n\nI found it while going through the driver with my private checklist for robot control code.\n",
+      "created_at": "2026-12-22T20:52:32Z",
+      "html_url": "https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver/issues/2151",
+      "id": "UniversalRobots/Universal_Robots_ROS2_Driver#2151",
+      "issue_number": 2151,
+      "labels": [],
+      "repository": "UniversalRobots/Universal_Robots_ROS2_Driver",
+      "surface_sha256": "ee19e87cb9a8108c03edc39ed22ce3cb98a421395c93dad237524b20a5d1847f",
+      "title": "Passthrough controller: a goal accepted while it is switched off can run after it is switched on again"
+    },
+    {
+      "author_login": "Barzabel",
+      "body": "### Description\n\nOn Windows, `test_convert_image_to_video_dataset` converts the PushT images and reads the first item successfully, then fails when [the test removes its output directory](https://github.com/huggingface/lerobot/blob/e536ac5e4b6f692a05f69b40078ea16ce2faa8fd/tests/datasets/test_dataset_tools.py#L1664-L1673). I reproduced this on unmodified main at e536ac5e4.\n\n### Context & reproduction\n\nWith the dataset and test dependencies installed, TorchCodec working and [lerobot/pusht_image](https://huggingface.co/datasets/lerobot/pusht_image/tree/1b84c4882e2ab57ccfa3135e4becec6448a32f22) available, run\n\n```sh\nuv run pytest -q tests/datasets/test_dataset_tools.py::test_convert_image_to_video_dataset\n```\n\nThe test should be able to remove its temporary files after the read. Instead, `shutil.rmtree(output_dir)` raises `PermissionError: [WinError 32]` on `pusht_video/videos/observation.image/chunk-000/file-000.mp4`.\n\n### What I checked\n\nThe frame read leaves that MP4 in the [default TorchCodec decoder cache](https://github.com/huggingface/lerobot/blob/e536ac5e4b6f692a05f69b40078ea16ce2faa8fd/src/lerobot/datasets/video_utils.py#L371-L407). I confirmed the path was in the cache immediately before cleanup. Clearing the cache in an isolated reproduction allowed the same deletion to succeed. A test-local cache would let this test release its own handle without evicting unrelated decoders.\n\n### Environment\n\nWindows 10 build 19045, LeRobot 0.7.2 at e536ac5e4, Python 3.12.13, PyTorch 2.15.0+cpu, TorchCodec 0.17.0+cpu, FFmpeg 9.0.2, fsspec 2026.9.0, datasets 5.2.0, pytest 9.2.0. I checked existing issues and PRs. I only verified the failure on Windows.\n\nOpenAI Codex assisted with reproduction and writing this report.\n",
+      "created_at": "2026-12-22T20:56:59Z",
+      "html_url": "https://github.com/huggingface/lerobot/issues/5831",
+      "id": "huggingface/lerobot#5831",
+      "issue_number": 5831,
+      "labels": [
+        "dataset",
+        "tests",
+        "dependencies"
+      ],
+      "repository": "huggingface/lerobot",
+      "surface_sha256": "9653089b51a1407c2241396b24aa35497c5bb6f16ad0d0f5c504bd9b1c3860fd",
+      "title": "Windows: test_convert_image_to_video_dataset fails during cleanup with WinError 32"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1508,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-22T23:58:06Z",
+  "schema_version": 1
+}
