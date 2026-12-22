@@ -22422,6 +22422,17 @@
       "source": "inbox/FIRST_SEEN_20261222T112539Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "14439b92aeb5d4b78d9546742651c70a3422eed11d82175014aa9a6b31950473"
+    },
+    {
+      "created_at": "2026-12-22T11:26:32Z",
+      "first_frozen_at": "2026-12-22T12:03:25Z",
+      "id": "isaac-sim/IsaacLab#9888",
+      "issue_number": 9888,
+      "prediction_deadline_at": "2026-12-22T18:03:25Z",
+      "repository": "isaac-sim/IsaacLab",
+      "source": "inbox/FIRST_SEEN_20261222T120325Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "08b395b0923183e725fa0357c70f28cd2d382165ce57a72920ae2952a7e3d38d"
     }
   ]
 }

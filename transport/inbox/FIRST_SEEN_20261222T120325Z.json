@@ -1,0 +1,24 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 1,
+  "new_candidates": [
+    {
+      "author_login": "maxkra15",
+      "body": "Improve the correctness and throughput of Newton MPM and VBD workloads in Isaac Lab. Track the independent PRs here so that backend changes can be reviewed separately from individual task migrations.\n\n## Implementation\n\n- [ ] **Benchmarks** #9891 \u2014 Establish repeatable measurements for Franka Pour, UR10 Particle Push, VBD cloth, soft bodies and coupled MJWarp/VBD cable. Record physics and reset time, training throughput for trainable tasks, GPU memory, graph nodes, host synchronization and scenario-specific physical outcomes.\n- [ ] **Reset backend** #9890 \u2014 Map asset selections to model worlds, apply particle history resets after forward kinematics and preserve unaffected worlds. Cover partial views, repeated CUDA graph replay, separate graphs and nonfinite-state detection. Keep the single-world fallback explicit.\n- [ ] **Solver integration** #9889 \u2014 Delegate solver-specific behavior to the pinned Newton public API where available. Keep task configuration and asset binding in Lab. Document missing native capabilities before removing any safety checks.\n- [ ] **Franka Pour integration** \u2014 #9856. Exercise the shared reset path in MDP2 with one and multiple worlds.\n\nThese are independently reviewable PRs against `main`. Review #9890 before the MDP2 migration in #9856. Use #9891 to compare #9889 and #9890 on identical task revisions. Check off items after merge.\n\n## Related issues and dependencies\n\n- VBD contact preparation and history \u2014 #8478, #9876, newton-physics/newton#4532\n- MPM working sets and sleeping \u2014 #8980, #8981, newton-physics/newton#5216, newton-physics/newton#6042, newton-physics/newton#6043\n- Coupling and resolution controls \u2014 newton-physics/newton#3954, #8829\n- Material validation and visualization \u2014 #8236, #7758\n- Performance experiments to compare on representative scenes \u2014 newton-physics/newton#5876, newton-physics/newton#5868, newton-physics/newton#5852, newton-physics/newton#6150\n\n## Validation\n\nCompare matched workloads on the same GPU, dependency revisions, world count and simulation settings. Separate warm-up and capture from steady-state timing. Verify physical outputs and reset isolation alongside performance. Preserve sparse-grid fault reporting across replay and reset.\n\nLocal validation on the first revisions\n\n- #9891 exercised all five physics cases and two-update training runs. All five two-world partial resets left unselected positions unchanged. These smoke runs establish coverage. Use an idle GPU to collect comparative timing.\n- #9890 reproduces the subset mapping, cross-graph writes and nonfinite-state regressions on the earlier #9856 revision and passes the same checks with the new backend.\n- #9889 passed 145 targeted tests including kinematic colliders, bounded B3 capture and the uncapped particle-basis fallback.\n\nThe implementation checklist defines completion. Related upstream experiments and feature proposals can proceed independently.\n",
+      "created_at": "2026-12-22T11:26:32Z",
+      "html_url": "https://github.com/isaac-sim/IsaacLab/issues/9888",
+      "id": "isaac-sim/IsaacLab#9888",
+      "issue_number": 9888,
+      "labels": [],
+      "repository": "isaac-sim/IsaacLab",
+      "surface_sha256": "08b395b0923183e725fa0357c70f28cd2d382165ce57a72920ae2952a7e3d38d",
+      "title": "MPM and VBD improvements"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1497,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-22T12:03:25Z",
+  "schema_version": 1
+}
