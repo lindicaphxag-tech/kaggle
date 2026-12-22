@@ -22585,6 +22585,17 @@
       "source": "inbox/FIRST_SEEN_20261222T191318Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "8f3451c353a1e5d4fa2ba216c8222bec8bcaccd713e6dec2d2b547eb5eac6b57"
+    },
+    {
+      "created_at": "2026-12-22T19:18:28Z",
+      "first_frozen_at": "2026-12-22T19:37:59Z",
+      "id": "UniversalRobots/Universal_Robots_ROS2_Driver#2149",
+      "issue_number": 2149,
+      "prediction_deadline_at": "2026-12-23T01:37:59Z",
+      "repository": "UniversalRobots/Universal_Robots_ROS2_Driver",
+      "source": "inbox/FIRST_SEEN_20261222T193759Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "d35bb4664a6ca8b0557440023b003344b88dbb01d09dcce53dfdc777aaa82e39"
     }
   ]
 }

@@ -1,0 +1,24 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 1,
+  "new_candidates": [
+    {
+      "author_login": "carrollco",
+      "body": "**Affected ROS2 Driver version(s):** main at 5deabbf\n\n**Used ROS distribution.:** Other (Lyrical)\n\n**Which combination of platform is the ROS driver running on.:** Docker, Windows using WSL2\n\n**How is the UR ROS2 Driver installed.:** Build both the ROS driver and UR Client Library from source\n\n**Which robot platform is the driver connected to.:** URSim in docker\n\n**Robot SW / URSim version(s):** URSim 5.26.3, UR5e\n\n**How is the ROS driver used.:** Headless without using the teach pendant\n\n**Issue details:**\n\n# Summary\n\nA move comes with a list of joint names, which says which number is for which joint. The passthrough controller accepts the move even if that list is wrong. Depending on the mistake, the controller gets switched off, or the arm goes to the wrong place and the action says \"succeeded\".\n\n**What can go wrong (crash added for drama, the swing is real):** a robot arm loads parts into a machine. Someone adds a gripper to the program and, by mistake, lists it before the arm's own joints. They ask for a small move. Every joint gets the number meant for its neighbor, one of them swings more than a third of a turn, and the arm crashes into the machine. The driver says the move worked, so nobody is warned. The shop has a broken gripper and a stopped machine.\n\n## Issue details\n\nEvery point has six positions. Only the list of names is wrong.\n\n| Joint names in the goal | What happens on main |\n|---|---|\n| One misspelled | Accepted. The controller is switched off, the goal is aborted, and the next correct goal is refused. |\n| One repeated, or one missing | Accepted, then `update()` throws, as for the misspelled one. |\n| Seven names, an unknown one first | Accepted. Each joint gets the target of the next one, and the last joint reads past the end of the list. |\n| Seven names, an unknown one last | Accepted, and the positions are right. |\n\nI ran the first and the third row on URSim, and all four in a controller test.\n\nIn the URSim run of the third row I asked two joints for 0.2 rad (11 degrees). One joint moved 2.4 rad (138 degrees), and the action said \"succeeded\". You could call it enthusiasm.\n\nWhere it comes from, in `passthrough_trajectory_controller.cpp`:\n\n- `goal_received_callback()` checks the number of positions, but never the names.\n- `create_joint_mapping()` leaves out a joint it cannot find. The goal is only aborted if it finds none.\n- `update()` then looks up the missing joint with `.at()`, which throws.\n\n## Steps to Reproduce\n\n1. Start URSim and the driver, and activate `passthrough_trajectory_controller`.\n2. Send a goal with six positions per point and seven joint names, the first one unknown. Keep the arm clear of everything.\n\n## Expected Behavior\n\nThe goal is rejected. `joint_trajectory_controller` also rejects a goal with an unknown joint name.\n\n## Actual Behavior\n\nSee the table.\n\n# Workaround Suggestion\n\nCheck the names in your own program before sending: each of the robot's joints once, and nothing else.\n\nThe fix is in my pull request, with a test.\n\n## What I did not test\n\n- A real robot. This is all URSim.\n- Any ROS distribution other than Lyrical.\n\n## How I found it\n\nI found it while going through the driver with my private checklist for robot control code.\n",
+      "created_at": "2026-12-22T19:18:28Z",
+      "html_url": "https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver/issues/2149",
+      "id": "UniversalRobots/Universal_Robots_ROS2_Driver#2149",
+      "issue_number": 2149,
+      "labels": [],
+      "repository": "UniversalRobots/Universal_Robots_ROS2_Driver",
+      "surface_sha256": "d35bb4664a6ca8b0557440023b003344b88dbb01d09dcce53dfdc777aaa82e39",
+      "title": "Passthrough controller: a trajectory with wrong joint names is accepted and can move the arm to the wrong place"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1506,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-22T19:37:59Z",
+  "schema_version": 1
+}
