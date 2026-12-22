@@ -22190,6 +22190,17 @@
       "source": "inbox/FIRST_SEEN_20261222T035158Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "e66ff78a9923bbf654bfdcc66524424de6a0490df4e84343b57cf34f273b92e0"
+    },
+    {
+      "created_at": "2026-12-22T03:56:17Z",
+      "first_frozen_at": "2026-12-22T04:10:31Z",
+      "id": "stack-of-tasks/pinocchio#3012",
+      "issue_number": 3012,
+      "prediction_deadline_at": "2026-12-22T10:10:31Z",
+      "repository": "stack-of-tasks/pinocchio",
+      "source": "inbox/FIRST_SEEN_20261222T041031Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "8f7c8ed1905adfefd916668213b0177b62db5e6c6acb0012c69a14417c41b3a4"
     }
   ]
 }
