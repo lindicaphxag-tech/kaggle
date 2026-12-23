@@ -1,0 +1,13 @@
+{
+  "case_id": "stack-of-tasks/pinocchio#3024",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-23T14:17:17Z",
+  "expiry_sha256": "b09a401962d55e0b7b97239e60ab2d220edb84bcf729189c5109441ad001da16",
+  "first_frozen_at": "2026-12-23T06:30:58Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-23T12:30:58Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "649804b1a99d8d8e06bce01f63fe4391ad95482eea9163b799325f9d6987bdea"
+}
