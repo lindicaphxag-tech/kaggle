@@ -1,0 +1,26 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 1,
+  "new_candidates": [
+    {
+      "author_login": "tmkz4",
+      "body": "### The feature, motivation and pitch\n\n# Feature request: Hardening laws for native continuum plasticity\n\n## Context\n\nMuJoCo now provides native continuum plasticity for deformable flexes, including volumetric-deviatoric von Mises J2 plasticity for stretching, as well as plastic bending for 2D shells. with stateful plastic deformation stored in `mjData.plastic`.\n\nThe current implementation provides a yield threshold, but does not appear to expose hardening laws.\n\nI would be interested in exploring an extension of the native continuum plasticity model to support:\n\n- **Isotropic hardening:** evolution of the yield surface size as a function of accumulated plastic strain.\n- **Kinematic hardening:** translation of the yield surface through the evolution of a backstress variable, enabling the representation of cyclic loading effects such as the Bauschinger effect.\n\n## Related prior work\n\nI found the previous discussion in [#549](https://github.com/google-deepmind/mujoco/discussions/549) and the associated [#560](https://github.com/google-deepmind/mujoco/pull/560) pull request, which explored strain hardening in the elasticity cable plugin.\n\nSince the introduction of native continuum plasticity, I believe it could be interesting to revisit this capability within the current engine architecture, rather than extending the legacy plugin implementation.\n\n## Questions\n\n1. Would isotropic and/or kinematic hardening be relevant additions to the current native continuum plasticity implementation?\n2. Are there existing plans or ongoing internal work in this direction?\n3. Are there architectural considerations regarding the integration of additional internal state variables, return mapping and compatibility with the existing plasticity implementation that should guide such an extension?\n\nGiven your comments on elastoplastic and viscoplastic rod models in #549, @quagla, I thought you might have useful insights on this proposal, particularly regarding the relevance of these material models within the current native continuum plasticity framework.\n\n### Alternatives\n\n_No response_\n\n### Additional context\n\n_No response_",
+      "created_at": "2026-12-23T06:38:41Z",
+      "html_url": "https://github.com/google-deepmind/mujoco/issues/4207",
+      "id": "google-deepmind/mujoco#4207",
+      "issue_number": 4207,
+      "labels": [
+        "enhancement"
+      ],
+      "repository": "google-deepmind/mujoco",
+      "surface_sha256": "b224d62ff214e5e189db8d825fcaa25571c938724831737bfc7c620fa5603694",
+      "title": "Feature request: Hardening laws for native continuum plasticity"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1537,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-23T07:09:08Z",
+  "schema_version": 1
+}
