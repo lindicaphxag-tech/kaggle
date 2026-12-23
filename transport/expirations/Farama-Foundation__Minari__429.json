@@ -1,0 +1,13 @@
+{
+  "case_id": "Farama-Foundation/Minari#429",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-23T20:36:11Z",
+  "expiry_sha256": "a363bcb1faa7f65ec90c9128c66747ef93128b799d2acde6e766e36489e1eb2a",
+  "first_frozen_at": "2026-12-23T14:18:48Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-23T20:18:48Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "d8ef33ba39dfa4185ecd28b7da2cf88a7cb9a39654c93c3dacbcbbd2f8b339d5"
+}
