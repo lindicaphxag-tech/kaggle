@@ -1,0 +1,42 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 2,
+  "new_candidates": [
+    {
+      "author_login": "KrishnaMansinghka",
+      "body": "### Ticket Type\n\n\ud83d\udc1b Bug Report (Something isn't working)\n\n### Environment & System Info\n\n```Shell\nLeRobot:main@e536ac5e4b6f692a05f69b40078ea16ce2faa8fd\nOS:Windows 11\nPython:3.12.10\nPyTorch:2.15.0+cpu\n```\n\n### Description\n\n`_apply_transform` moves the stats to the dtype of the incoming tensor ([normalize_processor.py#L347](https://github.com/huggingface/lerobot/blob/e536ac5e4b6f692a05f69b40078ea16ce2faa8fd/src/lerobot/processor/normalize_processor.py#L347)). For an integer feature this truncates the stats: `std=0.5` becomes `0`, so the division is by `eps`.\n\n- **Integer input:** wrong values with no error when the stats are fractional, as with `MEAN_STD`. `MIN_MAX` is usually unaffected, since integer data has integer min and max.\n- **Bool input:** `NotImplementedError` from the subtraction.\n- **Integer action:** `self.to()` recasts the stats of every feature, so `state_dict()` (and a saved checkpoint) holds truncated integer stats for float features too.\n\n`dataset_to_policy_features` types most non-image `observation.*` columns as STATE, so flag and status columns can reach this code. With the published stats and an input of 1:\n\n| Dataset | Feature | dtype | Got | Expected |\n|---|---|---|---|---|\n| `zhiyundeng/AirLock-WACV2026` | `observation.vehicle_status` | int64 | 1e8 | 0.542 |\n| `adityx23/Pi-Atlas-Full` | `observation.lift_homed` | bool | `NotImplementedError` | 0.226 |\n\nThese results come from running the processor step on the dataset metadata, not from a full `lerobot-train` run.\n\n### Context & Reproduction\n\nRun this script on `main`. Every normalized value should be 0.5, and the stats in `state_dict()` should stay 0.75 and 0.5.\n\n```python\nimport torch\n\nfrom lerobot.configs import FeatureType, NormalizationMode, PolicyFeature\nfrom lerobot.processor import NormalizerProcessorStep\n\nSTATE, ACTION = \"observation.state\", \"action\"\n\n\ndef make_step():\n    return NormalizerProcessorStep(\n        features={\n            STATE: PolicyFeature(type=FeatureType.STATE, shape=(1,)),\n            ACTION: PolicyFeature(type=FeatureType.ACTION, shape=(1,)),\n        },\n        norm_map={\n            FeatureType.STATE: NormalizationMode.MEAN_STD,\n            FeatureType.ACTION: NormalizationMode.MEAN_STD,\n        },\n        stats={STATE: {\"mean\": [0.75], \"std\": [0.5]}, ACTION: {\"mean\": [0.75], \"std\": [0.5]}},\n    )\n\n\nfor dtype in (torch.float32, torch.int64, torch.bool):\n    try:\n        out = make_step()._normalize_observation({STATE: torch.ones(1, 1, dtype=dtype)}, inverse=False)\n        print(f\"state {dtype}: {out[STATE].item()}\")\n    except NotImplementedError as e:\n        print(f\"state {dtype}: NotImplementedError: {e}\")\n\nstep = make_step()\nstep._normalize_action(torch.ones(1, 1, dtype=torch.int64), inverse=False)\nprint(\"state_dict after an int64 action:\", {k: v.tolist() for k, v in step.state_dict().items()})\n```\n\n### Relevant logs or stack trace\n\n```Shell\nstate torch.float32: 0.5\nstate torch.int64: 100000000.0\nstate torch.bool: NotImplementedError: Subtraction, the `-` operator, with two bool tensors is not supported. Use the `^` or `logical_xor()` operator instead.\nstate_dict after an int64 action: {'observation.state.mean': [0], 'observation.state.std': [0], 'action.mean': [0], 'action.std': [0]}\n```\n\n### Checklist\n\n- [x] I have searched existing tickets to ensure this isn't a duplicate.\n- [x] I am using the latest version of the `main` branch.\n- [x] I have verified this is not an environment-specific problem.\n\n### Additional Info / Workarounds\n\n**Possible fix:** convert non-floating inputs to the stats' floating dtype before normalizing, instead of casting the stats to the input dtype. Floating inputs would behave as they do now. I have this fix with regression tests ready and would like to open a PR.\n\n**Workaround:** cast integer and bool features to float32 before the normalizer.\n\n**Related but different:** #5448 keeps checkpoint stats at their original dtype, but still casts the working stats to the input dtype.",
+      "created_at": "2026-12-23T17:45:36Z",
+      "html_url": "https://github.com/huggingface/lerobot/issues/5852",
+      "id": "huggingface/lerobot#5852",
+      "issue_number": 5852,
+      "labels": [
+        "bug",
+        "dataset",
+        "tests",
+        "processor",
+        "training"
+      ],
+      "repository": "huggingface/lerobot",
+      "surface_sha256": "72fa5a8894640626dd451e4783d23dc851e7ec99acae74f573741ed823348104",
+      "title": "NormalizerProcessorStep casts stats to the input dtype, so integer features normalize to ~1e8 and bool features crash"
+    },
+    {
+      "author_login": "carrollco",
+      "body": "If the controller is switched off in the same instant it accepts a goal, the sender gets no answer while it is off. When it is switched on again, the goal ends as `SUCCEEDED` (\"Goal reached, success!\") and the robot never moved.\n\n**What can go wrong (an example):** a robot cell is stopped just as the program sends \"move the arm out of the press\". After the restart the program is told the arm is out. It isn't, so the press closes on it.\n\n## What happens\n\n- `goal_accepted_callback()` runs in the action server's thread, `on_deactivate()` in another one.\n- `on_deactivate()` aborts the goal it finds. A goal that is stored just after that is missed.\n- `on_activate()` clears the trajectory but not the goal. The robot holds its position, and the first updates report the old goal as reached, whatever its tolerances say.\n\n## How often\n\nA move and a switch-off sent within 0.7 ms of each other, nothing slowed down, on master (e87d984):\n\n| | master | with my fix |\n|---|---|---|\n| Tries | 1,000 | 1,000 |\n| Goals with no answer while switched off | 57 | 0 |\n| Of those, reported as reached after switching on, without moving | 57 | 0 |\n\n## Two more cases in the same place\n\n- Switched off **and on again** while a goal is being accepted: the old goal runs after the restart.\n- A goal sent while the switch-off is still running is accepted, because `get_lifecycle_id()` still says active then.\n\nI have a fix with three tests that fail on master. The pull request follows.\n\nROS Rolling in Docker, the package's own test setup. Not tested on a real robot.\n\n## How I found it\n\nI found it while going through the code with my private checklist for robot control code.\n",
+      "created_at": "2026-12-23T16:32:15Z",
+      "html_url": "https://github.com/ros-controls/ros2_controllers/issues/2883",
+      "id": "ros-controls/ros2_controllers#2883",
+      "issue_number": 2883,
+      "labels": [],
+      "repository": "ros-controls/ros2_controllers",
+      "surface_sha256": "d7838cd9d5415548da73be93b2c31f165a319b35ab396b3636e177ee6f1c7476",
+      "title": "joint_trajectory_controller: a goal accepted while the controller is switched off is later reported as reached, without moving"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1557,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-23T20:10:50Z",
+  "schema_version": 1
+}

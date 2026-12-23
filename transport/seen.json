@@ -23295,6 +23295,28 @@
       "source": "inbox/FIRST_SEEN_20261223T141848Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "8d107a12040a4188254ac6427ec1b9d88bd4c6c301f1885af0341dbb1ad64365"
+    },
+    {
+      "created_at": "2026-12-23T17:45:36Z",
+      "first_frozen_at": "2026-12-23T20:10:50Z",
+      "id": "huggingface/lerobot#5852",
+      "issue_number": 5852,
+      "prediction_deadline_at": "2026-12-24T02:10:50Z",
+      "repository": "huggingface/lerobot",
+      "source": "inbox/FIRST_SEEN_20261223T201050Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "72fa5a8894640626dd451e4783d23dc851e7ec99acae74f573741ed823348104"
+    },
+    {
+      "created_at": "2026-12-23T16:32:15Z",
+      "first_frozen_at": "2026-12-23T20:10:50Z",
+      "id": "ros-controls/ros2_controllers#2883",
+      "issue_number": 2883,
+      "prediction_deadline_at": "2026-12-24T02:10:50Z",
+      "repository": "ros-controls/ros2_controllers",
+      "source": "inbox/FIRST_SEEN_20261223T201050Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "d7838cd9d5415548da73be93b2c31f165a319b35ab396b3636e177ee6f1c7476"
     }
   ]
 }
