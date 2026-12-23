@@ -22618,6 +22618,17 @@
       "source": "inbox/FIRST_SEEN_20261222T235806Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "9653089b51a1407c2241396b24aa35497c5bb6f16ad0d0f5c504bd9b1c3860fd"
+    },
+    {
+      "created_at": "2026-12-23T00:19:01Z",
+      "first_frozen_at": "2026-12-23T00:24:23Z",
+      "id": "Farama-Foundation/Gymnasium-Robotics#403",
+      "issue_number": 403,
+      "prediction_deadline_at": "2026-12-23T06:24:23Z",
+      "repository": "Farama-Foundation/Gymnasium-Robotics",
+      "source": "inbox/FIRST_SEEN_20261223T002423Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "2e6e52202f3f43169eb78db0dbb189094c1bdee7e2ac6cdc3174e1dcdd9f6e8d"
     }
   ]
 }

@@ -1,0 +1,24 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 1,
+  "new_candidates": [
+    {
+      "author_login": "M-Colley",
+      "body": "**Describe the bug**\n\nSeveral MaMuJoCo agents observe wrong or missing joints. All code is in `get_parts_and_edges` (`multiagent_mujoco/obsk.py`):\n\n- ManySegmentAnt: `deepcopy` turns the previous segment's hips into new graph vertices, so `agent_0` of `3x1` has no neighbors. The wrong joint indices of this scenario are a separate defect, see #367.\n- Pusher: both shoulder nodes are labeled `r_wrist_roll_joint`. Observation order differs between instances (30 instances gave 2 orders, 22 and 8 times).\n- CoupledHalfCheetah (`mujoco<=3.5.0`): the first cheetah uses the `qpos`/`qvel` indices of the second.\n- Humanoid and HumanoidStandup: `abdomen_y` and `abdomen_z` use each other's indices.\n\n**Code example**\n\n```python\nimport os\n\nimport mujoco\nimport gymnasium_robotics\nfrom gymnasium_robotics import mamujoco_v1\nfrom gymnasium_robotics.envs.multiagent_mujoco.obsk import get_parts_and_edges\n\nenv = mamujoco_v1.parallel_env(\"ManySegmentAnt\", \"3x1\")  # agent_obsk=1\nprint([str(k[1]) for k in env.unwrapped.k_dicts])\n\nprint([n.label for n in get_parts_and_edges(\"Pusher\", \"3p\")[0][0]])\n\nassets = os.path.join(os.path.dirname(gymnasium_robotics.__file__), \"envs/multiagent_mujoco/assets\")\ncheetah = mujoco.MjModel.from_xml_path(os.path.join(assets, \"coupled_half_cheetah.xml\"))\nhumanoid = mamujoco_v1.parallel_env(\"Humanoid\", \"9|8\").unwrapped.single_agent_env.unwrapped.model\nfor scenario, model, names in [\n    (\"CoupledHalfCheetah\", cheetah, [\"bthigh0\"]),\n    (\"Humanoid\", humanoid, [\"abdomen_y\", \"abdomen_z\"]),\n]:\n    for node in get_parts_and_edges(scenario, None)[0][0]:\n        if node.label in names:\n            # joint name, qpos address in the model, qpos index of the node\n            print(node.label, int(model.joint(node.label).qposadr[0]), node.qpos_ids % model.nq)\n```\n\nExpected, from the joint names and addresses of the MuJoCo models and the chain of ant segments:\n\n```\n['[hip1_1, hip2_1]', '[hip1_0, hip1_2, hip2_0, hip2_2]', '[hip1_1, hip2_1]']\n['r_shoulder_pan_joint', 'r_shoulder_lift_joint', 'r_upper_arm_roll_joint']\nbthigh0 3 3\nabdomen_y 8 8\nabdomen_z 7 7\n```\n\nActual (MuJoCo deprecation warning omitted). Checked on `main` at 819757181d:\n\n```\n['[]', '[hip1_0, hip2_0]', '[hip1_1, hip2_1]']\n['r_wrist_roll_joint', 'r_wrist_roll_joint', 'r_upper_arm_roll_joint']\nbthigh0 3 12\nabdomen_y 8 7\nabdomen_z 7 8\n```\n\n**System Info**\n\nSource install, Windows 11, Python 3.13.9, mujoco 4.2.0, gymnasium 1.4.0.\n\n### Checklist\n\n- [x] I have checked that there is no similar [issue](https://github.com/Farama-Foundation/gymnasium-robotics/issues) in the repo (**required**)\n",
+      "created_at": "2026-12-23T00:19:01Z",
+      "html_url": "https://github.com/Farama-Foundation/Gymnasium-Robotics/issues/403",
+      "id": "Farama-Foundation/Gymnasium-Robotics#403",
+      "issue_number": 403,
+      "labels": [],
+      "repository": "Farama-Foundation/Gymnasium-Robotics",
+      "surface_sha256": "2e6e52202f3f43169eb78db0dbb189094c1bdee7e2ac6cdc3174e1dcdd9f6e8d",
+      "title": "[Bug Report] MaMuJoCo agents observe wrong or missing joints in CoupledHalfCheetah, ManySegmentAnt, Pusher and Humanoid"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1509,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-23T00:24:23Z",
+  "schema_version": 1
+}
