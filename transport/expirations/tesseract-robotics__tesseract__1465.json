@@ -1,0 +1,13 @@
+{
+  "case_id": "tesseract-robotics/tesseract#1465",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-23T06:29:44Z",
+  "expiry_sha256": "0f84e6e6d1930cc987f7243d1b8108028b39279cb9b956cbbe7b1b114bbf1309",
+  "first_frozen_at": "2026-12-22T19:13:18Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-23T01:13:18Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "8f3451c353a1e5d4fa2ba216c8222bec8bcaccd713e6dec2d2b547eb5eac6b57"
+}
