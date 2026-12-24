@@ -1,0 +1,13 @@
+{
+  "case_id": "gazebosim/gz-transport#1070",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-24T21:57:01Z",
+  "expiry_sha256": "d7ebe90d814bdc1e971f3559c5edaf9a27d5d1df1351b2c487c23ff5200054f3",
+  "first_frozen_at": "2026-12-24T15:55:51Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-24T21:55:51Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "7fab08cde0063c82da5918fe360c3b42ebd72b598fda84b80714f1e3f7eee181"
+}
