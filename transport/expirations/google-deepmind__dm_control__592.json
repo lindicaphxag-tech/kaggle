@@ -1,0 +1,13 @@
+{
+  "case_id": "google-deepmind/dm_control#592",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-24T15:54:26Z",
+  "expiry_sha256": "9b8e95d6a4d0477e89346f8069e574502fefe4d493d2e3fcbb86a15ea56c6bac",
+  "first_frozen_at": "2026-12-24T07:51:58Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-24T13:51:58Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "64ef955132e289abbe43a8cc7e21c753a08ce2ad5e0a9d6122e9bb9b1979fae7"
+}
