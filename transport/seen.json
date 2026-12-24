@@ -23389,6 +23389,50 @@
       "source": "inbox/FIRST_SEEN_20261223T201050Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "d7838cd9d5415548da73be93b2c31f165a319b35ab396b3636e177ee6f1c7476"
+    },
+    {
+      "created_at": "2026-12-23T21:12:38Z",
+      "first_frozen_at": "2026-12-24T00:47:13Z",
+      "id": "eProsima/Fast-DDS#6726",
+      "issue_number": 6726,
+      "prediction_deadline_at": "2026-12-24T06:47:13Z",
+      "repository": "eProsima/Fast-DDS",
+      "source": "inbox/FIRST_SEEN_20261224T004713Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "db7f4361e79d1f7586cd4ba077a20216a58258683062d4afde8b632d64d9a731"
+    },
+    {
+      "created_at": "2026-12-23T21:12:40Z",
+      "first_frozen_at": "2026-12-24T00:47:13Z",
+      "id": "eProsima/Fast-DDS#6727",
+      "issue_number": 6727,
+      "prediction_deadline_at": "2026-12-24T06:47:13Z",
+      "repository": "eProsima/Fast-DDS",
+      "source": "inbox/FIRST_SEEN_20261224T004713Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "7d0af6a550c6c533239d1abaeb311b4f242d8d3734da28a0cbeccc917e9f6859"
+    },
+    {
+      "created_at": "2026-12-23T22:15:30Z",
+      "first_frozen_at": "2026-12-24T00:47:13Z",
+      "id": "isaac-sim/IsaacLab#9909",
+      "issue_number": 9909,
+      "prediction_deadline_at": "2026-12-24T06:47:13Z",
+      "repository": "isaac-sim/IsaacLab",
+      "source": "inbox/FIRST_SEEN_20261224T004713Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "d89df8e1d7ec035967540aff5917e4cd50e15a34616a353f0497f4b395199f30"
+    },
+    {
+      "created_at": "2026-12-24T00:43:51Z",
+      "first_frozen_at": "2026-12-24T00:47:13Z",
+      "id": "ros2/rclcpp#3548",
+      "issue_number": 3548,
+      "prediction_deadline_at": "2026-12-24T06:47:13Z",
+      "repository": "ros2/rclcpp",
+      "source": "inbox/FIRST_SEEN_20261224T004713Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "9377461b96e8e2337b2c00ab76fed306c2c2cef1543f028a0692edbc4fa88636"
     }
   ]
 }
