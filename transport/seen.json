@@ -24171,6 +24171,17 @@
       "source": "inbox/FIRST_SEEN_20261225T165101Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "1d559b7c4d3800ebac9a53b57a004371746c0bde27ffde55c0fb8483e204c7d9"
+    },
+    {
+      "created_at": "2026-12-25T21:40:28Z",
+      "first_frozen_at": "2026-12-25T22:11:35Z",
+      "id": "Farama-Foundation/Minari#445",
+      "issue_number": 445,
+      "prediction_deadline_at": "2026-12-26T04:11:35Z",
+      "repository": "Farama-Foundation/Minari",
+      "source": "inbox/FIRST_SEEN_20261225T221135Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "d0c361f22a97e39de9b9eef0196467b0a7f780d1c6fa8d277bc757b37de0d109"
     }
   ]
 }

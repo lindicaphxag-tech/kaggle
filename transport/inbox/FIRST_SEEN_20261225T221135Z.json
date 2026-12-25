@@ -1,0 +1,24 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 1,
+  "new_candidates": [
+    {
+      "author_login": "github-actions[bot]",
+      "body": "@younik @mwydmuch @Trenza1ore\n\n<!-- main-ci-failure -->\n\n<!-- main-ci-status:37970709 -->\n[Checks on main at 11bf026311bb](https://github.com/Farama-Foundation/Minari/commit/11bf026311bb3503fa47a720e3018a785a3ef9fa/checks)\nThis issue closes automatically when CI passes.\n\n- Waiting for a successful [workflow run](https://github.com/Farama-Foundation/Minari/actions?query=branch%3Amain+event%3Apush).\n<!-- /main-ci-status -->",
+      "created_at": "2026-12-25T21:40:28Z",
+      "html_url": "https://github.com/Farama-Foundation/Minari/issues/445",
+      "id": "Farama-Foundation/Minari#445",
+      "issue_number": 445,
+      "labels": [],
+      "repository": "Farama-Foundation/Minari",
+      "surface_sha256": "d0c361f22a97e39de9b9eef0196467b0a7f780d1c6fa8d277bc757b37de0d109",
+      "title": "CI failed on main"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1611,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-25T22:11:35Z",
+  "schema_version": 1
+}
