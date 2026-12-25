@@ -1,0 +1,120 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 9,
+  "new_candidates": [
+    {
+      "author_login": "Yasser-Ameur",
+      "body": "### Describe the bug\n\n`OffScreenViewer.render(..., segmentation=True)` raises `OverflowError` on NumPy 2, so segmentation rendering of MuJoCo environments does not work at all there. The id decoding in `gymnasium/envs/mujoco/mujoco_rendering.py` multiplies the `uint8` pixel channels by `2**8` and `2**16`, and under NumPy 2's promotion rules these constants no longer fit the array dtype.\n\n### Code example\n\n```python\nimport gymnasium as gym\nfrom gymnasium.envs.mujoco.mujoco_rendering import OffScreenViewer\n\nenv = gym.make(\"Hopper-v5\").unwrapped\nenv.reset(seed=0)\nviewer = OffScreenViewer(env.model, env.data, 64, 48)\nseg = viewer.render(\"rgb_array\", segmentation=True)\n# NumPy 2: OverflowError: Python integer 256 out of bounds for uint8\nprint(seg.shape, seg.dtype)\n```\n\nWrappers that subclass `MujocoRenderer` to get segmentation masks call `viewer.render(..., segmentation=True)` the same way.\n\n### System info\n\nGymnasium from source (main 7a5e350f), MuJoCo 4.2.0, NumPy 2.5.5, Python 3.14.7, Windows.\n\n### Additional context\n\nWidening the pixels to `int32` before the weighted sum fixes it and gives the expected `(48, 64, 2)` int32 array of `(objtype, objid)`; the largest id is `2**24 - 1`. MuJoCo's own `Renderer` widens the same way before decoding. A PR with this fix and a regression test follows.\n\n### Checklist\n\n- [x] I have checked that there is no similar [issue](https://github.com/Farama-Foundation/Gymnasium/issues) in the repo\n",
+      "created_at": "2026-12-25T11:44:07Z",
+      "html_url": "https://github.com/Farama-Foundation/Gymnasium/issues/1966",
+      "id": "Farama-Foundation/Gymnasium#1966",
+      "issue_number": 1966,
+      "labels": [],
+      "repository": "Farama-Foundation/Gymnasium",
+      "surface_sha256": "7cb65faf4e52201e4b4313e3fb57c2f2e05126b16131d515fbbf878c7d4251dd",
+      "title": "[Bug Report] OffScreenViewer segmentation rendering raises OverflowError on NumPy 2"
+    },
+    {
+      "author_login": "giuliobenetti",
+      "body": "I ran into this packaging Bullet for Buildroot. I reproduced it on 3.25 and d3afe76132fc76b0f9b2359cbaef47a3766e7fbb with Linux x86-64, GCC 12 and CMake 3.25.1, without a system installation of Bullet.\n\n```sh\ncmake -S . -B no-extras -DBUILD_SHARED_LIBS=ON -DBUILD_UNIT_TESTS=OFF \\\n    -DBUILD_EXTRAS=OFF -DBUILD_BULLET2_DEMOS=ON\ncmake --build no-extras --target App_RobotSimulator_NoGUI\n```\n\nConfiguration succeeds. The linker then fails to find four libraries that CMake skipped when I disabled Extras.\n\n```text\n/usr/bin/ld: cannot find -lBulletRobotics\n/usr/bin/ld: cannot find -lBulletFileLoader\n/usr/bin/ld: cannot find -lBulletWorldImporter\n/usr/bin/ld: cannot find -lBulletInverseDynamicsUtils\n```\n\n[RobotSimulator/CMakeLists.txt](https://github.com/bulletphysics/bullet3/blob/d3afe76132fc76b0f9b2359cbaef47a3766e7fbb/examples/RobotSimulator/CMakeLists.txt#L105) still links the demo to all four. Could CMake skip the examples that require disabled targets and keep the independent demos available?\n\nThe reverse case from #3143 also reproduces with the default extra options.\n\n```sh\ncmake -S . -B no-demos -DBUILD_SHARED_LIBS=ON -DBUILD_UNIT_TESTS=OFF \\\n    -DBUILD_EXTRAS=ON -DBUILD_BULLET2_DEMOS=OFF\ncmake --build no-demos --target BulletRoboticsGUI\n```\n\nHere the missing library is BulletExampleBrowserLib. Adding `-DBUILD_BULLET_ROBOTICS_GUI_EXTRA=OFF` lets the whole build finish on both revisions. Could CMake skip BulletRoboticsGUI automatically when the example browser is disabled, or diagnose that combination at configure time?\n",
+      "created_at": "2026-12-25T16:22:44Z",
+      "html_url": "https://github.com/bulletphysics/bullet3/issues/4852",
+      "id": "bulletphysics/bullet3#4852",
+      "issue_number": 4852,
+      "labels": [],
+      "repository": "bulletphysics/bullet3",
+      "surface_sha256": "19302d22029dc1c5199f8c4fb664fbe58d394530de82545aabfc2c3128c9f583",
+      "title": "CMake still links RobotSimulator demos to missing libraries with BUILD_EXTRAS=OFF"
+    },
+    {
+      "author_login": "ankit-sahoo-10",
+      "body": "Converting a color with `YUV()` and setting it back with `SetFromYUV()` gives a different color. Red comes back as blue:\n\n```python\nfrom gz.math import Color\n\nc = Color(1, 0, 0)\nyuv = c.yuv()\nc.set_from_yuv(yuv.x(), yuv.y(), yuv.z())\nprint(c)\n```\n\n| color | YUV() | after SetFromYUV() |\n|---|---|---|\n| red (1, 0, 0) | 0.299, 0.332, 1.0 | 0.006, 0, 0.974 |\n| green (0, 1, 0) | 0.587, 0.168, 0.081 | 0.679, 0.474, 0.928 |\n| blue (0, 0, 1) | 0.114, 1.0, 0.419 | 0.592, 0, 0.008 |\n| white (1, 1, 1) | 1.0, 0.5, 0.5 | 0.006, 0.512, 0.008 |\n\nTested on main (c5a8339). From `src/Color.cc`, the two functions use different conventions:\n\n- `YUV()` adds 0.5 to U and V, `SetFromYUV()` doesn't subtract it.\n- the factors don't match. `YUV()` looks like YCbCr (U and V scaled to 0..1), but 1.140 / 0.395 / 0.581 / 2.032 in `SetFromYUV()` are for the analog YUV. So only subtracting 0.5 isn't enough.\n- `SetFromYUV()` also divides a channel by 255 if it's above 1, so a value a bit over 1 ends up almost 0.\n\nThe docs don't say which one is meant. Which convention do you want to keep? I'd change `SetFromYUV()` to match `YUV()`, but that changes its results and the values in `Color_TEST.cc`. I can send a PR once that's decided.\n",
+      "created_at": "2026-12-25T13:16:19Z",
+      "html_url": "https://github.com/gazebosim/gz-math/issues/939",
+      "id": "gazebosim/gz-math#939",
+      "issue_number": 939,
+      "labels": [],
+      "repository": "gazebosim/gz-math",
+      "surface_sha256": "7345e9c2cc3dbead36270f346e612b56618ded3f94bdd50c03fdc04c508787bd",
+      "title": "Color::SetFromYUV doesn't reverse Color::YUV"
+    },
+    {
+      "author_login": "sshaizkhan",
+      "body": "**Environment:** ROS 2 Jazzy, Ubuntu 24.04 arm64, ros_gz_bridge 1.0.25, gz-transport13, rmw_fastrtps_cpp and rmw_zenoh_cpp. The released 1.0.25 predates the jazzy backport #991, so it does not call `rclcpp::shutdown()` after `spin`.\n\n**Steps**\n1. Publish `gz.msgs.Clock` on `/clock` at about 1 kHz with gz-transport (no simulator needed).\n2. `parameter_bridge /clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock`\n3. After the first messages arrive, send SIGINT. Repeat.\n\n**Observed** (exit -6 or -11 instead of 0)\n\n| build | RMW | crashes |\n|---|---|---|\n| released 1.0.25 | Fast DDS | 30 / 1000 |\n| released 1.0.25 | Zenoh | 3 / 1000 |\n| 1.0.25 + `rclcpp::shutdown()` after `spin` (the `main()` part of #977; jazzy backport #991) | Fast DDS | 4 / 1000 |\n| 1.0.25 + `rclcpp::shutdown()` after `spin` | Zenoh | 1 / 3000 |\n\nWith publishing paused 100 ms before SIGINT: 0 / 1000 (released, Fast DDS).\n\nMessages include `Error in destruction of rcl publisher handle: cannot publish data`, `std::system_error: Invalid argument`, and heap corruption reports from glibc.\n\n**Backtrace** (released binary, Fast DDS): `main` has returned and the main thread is in `exit()`, while a gz-transport reception thread is still inside the bridge callback. That thread drops the last publisher reference:\n\n```\nrmw_fastrtps_shared_cpp::join_listener_thread\nrmw_fastrtps_shared_cpp::decrement_context_impl_ref_count\nrmw_destroy_node\nrcl_node_fini\nrclcpp::node_interfaces::NodeBase::~NodeBase\nrclcpp::PublisherBase::~PublisherBase\n... libros_gz_bridge.so (subscription callback)\ngz::transport::v13::NodeShared::RecvMsgUpdate\ngz::transport::v13::NodeShared::RunReceptionTask\n```\n\n**Related:** #979 / #981 fixed the same kind of race in `image_bridge`: gz-transport runs callbacks from a copy of the handler list, so neither `Unsubscribe` nor `~Node` waits for one already running. By reading the code, `parameter_bridge` on `jazzy` and `ros2` still has no such protection.\n\n**Suggestion:** a guard like #981's: a mutex and a `closed` flag co-owned by the callback, the mutex held for the whole callback and taken at teardown before `rclcpp::shutdown()`. In our backtrace the publisher is destroyed on the gz thread, so the callback should probably not own it: keep a `weak_ptr` and lock it inside the guard. We have not built or tested this.\n\nThe backtrace is from the released binary; we have no trace of a crash with `rclcpp::shutdown()` added.\n\nNot checked: the full #977 (its `factory.hpp` change was not built; by its description it concerns ROS->gz and bidirectional bridges, so we do not expect it to matter for `/clock`), the `ros2` branch build, and x86_64.\n",
+      "created_at": "2026-12-25T14:39:23Z",
+      "html_url": "https://github.com/gazebosim/ros_gz/issues/1056",
+      "id": "gazebosim/ros_gz#1056",
+      "issue_number": 1056,
+      "labels": [],
+      "repository": "gazebosim/ros_gz",
+      "surface_sha256": "46990c4b80c697495e21b0cfba5a113562df3e03d48e63a468df0038da053607",
+      "title": "[ros_gz_bridge] parameter_bridge can abort or segfault on SIGINT while Gazebo messages are arriving (still with `rclcpp::shutdown()` after `spin`)"
+    },
+    {
+      "author_login": "christophfroehlich",
+      "body": "`controller_manager` `test_spawner_unspawner`: `TestLoadController.spawner_test_with_global_wildcard_entries` fails now and then in the scheduled builds. The spawner does not reach `list_controllers` within the 1 s `--controller-manager-timeout` used by the test.\n\n```\n10: [INFO] [spawner_wildcard_ctrl]: waiting for service /test_controller_manager/list_controllers to become available...\n10: [FATAL] [spawner_wildcard_ctrl]: Could not contact service /test_controller_manager/list_controllers\n10: controller_manager/test/test_spawner_unspawner.cpp:479: Failure\n10: Expected equality of these values:\n10:   call_spawner( \"wildcard_ctrl -c test_controller_manager \" \"--controller-manager-timeout 1.0 \" \"-p \" + test_file_path)\n10:     Which is: 256\n10:   0\n10: \n10: controller_manager/test/test_spawner_unspawner.cpp:487: Failure\n10: Expected equality of these values:\n10:   cm_->get_loaded_controllers().size()\n10: [  FAILED  ] TestLoadController.spawner_test_with_global_wildcard_entries (2305 ms)\n```\n\nSeen in:\n- https://github.com/ros-controls/ros2_control_ci/issues/1027 (jazzy/debian)\n- https://github.com/ros-controls/ros2_control/issues/3666 (lyrical/source)\n- https://github.com/ros-controls/ros2_control/issues/3594 (kilted/source)\n- https://github.com/ros-controls/ros2_control/issues/3225 (rolling/source)\n",
+      "created_at": "2026-12-25T10:30:51Z",
+      "html_url": "https://github.com/ros-controls/ros2_control/issues/3948",
+      "id": "ros-controls/ros2_control#3948",
+      "issue_number": 3948,
+      "labels": [],
+      "repository": "ros-controls/ros2_control",
+      "surface_sha256": "1fa0959d4174c73317b74bb263d543d0a27f52a7f1f51f10d8aa2e867f849b04",
+      "title": "TestLoadController.spawner_test_with_global_wildcard_entries is flaky"
+    },
+    {
+      "author_login": "christophfroehlich",
+      "body": "`controller_manager` `test_sleeping_policies` fails now and then in the scheduled builds because the measured sleep exceeds the period by more than `kTimingTolerance` (0.5 ms). Different test cases of the file are affected.\n\n```\n16: controller_manager/test/test_sleeping_policies.cpp:123: Failure\n16: Expected: (elapsed) <= (state.period + kTimingTolerance), actual: 10939240ns vs 10500000ns\n16: [  FAILED  ] SleepingPoliciesWithUnconfiguredHardwareTest.sleep_for_blocking_read_write_sleeps_for_period_when_no_hardware_is_active (164 ms)\n```\n\nSeen in:\n- https://github.com/ros-controls/ros2_control/issues/3939 (lyrical/testing, 10.9 ms vs. 10.5 ms allowed)\n- https://github.com/ros-controls/ros2_control_ci/issues/987 (jazzy/testing, `sleep_for_sim_time_returns_true_and_sleeps_for_period`, 21.1 ms vs. 20.5 ms allowed)\n- https://github.com/ros-controls/ros2_control/issues/3717 (kilted/source, `sleep_for_sim_time_returns_true_and_sleeps_for_period`, 20.55 ms vs. 20.5 ms allowed)\n",
+      "created_at": "2026-12-25T10:30:53Z",
+      "html_url": "https://github.com/ros-controls/ros2_control/issues/3949",
+      "id": "ros-controls/ros2_control#3949",
+      "issue_number": 3949,
+      "labels": [],
+      "repository": "ros-controls/ros2_control",
+      "surface_sha256": "507c328fb4ff97912b39c2d2a59bcb74de4b511fc1a4b865de8d4fc39194282c",
+      "title": "test_sleeping_policies is flaky: sleep exceeds kTimingTolerance"
+    },
+    {
+      "author_login": "christophfroehlich",
+      "body": "`controller_manager` `test_controller_manager_srvs` aborted in a scheduled jazzy/source build on an assertion in the publisher thread of `pal_statistics` (built from source in that job). The four scheduled runs before this one were green.\n\n```\n7: [ERROR] [test_controller_manager]: Controller 'test_controller_name' cannot be a fallback controller for itself.\n7: test_controller_manager_srvs: pal_statistics/src/registration_list.cpp:172: bool pal_statistics::RegistrationList::smartFillMsg(pal_statistics_msgs::msg::StatisticsNames&, pal_statistics_msgs::msg::StatisticsValues&): Assertion `names.names_version == names_version_' failed.\n7: #6    Source \"pal_statistics/src/pal_statistics.cpp\", line 354, in publisherThreadCycle [0x7fa5e8472042]\n7:       > 354:         bool minor_changes = updateMsg(names_msg_, values_msg_, true);\n7: #5    Source \"pal_statistics/src/registration_list.cpp\", line 172, in smartFillMsg [0x7fa5e848e332]\n7:       > 172:   assert(names.names_version == names_version_);\n7: Aborted (Signal sent by tkill() 143768 0)\n7: -- run_test.py: return code -6\n 7/23 Test  #7: test_controller_manager_srvs ........................***Failed    1.87 sec\n```\n\nSeen in:\n- https://github.com/ros-controls/ros2_control/issues/3942\n",
+      "created_at": "2026-12-25T10:30:54Z",
+      "html_url": "https://github.com/ros-controls/ros2_control/issues/3950",
+      "id": "ros-controls/ros2_control#3950",
+      "issue_number": 3950,
+      "labels": [],
+      "repository": "ros-controls/ros2_control",
+      "surface_sha256": "dc76dcb9cc730a9e6426f4a962e19c0f228ffa99007afae9586c3307bc2df6d2",
+      "title": "test_controller_manager_srvs aborts on names_version assertion in pal_statistics publisher thread"
+    },
+    {
+      "author_login": "christophfroehlich",
+      "body": "`TestLoadController.advanced_spawner_test_type_in_param` hung in the [lyrical Debian build](https://github.com/ros-controls/ros2_control/actions/runs/51784240565/job/160102405070) of #3952, until `test_advanced_spawner` ran into its 180 s timeout:\n\n```\n13:02:30.7999446Z [INFO] [test_controller_manager]: Deactivating controllers: [ ctrl_1 ]\n13:02:30.8057759Z [INFO] [test_controller_manager]: Successfully switched controllers!\n13:02:30.8058485Z [ERROR] [test_controller_manager]: Caught exception of type : St13runtime_error while updating controller 'ctrl_1': Internal lifecycle ID does not match the expected lifecycle ID. Expected: 3, Actual: 14\n13:02:30.8059115Z [ERROR] [test_controller_manager]: Deactivating controllers : [ ctrl_1 ] as their update resulted in an error!\n13:05:15.3231451Z 13/25 Test #13: test_advanced_spawner ...............................***Timeout 180.10 sec\n```\n\nNo spawner was running at that time: the switch comes from the direct `cm_->switch_controller()` call in the test. #3952 does not change this test or the controller manager.\n\n### Same failure as #3102\n\n#3102 (`multi_ctrls_test_type_in_param` in `test_spawner_unspawner`) starts with the same exception and the same IDs (3 = active, 14 = deactivating), also while controllers are being deactivated. There the controller manager stops answering the `switch_controller` service afterwards. #3109 was meant to fix it, but it happened again in ros-controls/ros2_control_ci#836, and #3102 was closed as stale.\n\n### Likely cause: two threads call `update()`\n\nThe `TestLoadController` fixture in `test_advanced_spawner.cpp` and `test_spawner_unspawner.cpp` creates a 10 ms timer that calls `cm_->read()`, `cm_->update()` and `cm_->write()` in `update_executor_`. Most of the tests, including both failing ones, additionally create a `ControllerManagerRunner`, which calls `cm_->update()` in a loop from its own thread.\n\nWith `activate_asap`, the switch is done by the thread that calls `update()`, after it has updated the controllers. With a single update thread, a controller cannot be updated while it is being deactivated. With two threads, one can deactivate `ctrl_1` while the other one is updating it, which matches the exception. Both threads also use members like `rt_buffer_` without synchronization, which could explain why it hangs afterwards.\n\nThis is from reading the code. I have not reproduced it, and I don't know where exactly it hangs.\n\n### Possible fix\n\nCall `update()` from only one thread in these tests, i.e. use either the timer or `ControllerManagerRunner`.\n\nOne failure reported in a comment of #3102 is not explained by this: it has the same exception, but in a `ros2_control_node` that is shutting down, without this fixture.\n",
+      "created_at": "2026-12-25T13:46:01Z",
+      "html_url": "https://github.com/ros-controls/ros2_control/issues/3954",
+      "id": "ros-controls/ros2_control#3954",
+      "issue_number": 3954,
+      "labels": [],
+      "repository": "ros-controls/ros2_control",
+      "surface_sha256": "c02eb1dd32a94f677e627e146358264be914362ff626dd55ab17e94e46e087a9",
+      "title": "Spawner tests hang after \"Internal lifecycle ID does not match\", update() is called from two threads"
+    },
+    {
+      "author_login": "wddpfx",
+      "body": "I use that code record the cpu time in the function of publish\u3001get_next_executable\u3001execute_any_executable\u3002And the cpu time of publish and execute_any_executable increase\uff0cthe cpu time of get_next_executable decrease\u3002\n\nAnd\uff0cwhen execute callback https://github.com/ros2/rclcpp/blob/7aff0ffc56b8875ceb7af6e5beb832721fffed19/rclcpp/include/rclcpp/any_subscription_callback.hpp#L225 in DDS's intra-process the cpu use is samll than executing https://github.com/ros2/rclcpp/blob/7aff0ffc56b8875ceb7af6e5beb832721fffed19/rclcpp/include/rclcpp/any_subscription_callback.hpp#L269-L272 in ros2 intra-procress. Why?\n\n`    struct timespec ts1, ts2;\n    clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts1);`",
+      "created_at": "2026-12-25T10:20:51Z",
+      "html_url": "https://github.com/ros2/rclcpp/issues/3549",
+      "id": "ros2/rclcpp#3549",
+      "issue_number": 3549,
+      "labels": [],
+      "repository": "ros2/rclcpp",
+      "surface_sha256": "1d559b7c4d3800ebac9a53b57a004371746c0bde27ffde55c0fb8483e204c7d9",
+      "title": "Why is CPU usage nearly identical on QNX 7.1 when using ROS 2's intra-process communication compared to using DDS's intra-process communication?"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1610,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-25T16:51:01Z",
+  "schema_version": 1
+}
