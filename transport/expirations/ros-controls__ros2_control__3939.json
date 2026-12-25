@@ -1,0 +1,13 @@
+{
+  "case_id": "ros-controls/ros2_control#3939",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-25T09:27:54Z",
+  "expiry_sha256": "0efa180a39a768d283e89ced198faf8960545211580a71ea6c2bab50e41c1694",
+  "first_frozen_at": "2026-12-25T01:46:03Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-25T07:46:03Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "68fee339bde0c1b804c18f0461eb773570eb6d121e4a4a1f63f5f8c34ad6ee73"
+}
