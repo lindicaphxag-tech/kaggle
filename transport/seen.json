@@ -23847,6 +23847,17 @@
       "source": "inbox/FIRST_SEEN_20261224T155551Z.json",
       "status": "deadline_missed_unadjudicated",
       "surface_sha256": "745db9b27855def0d6ab5e2c817501d57c6316b4bbc8234986ff0c14c051c1fa"
+    },
+    {
+      "created_at": "2026-12-25T00:54:22Z",
+      "first_frozen_at": "2026-12-25T01:46:03Z",
+      "id": "ros-controls/ros2_control#3939",
+      "issue_number": 3939,
+      "prediction_deadline_at": "2026-12-25T07:46:03Z",
+      "repository": "ros-controls/ros2_control",
+      "source": "inbox/FIRST_SEEN_20261225T014603Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "68fee339bde0c1b804c18f0461eb773570eb6d121e4a4a1f63f5f8c34ad6ee73"
     }
   ]
 }

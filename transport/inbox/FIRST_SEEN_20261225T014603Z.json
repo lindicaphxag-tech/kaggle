@@ -1,0 +1,26 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 1,
+  "new_candidates": [
+    {
+      "author_login": "github-actions[bot]",
+      "body": "An automated scheduled build failed on `master`: https://github.com/ros-controls/ros2_control/actions/runs/51694221715\n",
+      "created_at": "2026-12-25T00:54:22Z",
+      "html_url": "https://github.com/ros-controls/ros2_control/issues/3939",
+      "id": "ros-controls/ros2_control#3939",
+      "issue_number": 3939,
+      "labels": [
+        "CI"
+      ],
+      "repository": "ros-controls/ros2_control",
+      "surface_sha256": "68fee339bde0c1b804c18f0461eb773570eb6d121e4a4a1f63f5f8c34ad6ee73",
+      "title": "CI build job lyrical/testing failed!"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1587,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-25T01:46:03Z",
+  "schema_version": 1
+}
