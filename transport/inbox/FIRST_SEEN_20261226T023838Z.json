@@ -1,0 +1,74 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 5,
+  "new_candidates": [
+    {
+      "author_login": "Yasser-Ameur",
+      "body": "### Describe the bug\n\n`OffScreenViewer.render` never clears the text added with `add_overlay`. `WindowViewer.render` clears `self._overlays` after drawing, but the offscreen viewer only clears `self._markers` (#1420 added that, to make the viewers behave the same, and left overlays out). So in `rgb_array`, `depth_array` and `rgbd_tuple` rendering, an overlay added on every step stacks one more line per frame, and an overlay added once stays on every later frame.\n\nA custom MuJoCo env that writes the step count or reward into the frame with `self.mujoco_renderer.viewer.add_overlay(...)` before rendering gets a growing column of text in its `RecordVideo` output, while the same env under `render_mode=\"human\"` shows one line.\n\n### Code example\n\n```python\nimport mujoco\nimport numpy as np\nimport gymnasium as gym\nfrom gymnasium.envs.mujoco.mujoco_rendering import OffScreenViewer\n\nenv = gym.make(\"Hopper-v5\").unwrapped\nenv.reset(seed=0)\nviewer = OffScreenViewer(env.model, env.data, 160, 120)\nplain = viewer.render(\"rgb_array\")\nfor step in range(3):\n    viewer.add_overlay(mujoco.mjtGridPos.mjGRID_TOPLEFT, f\"step {step}\", \"\")\n    viewer.render(\"rgb_array\")\nprint(repr(viewer._overlays[mujoco.mjtGridPos.mjGRID_TOPLEFT][0]))\n# 'step 0\\nstep 1\\nstep 2\\n'\nprint(np.array_equal(plain, viewer.render(\"rgb_array\")))\n# False: the old text is still drawn with no add_overlay call\n```\n\n### System info\n\nGymnasium from source (main e47b6d88), MuJoCo 4.2.0, NumPy 2.5.5, Python 3.14.7, Windows.\n\n### Additional context\n\nCalling `self._overlays.clear()` next to `self._markers.clear()` in `OffScreenViewer.render` makes it match `WindowViewer`, and the marker test from #1420 could check overlays as well. I can open a PR if you agree it should be fixed.\n\n### Checklist\n\n- [x] I have checked that there is no similar [issue](https://github.com/Farama-Foundation/Gymnasium/issues) in the repo\n",
+      "created_at": "2026-12-25T23:28:40Z",
+      "html_url": "https://github.com/Farama-Foundation/Gymnasium/issues/1974",
+      "id": "Farama-Foundation/Gymnasium#1974",
+      "issue_number": 1974,
+      "labels": [],
+      "repository": "Farama-Foundation/Gymnasium",
+      "surface_sha256": "892d6b0304878521b9e9423e2d997bf0de3f37cfeb83ead69d62ff457091f9f0",
+      "title": "[Bug Report] OffScreenViewer never clears add_overlay text, so overlays pile up across frames"
+    },
+    {
+      "author_login": "github-actions[bot]",
+      "body": "@virgilt @mwydmuch @Trenza1ore\n\n<!-- main-ci-failure -->\n\n<!-- main-ci-status:37655482,4400035 -->\n[Checks on main at 39459652f89c](https://github.com/Farama-Foundation/PettingZoo/commit/39459652f89cb0bfe955e79c777de475d99c1cca/checks)\nThis issue closes automatically when CI passes.\n\n- [Tutorial tests](https://github.com/Farama-Foundation/PettingZoo/actions/runs/51865503217/attempts/1) failed.\n- [Python tests](https://github.com/Farama-Foundation/PettingZoo/actions/runs/51865503292/attempts/1) failed.\n<!-- /main-ci-status -->",
+      "created_at": "2026-12-25T23:52:43Z",
+      "html_url": "https://github.com/Farama-Foundation/PettingZoo/issues/1646",
+      "id": "Farama-Foundation/PettingZoo#1646",
+      "issue_number": 1646,
+      "labels": [],
+      "repository": "Farama-Foundation/PettingZoo",
+      "surface_sha256": "28f286d7990b0ed8f2c029d80eb33e41cca6b7e63afee0210283f728691e61e8",
+      "title": "CI failed on main"
+    },
+    {
+      "author_login": "github-actions[bot]",
+      "body": "@virgilt @mwydmuch @Trenza1ore\n\n<!-- main-ci-failure -->\n\n<!-- main-ci-status:37655482,4400035 -->\n[Checks on main at 39459652f89c](https://github.com/Farama-Foundation/PettingZoo/commit/39459652f89cb0bfe955e79c777de475d99c1cca/checks)\nThis issue closes automatically when CI passes.\n\n- [Tutorial tests](https://github.com/Farama-Foundation/PettingZoo/actions/runs/51865503217/attempts/1) failed.\n- [Python tests](https://github.com/Farama-Foundation/PettingZoo/actions/runs/51865503292/attempts/1) failed.\n<!-- /main-ci-status -->",
+      "created_at": "2026-12-26T00:01:58Z",
+      "html_url": "https://github.com/Farama-Foundation/PettingZoo/issues/1652",
+      "id": "Farama-Foundation/PettingZoo#1652",
+      "issue_number": 1652,
+      "labels": [],
+      "repository": "Farama-Foundation/PettingZoo",
+      "surface_sha256": "28f286d7990b0ed8f2c029d80eb33e41cca6b7e63afee0210283f728691e61e8",
+      "title": "CI failed on main"
+    },
+    {
+      "author_login": "YiLin-GitHub-Main",
+      "body": "<!-- If you're not sure whether your problem is a bug, please ask a question at\nhttps://robotics.stackexchange.com instead.-->\n\n## Environment\n* OS Version: Ubuntu 24.04, amd64\n* Binary builds: Harmonic (gz-sim 8.15.0 and 8.16.0), Ionic (9.7.0), Jetty (10.8.0) and Rotary (Noble nightly dated 2026-09-12). DART backend.\n* Also reproduced with [gz-sim 11.0.0~pre1](https://github.com/gazebosim/gz-sim/commit/270feb218dfefba5bf4f5021abf6c0c2c0586437) built against gazebosim/gz-physics#1008 at 35b8069e03c2a3689ee75cd706d48e4cb345245f.\n\n## Description\n* Expected behavior: A 1 kg link slides along world X on a prismatic joint attached to the world. After two opposite impulses the joint rate and link X velocity should both be zero. The link X acceleration should be \u22128 m/s\u00b2 during braking and zero on the next unloaded step.\n* Actual behavior: The joint stops. Both the joint position and link world X position correctly stay at 8 \u00b5m, but `Link::WorldLinearVelocity()` keeps returning 0.008 m/s and `Link::WorldLinearAcceleration()` keeps returning +8 m/s\u00b2 through step 1000.\n\n## Steps to reproduce\n<!-- Provide steps so we can try to reproduce this issue -->\n1. In a shell with Gazebo Harmonic development files, the DART plugin, CMake and a C++17 compiler, run the following in an empty directory. No GUI or ROS nodes are needed.\n2. The program applies +8 N for one 1 ms step, \u22128 N for the next, then zero. It reads the joint and link in the same `PostUpdate`. Compare steps 1, 2, 3 and 1000.\n\n<details>\n<summary>Standalone reproducer for Harmonic (copy into Bash)</summary>\n\n```bash\ncat > CMakeLists.txt <<'CMAKE'\ncmake_minimum_required(VERSION 3.16)\nproject(stop LANGUAGES CXX)\nfind_package(gz-sim8 REQUIRED)\nadd_executable(stop stop.cc)\ntarget_compile_features(stop PRIVATE cxx_std_17)\ntarget_link_libraries(stop PRIVATE gz-sim8::gz-sim8)\nCMAKE\ncat > stop.cc <<'CPP'\n#include <cstdlib>\n#include <gz/sim/Server.hh>\n#include <gz/sim/System.hh>\n#include <gz/sim/Joint.hh>\n#include <gz/sim/Link.hh>\n#include <gz/sim/components/Name.hh>\n#include <iostream>\n\nusing namespace gz::sim;\n\nstruct Check : System, ISystemPreUpdate, ISystemPostUpdate\n{\n  Joint joint;\n  Link link;\n  int n = 0;\n\n  void PreUpdate(const UpdateInfo &info, EntityComponentManager &ecm) override\n  {\n    if (info.paused) return;\n    if (++n == 1)\n    {\n      joint = Joint(ecm.EntityByComponents(components::Name(\"slide\")));\n      link = Link(ecm.EntityByComponents(components::Name(\"box\")));\n      joint.EnablePositionCheck(ecm);\n      joint.EnableVelocityCheck(ecm);\n      link.EnableVelocityChecks(ecm);\n      link.EnableAccelerationChecks(ecm);\n    }\n    joint.SetForce(ecm, {n == 1 ? 8.0 : n == 2 ? -8.0 : 0.0});\n  }\n\n  void PostUpdate(const UpdateInfo &info, const EntityComponentManager &ecm) override\n  {\n    if (info.paused || (n > 3 && n != 1000)) return;\n    std::cout << n << \" \" << joint.Position(ecm).value().at(0)\n              << \" \" << link.WorldPose(ecm).value().Pos().X()\n              << \" \" << joint.Velocity(ecm).value().at(0)\n              << \" \" << link.WorldLinearVelocity(ecm).value().X()\n              << \" \" << link.WorldLinearAcceleration(ecm).value().X() << \"\\n\";\n  }\n};\n\nint main()\n{\n  ServerConfig config;\n  const char *plugin = std::getenv(\"DART_PLUGIN\");\n  config.SetPhysicsEngine(plugin ? plugin : \"gz-physics-dartsim-plugin\");\n  config.SetSdfString(R\"(\n<sdf version=\"1.9\">\n  <world name=\"test\">\n    <gravity>0 0 0</gravity>\n    <physics name=\"p\" type=\"ignored\"><max_step_size>0.001</max_step_size></physics>\n    <plugin filename=\"gz-sim-physics-system\" name=\"gz::sim::systems::Physics\"/>\n    <model name=\"slider\">\n      <link name=\"box\"><inertial><mass>1</mass></inertial></link>\n      <joint name=\"slide\" type=\"prismatic\">\n        <parent>world</parent><child>box</child>\n        <axis><xyz>1 0 0</xyz></axis>\n      </joint>\n    </model>\n  </world>\n</sdf>)\");\n  Server server(config);\n  if (!server.AddSystem(std::make_shared<Check>()).value_or(false)) return 1;\n  return server.RunOnce(true) && server.Run(true, 1000, false) ? 0 : 2;\n}\nCPP\ncmake -S . -B build && cmake --build build && ./build/stop\n```\n\n</details>\n\n3. As a control, change the second force from `-8.0` to `0.0` and rebuild. The link coasts, the velocities agree and its acceleration returns to zero.\n\n## Output\n<!-- Provide screenshots, console logs, backtraces, and/or anything that could\nbe useful to us resolving this issue -->\n```text\nstep joint_x link_x joint_v link_v link_a\n1 8e-06 8e-06 0.008 0.008 8\n2 8e-06 8e-06 0 0.008 8\n3 8e-06 8e-06 0 0.008 8\n1000 8e-06 8e-06 0 0.008 8\n```\n\nPositions are in m, velocities in m/s and acceleration in m/s\u00b2. The step 2 acceleration has the wrong sign. Checking step 3 also matters because acceleration changes again without any change in position or velocity.\n\nIn separate tests the same failure occurred at 2, 5, 10 and 20 ms, with forces up to \u00b18,000 N and with a revolute joint. Applying a new force at step 11 restored both readings as soon as the link moved.\n\nI also initialized the joint at 0.125 m/s with no force on step 1 and stopped it on step 2. The link kept reporting 0.125 m/s. Its acceleration stayed at zero, missing the braking pulse on step 2 only.\n\n### Possible cause\n\n[ChangedLinks](https://github.com/gazebosim/gz-sim/blob/564d2f9e364398a9169f137cbe3a80d2ff7d6c28/src/systems/physics/Physics.cc#L3926-L3962) uses the changed poses to decide which link frames to fetch. [UpdateSim](https://github.com/gazebosim/gz-sim/blob/564d2f9e364398a9169f137cbe3a80d2ff7d6c28/src/systems/physics/Physics.cc#L4245-L4331) uses those frames to update velocities and accelerations too. The discussion in [#678](https://github.com/gazebosim/gz-sim/pull/678#issuecomment-808293295) and #3697 concern small displacements. Here the pose delta is exactly zero, so lowering the pose tolerance alone cannot flag the stop. Could requested velocity and acceleration components be refreshed independently of pose changes?\n\n---\n\nAI assistance was used to prepare this report and run the reproducer.",
+      "created_at": "2026-12-26T01:59:46Z",
+      "html_url": "https://github.com/gazebosim/gz-sim/issues/4511",
+      "id": "gazebosim/gz-sim#4511",
+      "issue_number": 4511,
+      "labels": [
+        "bug"
+      ],
+      "repository": "gazebosim/gz-sim",
+      "surface_sha256": "6c744bc134e97a4927f345147d44504b6666f7344f40852c85e43ed9cc2df161",
+      "title": "Physics: link velocity and acceleration stay stale after an exact stop with no pose change"
+    },
+    {
+      "author_login": "annasba07",
+      "body": "`StackCans` can count as solved before the robot moves. In `stack_cans.py`, `_check_if_can_stacked` compares only the first coordinate:\n\n```python\ndist = np.linalg.norm(can1_pos[0:1] - can2_pos[0:1])\n```\n\nFour cans standing side by side on the shelf pass when two pairs line up in x, even if they are apart in y. The height condition doesn't catch this, because `z1 + 0.5 > z2` is always true for cans on the same shelf.\n\nI built the task with seeds 0\u201349 in each split and called `_check_success()` right after reset:\n\n| Split | Solved at reset |\n|---|---|\n| target | 11 of 50 |\n| pretrain | 7 of 50 |\n\nFor example, `split=\"pretrain\", seed=1`. The seed may not reproduce the exact scene every time because of #236.\n\nChanging both slices to `[0:2]` gave 0 of 100 solved at reset. Cans placed directly on top of each other still counted, unless the gripper was within the existing 0.25 m limit.\n\nTested at `be22d65` with robosuite `5ce6643` and MuJoCo 3.3.1, without a policy. The line is unchanged on `main` (`8471065`). This is similar to #216 (ArrangeDrinkware).\n",
+      "created_at": "2026-12-25T23:57:50Z",
+      "html_url": "https://github.com/robocasa/robocasa/issues/248",
+      "id": "robocasa/robocasa#248",
+      "issue_number": 248,
+      "labels": [],
+      "repository": "robocasa/robocasa",
+      "surface_sha256": "66a660fa84c98f52d23d1634adb4b295e5ecadf9ed7ebb2eb7ff5237fe09c788",
+      "title": "StackCans can score success at reset: stacking check compares only x"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1616,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-26T02:38:38Z",
+  "schema_version": 1
+}

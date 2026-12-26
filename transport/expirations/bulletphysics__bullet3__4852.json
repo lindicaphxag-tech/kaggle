@@ -1,0 +1,13 @@
+{
+  "case_id": "bulletphysics/bullet3#4852",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-26T02:36:49Z",
+  "expiry_sha256": "b52bb99773fb5e9b8f575f9a572c56e4ccdcdac2e3f17399dd47ff9e7e968e16",
+  "first_frozen_at": "2026-12-25T16:51:01Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-25T22:51:01Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "19302d22029dc1c5199f8c4fb664fbe58d394530de82545aabfc2c3128c9f583"
+}
