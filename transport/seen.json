@@ -24297,6 +24297,17 @@
       "source": "inbox/FIRST_SEEN_20261226T023838Z.json",
       "status": "deadline_missed_unadjudicated",
       "surface_sha256": "66a660fa84c98f52d23d1634adb4b295e5ecadf9ed7ebb2eb7ff5237fe09c788"
+    },
+    {
+      "created_at": "2026-12-26T09:37:04Z",
+      "first_frozen_at": "2026-12-26T09:46:19Z",
+      "id": "google-deepmind/mujoco#4241",
+      "issue_number": 4241,
+      "prediction_deadline_at": "2026-12-26T15:46:19Z",
+      "repository": "google-deepmind/mujoco",
+      "source": "inbox/FIRST_SEEN_20261226T094619Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "a593b06404e6685e8819996f935f95dd9e0d418bee61063f52fb249a44a8d98c"
     }
   ]
 }
