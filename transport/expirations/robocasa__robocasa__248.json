@@ -1,0 +1,13 @@
+{
+  "case_id": "robocasa/robocasa#248",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-26T09:01:19Z",
+  "expiry_sha256": "7c537462331dddd1074db7d10626b9a971e2f933f86ae49213ef7a1d04d409aa",
+  "first_frozen_at": "2026-12-26T02:38:38Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-26T08:38:38Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "66a660fa84c98f52d23d1634adb4b295e5ecadf9ed7ebb2eb7ff5237fe09c788"
+}
