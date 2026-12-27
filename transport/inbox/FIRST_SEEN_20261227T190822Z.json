@@ -1,0 +1,45 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 2,
+  "new_candidates": [
+    {
+      "author_login": "jkterry1",
+      "body": "@teddytennant Could you follow up on #422 by removing the extra exemptions in [Minari\u2019s Ruff configuration](https://github.com/Farama-Foundation/Minari/blob/29ff4c05afc891f2f90238902fd9b5c1f6a7aef4/pyproject.toml#L111-L129)? The reference is the [configuration merged in Gymnasium #1970](https://github.com/Farama-Foundation/Gymnasium/blob/6423af784c57dcc81ce5bb7c23540b9c49db2bd2/pyproject.toml#L98-L164).\n\n- [ ] Remove the global ignores for `D100`, `D101`, `D102`, `D103`, `D104`, `D105` and `D107`. Add missing docstrings where Ruff flags them. Gymnasium scopes its docstring exemptions to specific directories.\n- [ ] Remove `docs/tutorials/**/*.py` from the formatter exclusions and format the Python tutorials. Keep the shared Markdown exclusion.\n- [ ] Fix the lint findings in `docs/tutorials/using_datasets/IQL_torchrl.py` and drop its extra ignores for `E703`, `F401`, `I001`, `SIM115` and `UP031`. Gymnasium allows `UP031` only in its MuJoCo renderer.\n\nGymnasium already exempts tutorials from `E402` and `B007`, so those are out of scope.\n\nPlease run `pre-commit run --all-files` and check that the affected tutorials still build and run as before.",
+      "created_at": "2026-12-27T19:00:53Z",
+      "html_url": "https://github.com/Farama-Foundation/Minari/issues/467",
+      "id": "Farama-Foundation/Minari#467",
+      "issue_number": 467,
+      "labels": [],
+      "repository": "Farama-Foundation/Minari",
+      "surface_sha256": "b3aca60a230d35a609d996c7737e6684c0aab048d5ed08e201bbaee7f251bed0",
+      "title": "Align Ruff\u2019s docstring and tutorial exemptions with Gymnasium"
+    },
+    {
+      "author_login": "tryu-ai",
+      "body": "## Ticket Type\n\n\ud83d\udc1b Bug Report (Something isn't working)\n\n## Description\n\nA frame with a task and two empty language lists produces one low-level user message when rendered individually. After `lerobot_collate_fn([frame])` the same processor routes the task to `high_level` and adds an empty assistant message at target index 1. Rendering succeeds in both cases.\n\n[Graceful absence](https://github.com/huggingface/lerobot/blob/9f4476652dc4371618fcbe1607620e2e3b9e46a2/docs/source/language_and_recipes.mdx#L159-L164) specifies the low-level task fallback for empty columns. I would expect the same message, stream and empty target list in both paths.\n\n## Context & Reproduction\n\nReproduced with [0.7.1](https://pypi.org/project/lerobot/0.7.1/) and [main at 9f44766](https://github.com/huggingface/lerobot/commit/9f4476652dc4371618fcbe1607620e2e3b9e46a2). This uses the [two-turn recipe from the docs](https://github.com/huggingface/lerobot/blob/9f4476652dc4371618fcbe1607620e2e3b9e46a2/docs/source/language_and_recipes.mdx#L67-L78) and the [training collator](https://github.com/huggingface/lerobot/blob/9f4476652dc4371618fcbe1607620e2e3b9e46a2/src/lerobot/scripts/lerobot_train.py#L441-L456). It runs on CPU with the dataset extra.\n\n```python\nfrom lerobot.datasets import TrainingRecipe\nfrom lerobot.processor import RenderTrainingMessagesStep, batch_to_transition\nfrom lerobot.utils.collate import lerobot_collate_fn\n\nrecipe = TrainingRecipe.from_dict({\"messages\": [\n    dict(role=\"user\", content=\"${task}\", stream=\"high_level\"),\n    dict(role=\"assistant\", content=\"${subtask}\", stream=\"low_level\", target=True),\n]})\nstep = RenderTrainingMessagesStep(recipe)\nframe = dict(task=\"Count blue circles\", index=0, timestamp=0.0,\n             language_persistent=[], language_events=[])\n\n\ndef render(row):\n    return step(batch_to_transition(row))[\"complementary_data\"]\n\n\nsingle = render(frame)\nbatch = render(lerobot_collate_fn([frame]))\nkeys = (\"messages_rendered\", \"message_streams\", \"target_message_indices\")\nfor key in keys:\n    print(key, single[key], batch[key][0])\nassert all(single[key] == batch[key][0] for key in keys)\n```\n\n## Relevant logs or stack trace\n\nEach line shows the field, single-frame result and first batch entry. The final assertion fails.\n\n```text\nmessages_rendered [{'role': 'user', 'content': 'Count blue circles'}] [{'role': 'user', 'content': 'Count blue circles'}, {'role': 'assistant', 'content': ''}]\nmessage_streams ['low_level'] ['high_level', 'low_level']\ntarget_message_indices [] [1]\n```\n\n## Additional Info / Workarounds\n\nThis also happens after writing and reloading a local two-episode dataset with `LanguageColumnsWriter` and using `DataLoader`. In a mixed batch the annotated frame renders identically in either order. The unannotated frame always gains the extra target. No rows are dropped.\n\nThe [outer fallback](https://github.com/huggingface/lerobot/blob/9f4476652dc4371618fcbe1607620e2e3b9e46a2/src/lerobot/processor/render_messages_processor.py#L87-L104) handles `[]`. After collation each list is `[[]]`. The [batch loop](https://github.com/huggingface/lerobot/blob/9f4476652dc4371618fcbe1607620e2e3b9e46a2/src/lerobot/processor/render_messages_processor.py#L164-L181) tries the recipe first, which can render an empty string for `${subtask}` and still set a target. Could the loop apply the same task fallback before rendering a row with two empty lists?\n\nFor this recipe, adding `if_present=\"subtask\"` to the assistant turn restores the expected output for both frames in both versions.\n\n## Environment & System Info\n\n`lerobot-info` from the release run\n\n```text\n- LeRobot version: 0.7.1\n- Platform: macOS-26.5.1-arm64-arm-64bit\n- Python version: 3.12.16\n- Huggingface Hub version: 2.7.0\n- Transformers version: N/A\n- Datasets version: 5.2.0\n- Numpy version: 2.5.5\n- FFmpeg version: 8.1\n- PyTorch version: 2.9.0\n- Torchcodec version: 0.8.0 (import failed: RuntimeError)\n- Is PyTorch built with CUDA support?: False\n- Cuda version: N/A\n- GPU model: N/A\n- Using GPU in script?: False\n- lerobot scripts: ['lerobot-annotate', 'lerobot-build-mp4-sidecar', 'lerobot-calibrate', 'lerobot-convert-dcp', 'lerobot-dataset-viz', 'lerobot-edit-dataset', 'lerobot-env-server', 'lerobot-eval', 'lerobot-find-cameras', 'lerobot-find-joint-limits', 'lerobot-find-port', 'lerobot-imgtransform-viz', 'lerobot-info', 'lerobot-policy-server', 'lerobot-record', 'lerobot-replay', 'lerobot-rollout', 'lerobot-score', 'lerobot-setup-can', 'lerobot-setup-motors', 'lerobot-teleoperate', 'lerobot-train', 'lerobot-train-tokenizer']\n```\n\nAlso reproduced on Python 3.13.18 with PyTorch 2.10.0 and Datasets 4.8.5 on the same host. No media decoding or model training is involved.\n\n## Checklist\n\n- [x] I have searched existing tickets to ensure this isn't a duplicate.\n- [x] I am using the latest version of the `main` branch.\n- [x] I have verified this is not an environment-specific problem.\n\n*(Note: AI assistance was used to help locate and reproduce this issue; all commands, versions, and upstream checks were run and verified directly against LeRobot 0.7.1 and main at `9f44766`.)*",
+      "created_at": "2026-12-27T18:25:48Z",
+      "html_url": "https://github.com/huggingface/lerobot/issues/5899",
+      "id": "huggingface/lerobot#5899",
+      "issue_number": 5899,
+      "labels": [
+        "bug",
+        "documentation",
+        "policies",
+        "dataset",
+        "CI",
+        "visualization",
+        "processor",
+        "training"
+      ],
+      "repository": "huggingface/lerobot",
+      "surface_sha256": "5015ef105b75b6309c7fe25db76519a8f2f7605a7fa2816fa5a5d0e2fcf628e2",
+      "title": "RenderTrainingMessagesStep adds an empty assistant target after collating one frame with empty language columns"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1642,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-27T19:08:22Z",
+  "schema_version": 1
+}

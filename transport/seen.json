@@ -24641,6 +24641,28 @@
       "source": "inbox/FIRST_SEEN_20261227T135734Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "c5030c7d80351d7b8524d109710a9f77ee6f9551266acf153dd229878051832f"
+    },
+    {
+      "created_at": "2026-12-27T19:00:53Z",
+      "first_frozen_at": "2026-12-27T19:08:22Z",
+      "id": "Farama-Foundation/Minari#467",
+      "issue_number": 467,
+      "prediction_deadline_at": "2026-12-28T01:08:22Z",
+      "repository": "Farama-Foundation/Minari",
+      "source": "inbox/FIRST_SEEN_20261227T190822Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "b3aca60a230d35a609d996c7737e6684c0aab048d5ed08e201bbaee7f251bed0"
+    },
+    {
+      "created_at": "2026-12-27T18:25:48Z",
+      "first_frozen_at": "2026-12-27T19:08:22Z",
+      "id": "huggingface/lerobot#5899",
+      "issue_number": 5899,
+      "prediction_deadline_at": "2026-12-28T01:08:22Z",
+      "repository": "huggingface/lerobot",
+      "source": "inbox/FIRST_SEEN_20261227T190822Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "5015ef105b75b6309c7fe25db76519a8f2f7605a7fa2816fa5a5d0e2fcf628e2"
     }
   ]
 }
