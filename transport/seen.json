@@ -24555,25 +24555,44 @@
     },
     {
       "created_at": "2026-12-26T19:05:37Z",
+      "expiry_recorded_at": "2026-12-27T06:28:46Z",
+      "expiry_sha256": "c1e8af8ddc899a00184101821e6ff5043f8bb9b329dd05af0f8b844cf14c9084",
+      "expiry_source": "expirations/Genesis-Embodied-AI__genesis-world__4228.json",
       "first_frozen_at": "2026-12-26T20:25:31Z",
       "id": "Genesis-Embodied-AI/genesis-world#4228",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 4228,
       "prediction_deadline_at": "2026-12-27T02:25:31Z",
       "repository": "Genesis-Embodied-AI/genesis-world",
       "source": "inbox/FIRST_SEEN_20261226T202531Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "3cb50520d06f5494c3092c965aff0291596cf976ad38edaf80f1c4fa2b15cfc8"
     },
     {
       "created_at": "2026-12-26T19:19:30Z",
+      "expiry_recorded_at": "2026-12-27T06:28:46Z",
+      "expiry_sha256": "d5cee02e2c5cd95c4104999dc4524e2635d2cbad6d45b45e842199944c91760c",
+      "expiry_source": "expirations/isaac-sim__IsaacLab__9939.json",
       "first_frozen_at": "2026-12-26T20:25:31Z",
       "id": "isaac-sim/IsaacLab#9939",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 9939,
       "prediction_deadline_at": "2026-12-27T02:25:31Z",
       "repository": "isaac-sim/IsaacLab",
       "source": "inbox/FIRST_SEEN_20261226T202531Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "17d8ac9b9c5286feec85ed30eb354883255b01c3b68a735032b2c2ae7df2601e"
+    },
+    {
+      "created_at": "2026-12-27T04:42:05Z",
+      "first_frozen_at": "2026-12-27T06:30:10Z",
+      "id": "huggingface/lerobot#5891",
+      "issue_number": 5891,
+      "prediction_deadline_at": "2026-12-27T12:30:10Z",
+      "repository": "huggingface/lerobot",
+      "source": "inbox/FIRST_SEEN_20261227T063010Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "89e36bd3d81aec8ed97d335062b9bf775ed18dba3d5e8d385e64020a790c78c0"
     }
   ]
 }
