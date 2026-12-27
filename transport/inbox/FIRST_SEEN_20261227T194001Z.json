@@ -1,0 +1,24 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 1,
+  "new_candidates": [
+    {
+      "author_login": "patrickhaoy",
+      "body": "### Describe the bug\n\n`Factory/NIST/nut_m16.usd` on the asset server is squeezed about 2.6% along Y, both the outer hex and the threaded hole. It's used by `nut_thread_m16` in `contrib/nist`. The file is the same in the 6.1, 6.2 and 6.3 assets. `factory_nut_m16.usd` is fine.\n\nIt also has one extra triangle, so the mesh isn't watertight.\n\n### Steps to reproduce\n\nOpen the USD and check the mesh bounds. It's 24.03 mm across the flats and 27.00 mm corner to corner, but a regular hex that size should be about 27.7 mm corner to corner.\n\n### System Info\n\n- Commit: b417cecc\n- Assets: Isaac 6.3\n\n### Additional context\n\nWe fixed the same mesh in UWLab by scaling Y by 1.0264 and removing the extra triangle:\n- PR: https://github.com/UW-Lab/UWLab/pull/58\n- Fixed USD: https://huggingface.co/datasets/UW-Lab/uwlab-assets/blob/v2.1.2/Props/NIST/nut_m16.usd\n\nThe collision mesh prim has a different name in our copy (`collision_012` instead of `sdf`), so it's better to apply the same fix to the Isaac file than to swap ours in.\n\nPolicies that sample a point cloud from the nut mesh may need retraining. Ours dropped from 93% to 11% on the round nut before we fine-tuned it.\n\nJiacheng You [found this on X](https://x.com/YouJiacheng/status/2136835941272871081).\n\n### Checklist\n\n- [x] I have checked that there is no similar issue in the repo (**required**)\n- [x] I have checked that the issue is not in running Isaac Sim itself and is related to the repo\n\n### Acceptance Criteria\n\n- [ ] `nut_m16.usd` on the asset server is round and watertight\n",
+      "created_at": "2026-12-27T19:20:17Z",
+      "html_url": "https://github.com/isaac-sim/IsaacLab/issues/9943",
+      "id": "isaac-sim/IsaacLab#9943",
+      "issue_number": 9943,
+      "labels": [],
+      "repository": "isaac-sim/IsaacLab",
+      "surface_sha256": "cc870defc3cc230bab4de7262eea445c59f73c111b1be664e9b91d4ca4e55d2b",
+      "title": "[Bug Report] M16 nut in the NIST assembly tasks isn't round"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1643,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-27T19:40:01Z",
+  "schema_version": 1
+}
