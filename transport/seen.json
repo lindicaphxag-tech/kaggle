@@ -24600,46 +24600,62 @@
     },
     {
       "created_at": "2026-12-27T10:02:21Z",
+      "expiry_recorded_at": "2026-12-27T23:13:49Z",
+      "expiry_sha256": "93c883070e8470661b1690e5d4c748885bb3563c4fbe66d8a17ab9a2348cf2b3",
+      "expiry_source": "expirations/StanfordVL__BEHAVIOR-1K__2450.json",
       "first_frozen_at": "2026-12-27T13:57:34Z",
       "id": "StanfordVL/BEHAVIOR-1K#2450",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 2450,
       "prediction_deadline_at": "2026-12-27T19:57:34Z",
       "repository": "StanfordVL/BEHAVIOR-1K",
       "source": "inbox/FIRST_SEEN_20261227T135734Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "139ea25c274ff2da5eca702735e13db0e823808a8ff3a2982a501bed46abb990"
     },
     {
       "created_at": "2026-12-27T08:13:59Z",
+      "expiry_recorded_at": "2026-12-27T23:13:49Z",
+      "expiry_sha256": "ab19c312a67a6c19667eb64c1f62e1cd66c3b4dcc88a032d15189fbdb621bca3",
+      "expiry_source": "expirations/eProsima__Fast-DDS__6733.json",
       "first_frozen_at": "2026-12-27T13:57:34Z",
       "id": "eProsima/Fast-DDS#6733",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 6733,
       "prediction_deadline_at": "2026-12-27T19:57:34Z",
       "repository": "eProsima/Fast-DDS",
       "source": "inbox/FIRST_SEEN_20261227T135734Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "1ac89b18a8b106b839668ad1ce635abe6a98db22646d728968d5a3914cfab2da"
     },
     {
       "created_at": "2026-12-27T09:30:28Z",
+      "expiry_recorded_at": "2026-12-27T23:13:49Z",
+      "expiry_sha256": "b98196b2dcd4a760f7e80e5db14f884c3ef7d9d00fc5bff4fb586f3a8c0885e8",
+      "expiry_source": "expirations/gazebosim__gz-sim__4519.json",
       "first_frozen_at": "2026-12-27T13:57:34Z",
       "id": "gazebosim/gz-sim#4519",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 4519,
       "prediction_deadline_at": "2026-12-27T19:57:34Z",
       "repository": "gazebosim/gz-sim",
       "source": "inbox/FIRST_SEEN_20261227T135734Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "0314bc88f089aadc211f5f5c96b3fe7faa20254e07a5029e71accbfc8e93ae60"
     },
     {
       "created_at": "2026-12-27T13:32:26Z",
+      "expiry_recorded_at": "2026-12-27T23:13:49Z",
+      "expiry_sha256": "3ad75aaaec2fde089aaf1c14dd66c5d34f7ce3f75f292b73e4e013998913bdf0",
+      "expiry_source": "expirations/isaac-sim__IsaacLab__9941.json",
       "first_frozen_at": "2026-12-27T13:57:34Z",
       "id": "isaac-sim/IsaacLab#9941",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 9941,
       "prediction_deadline_at": "2026-12-27T19:57:34Z",
       "repository": "isaac-sim/IsaacLab",
       "source": "inbox/FIRST_SEEN_20261227T135734Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "c5030c7d80351d7b8524d109710a9f77ee6f9551266acf153dd229878051832f"
     },
     {
@@ -24674,6 +24690,39 @@
       "source": "inbox/FIRST_SEEN_20261227T194001Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "cc870defc3cc230bab4de7262eea445c59f73c111b1be664e9b91d4ca4e55d2b"
+    },
+    {
+      "created_at": "2026-12-27T19:54:10Z",
+      "first_frozen_at": "2026-12-27T23:15:26Z",
+      "id": "huggingface/lerobot#5901",
+      "issue_number": 5901,
+      "prediction_deadline_at": "2026-12-28T05:15:26Z",
+      "repository": "huggingface/lerobot",
+      "source": "inbox/FIRST_SEEN_20261227T231526Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "4bdb11bfe117e4a48843391e0977b1293dd2ed929352c966a45523fad98d0d26"
+    },
+    {
+      "created_at": "2026-12-27T21:16:05Z",
+      "first_frozen_at": "2026-12-27T23:15:26Z",
+      "id": "huggingface/lerobot#5902",
+      "issue_number": 5902,
+      "prediction_deadline_at": "2026-12-28T05:15:26Z",
+      "repository": "huggingface/lerobot",
+      "source": "inbox/FIRST_SEEN_20261227T231526Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "487451715a6210423044a77c8f68f10ad16d84daa98d51153a562c05c70a1950"
+    },
+    {
+      "created_at": "2026-12-27T22:36:15Z",
+      "first_frozen_at": "2026-12-27T23:15:26Z",
+      "id": "tesseract-robotics/tesseract#1466",
+      "issue_number": 1466,
+      "prediction_deadline_at": "2026-12-28T05:15:26Z",
+      "repository": "tesseract-robotics/tesseract",
+      "source": "inbox/FIRST_SEEN_20261227T231526Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "98ce938e8ccc53de4e123c95afb73844e762bf5161ecaf2cb53653a81459020f"
     }
   ]
 }

@@ -1,0 +1,68 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 3,
+  "new_candidates": [
+    {
+      "author_login": "tryu-ai",
+      "body": "A mirrored joint with `drive_mode=1` changes direction in both range modes. Switch the same joint to `MotorNormMode.DEGREES` and the direction change disappears. A read followed by a write can hide this because both paths drop the sign.\n\n### Reproduce without hardware\n\n`pip install 'lerobot[serial-motors]==0.7.1'` in a clean environment. No port is opened.\n\n```python\nfrom lerobot.motors import Motor, MotorCalibration, MotorNormMode, SerialMotorsBus\n\nfor drive in (0, 1):\n    bus = SerialMotorsBus(\n        port=\"unused\",\n        motors={\"joint\": Motor(1, \"sts3215\", MotorNormMode.DEGREES)},\n        calibration={\"joint\": MotorCalibration(1, drive, 0, 1000, 3000)},\n    )\n    print(drive, bus._inverts_in_software(\"joint\"),\n          bus._normalize({1: 2910})[1], bus._unnormalize({1: -80.0})[1])\n```\n\n| Software flag | Read raw 2910 | Write \u221280\u00b0 |\n|---|---:|---:|\n| 0 | +80\u00b0 | 1090 |\n| 1, observed | +80\u00b0 | 1090 |\n| 1, expected | \u221280\u00b0 | 2910 |\n\nThe midpoint is 2000. Exactly 910 encoder steps give 80\u00b0 on this model. Both values are in range. No rounding or clamping decision is involved.\n\n### Scope\n\nIn [the conversion functions](https://github.com/huggingface/lerobot/blob/9f4476652dc4371618fcbe1607620e2e3b9e46a2/src/lerobot/motors/motors_bus.py#L1015-L1064) the two degree branches compute the software inversion flag but skip it. Should both branches apply it just as the signed range does? Motors with a hardware `Drive_Mode` register should keep their current convention.\n\nThis requires a software-inverted calibration. The [default SO follower calibration](https://github.com/huggingface/lerobot/blob/9f4476652dc4371618fcbe1607620e2e3b9e46a2/src/lerobot/robots/so_follower/so_follower.py#L144) does not request any inverted joints. Existing users who already compensate downstream may need a migration note.\n\n### Environment and checks\n\nLeRobot 0.7.1 and main `9f447665`, rustypot 1.16.0, CPython 3.14.6, macOS arm64, CPU. Also reproduced through `read`, `sync_read`, `write` and `sync_write` with the repository's in-memory bus and STS3215 and SCS0009 definitions. The XL430-W250 and XM540-W270 controls kept their hardware convention. No physical movement was tested.\n\nAI assistance was used to investigate, draft and run these software checks.\n\n",
+      "created_at": "2026-12-27T19:54:10Z",
+      "html_url": "https://github.com/huggingface/lerobot/issues/5901",
+      "id": "huggingface/lerobot#5901",
+      "issue_number": 5901,
+      "labels": [
+        "policies",
+        "dependencies",
+        "robots",
+        "teleoperators",
+        "sensors"
+      ],
+      "repository": "huggingface/lerobot",
+      "surface_sha256": "4bdb11bfe117e4a48843391e0977b1293dd2ed929352c966a45523fad98d0d26",
+      "title": "Feetech DEGREES ignores software inversion on both position reads and goals"
+    },
+    {
+      "author_login": "VatsalyaBhadaurya",
+      "body": "### Ticket Type\n\n\ud83d\udc1b Bug Report (Something isn't working)\n\n### Environment & System Info\n\n```Shell\nlerobot main @ 9f447665, used from source (lerobot-info not run)\ntorch 2.11.0+cpu, Pillow 12.3.0, Python 3.12.10, Windows 11, CPU\n```\n\n### Description\n\npi0, pi0.5 and pi0-FAST resize non-224 camera frames inside the model with `resize_with_pad_torch` ([vla_utils.py#L181-L186](https://github.com/huggingface/lerobot/blob/9f4476652dc4371618fcbe1607620e2e3b9e46a2/src/lerobot/policies/common/vla_utils.py#L181-L186)), which is bilinear `F.interpolate` without `antialias`. openpi does this resize in its data pipeline instead, for both training and inference: `ResizeImages` ([transforms.py#L185-L190](https://github.com/Physical-Intelligence/openpi/blob/215abfb217dbac7d5f1273282331b9b1866c0479/src/openpi/transforms.py#L185-L190)) calls `openpi_client.image_tools.resize_with_pad`, which is PIL bilinear on uint8, and PIL antialiases when it downscales. LeRobot's function is an exact copy of openpi's torch version, but in openpi that version only ever sees frames that are already 224\u00d7224.\n\nOn 640\u00d7480 frames from `lerobot/svla_so101_pickplace` (a 2.86\u00d7 downscale to 224\u00d7168), the outputs differ mostly at edges. With `antialias=True`, the torch resize matches PIL within one uint8 step (2/255 \u2248 0.0078) on every frame. Values are on the model's [-1, 1] input scale, over the non-padded area:\n\n| camera | frame at | current: mean | p99 | max | `antialias=True`: mean | p99 | max |\n|---|---|---|---|---|---|---|---|\n| up | 3 s | 0.0037 | 0.091 | 0.46 | 0.0012 | 0.0048 | 0.0076 |\n| up | 60 s | 0.0050 | 0.135 | 0.51 | 0.0012 | 0.0049 | 0.0077 |\n| up | 240 s | 0.0040 | 0.104 | 0.50 | 0.0011 | 0.0048 | 0.0074 |\n| side | 3 s | 0.0052 | 0.117 | 0.41 | 0.0015 | 0.0051 | 0.0071 |\n| side | 60 s | 0.0037 | 0.068 | 0.50 | 0.0014 | 0.0050 | 0.0078 |\n| side | 240 s | 0.0051 | 0.119 | 0.37 | 0.0014 | 0.0051 | 0.0076 |\n\nThe base checkpoints come from openpi, so they were trained on antialiased frames, while LeRobot fine-tuning and inference feed aliased ones. I have not measured the effect on success rate. #1041 reported a resize difference before the current port and was closed as stale. This came up while comparing defaults for #5706.\n\n### Context & Reproduction\n\n1. Get a frame (ffmpeg reads only the part of the file it needs):\n   ```\n   ffmpeg -ss 60 -i https://huggingface.co/datasets/lerobot/svla_so101_pickplace/resolve/f641879e22172be7e8161d5e6c1503c2d2feb657/videos/observation.images.up/chunk-000/file-000.mp4 -frames:v 1 up_t60.png\n   ```\n2. `python resize_check.py up_t60.png`\n\n```python\nimport sys\n\nimport numpy as np\nimport torch\nfrom PIL import Image\n\nfrom lerobot.policies.common.vla_utils import resize_with_pad_torch\n\nimg = np.asarray(Image.open(sys.argv[1]).convert(\"RGB\"))  # 480 x 640 x 3, uint8\nh, w = img.shape[:2]\nratio = max(w / 224, h / 224)\nrh, rw = int(h / ratio), int(w / ratio)\ntop, left = (224 - rh) // 2, (224 - rw) // 2\n\n# openpi: transforms.ResizeImages -> openpi_client.image_tools._resize_with_pad_pil (PIL bilinear on uint8)\ncanvas = Image.new(\"RGB\", (224, 224), 0)\ncanvas.paste(Image.fromarray(img).resize((rw, rh), resample=Image.BILINEAR), (left, top))\nopenpi = np.asarray(canvas).astype(np.float32) / 255 * 2 - 1\n\n# LeRobot: modeling_pi05._preprocess_images -> resize_with_pad_torch on float [0, 1]\nx = torch.from_numpy(img.copy()).float()[None] / 255\nlerobot = resize_with_pad_torch(x, 224, 224)[0].numpy() * 2 - 1\n\n# The same resize with antialias=True\naa = torch.nn.functional.interpolate(\n    x.permute(0, 3, 1, 2), size=(rh, rw), mode=\"bilinear\", align_corners=False, antialias=True\n)\naa = torch.nn.functional.pad(aa.clamp(0, 1), (left, 224 - rw - left, top, 224 - rh - top))\naa = aa[0].permute(1, 2, 0).numpy() * 2 - 1\n\narea = (slice(top, top + rh), slice(left, left + rw))\nfor name, out in ((\"current\", lerobot), (\"antialias=True\", aa)):\n    d = np.abs(out - openpi)[area]\n    print(f\"{name:15s} vs openpi: mean {d.mean():.4f}  p99 {np.quantile(d, 0.99):.4f}  max {d.max():.4f}\")\n```\n\nOutput:\n\n```\ncurrent         vs openpi: mean 0.0050  p99 0.1345  max 0.5055\nantialias=True  vs openpi: mean 0.0012  p99 0.0049  max 0.0077\n```\n\n### Checklist\n\n- [x] I have searched existing tickets to ensure this isn't a duplicate.\n- [x] I am using the latest version of the `main` branch.\n- [x] I have verified this is not an environment-specific problem.\n\n### Additional Info / Workarounds\n\nProposed fix: pass `antialias=True` to the `F.interpolate` call in `resize_with_pad_torch`. It only changes downscaling, and the input there is already float. Checkpoints already fine-tuned in LeRobot were trained on the current resize, so a config flag that defaults to the current behaviour may be safer. I can send either as a PR.\n",
+      "created_at": "2026-12-27T21:16:05Z",
+      "html_url": "https://github.com/huggingface/lerobot/issues/5902",
+      "id": "huggingface/lerobot#5902",
+      "issue_number": 5902,
+      "labels": [
+        "bug",
+        "policies",
+        "performance",
+        "configuration",
+        "sensors",
+        "processor",
+        "training"
+      ],
+      "repository": "huggingface/lerobot",
+      "surface_sha256": "487451715a6210423044a77c8f68f10ad16d84daa98d51153a562c05c70a1950",
+      "title": "pi0 / pi0.5 / pi0-FAST: image resize skips antialiasing, unlike openpi's PIL resize"
+    },
+    {
+      "author_login": "jf---",
+      "body": "Can Bullet 4 return a signed distance and two usable witness points near a planning margin, at lower end-to-end cost than the current managers? Start with a small C++ comparison on convex pairs. A negative result would also be useful.\n\n## Why this belongs in collision\n\nThe current [Bullet plugin](https://github.com/tesseract-robotics/tesseract/blob/master/collision/bullet/CMakeLists.txt#L21-L29) links `Bullet3::Bullet`. [Bullet 4](https://github.com/bulletphysics/bullet4) identifies itself as [4.0.0-alpha](https://github.com/bulletphysics/bullet4/blob/main/VERSION). Its [shape-pair API](https://github.com/bulletphysics/bullet4/blob/main/src/bullet4/query/shape_pair_query_cuda.h#L89-L120) can query two convex shapes without stepping a simulation. This is worth testing behind the existing [DiscreteContactManager](https://github.com/tesseract-robotics/tesseract/blob/master/collision/core/include/tesseract/collision/discrete_contact_manager.h) interface. Keep the existing Bullet 3 plugin available and unchanged.\n\n## First experiment\n\n- [ ] Replay the 3 mm box gap in #1397 in both pair orders, including the neighboring poses. A 2 mm pair margin should exclude the pair and a 4 mm margin should include it. Check the actual distance and surface witnesses independently of whether a contact was reported. Include a touching pair and a sphere pair with analytically known penetration.\n- [ ] Compare the available GJK methods and Bullet GJK/EPA for separated and overlapping pairs. Record the status as well as the return value. The [implementation](https://github.com/bulletphysics/bullet4/blob/main/src/bullet4/query/shape_pair_query_cuda.cpp#L413-L427) can return true after computing a result with its own status. Unsupported geometry, exhausted iterations and failed penetration recovery must never look like clearance.\n- [ ] Check the [Tesseract contact fields](https://github.com/tesseract-robotics/tesseract/blob/master/collision/core/include/tesseract/collision/types.h#L96-L120) under pair reversal, rigid motion of the whole fixture and large world offsets. Bullet 4's query poses and results use floats. Report absolute errors in metres and the range at which margin decisions change. Check normal direction on nondegenerate pairs.\n- [ ] If the pair tests hold, try a separate CPU plugin on a real robot scene. Exercise allowed pairs, pair-specific margins, compound shape IDs, manager clones and repeated queries in different orders. Reject unsupported geometry explicitly. `b4_ShapeDistance` excludes triangle meshes.\n- [ ] Compare with Bullet 3 BVH and FCL on the same poses and worker budget, reporting missed pairs alongside cold setup, warm latency and throughput. For CUDA, include uploads, synchronization and witness readback, and report the batch size at which it pays off.\n\n## Keep continuous checks separate\n\nAt a zero target in metre units, the current [time-of-impact implementation](https://github.com/bulletphysics/bullet4/blob/main/src/bullet4/query/shape_pair_query_cuda.cpp#L446-L488) uses a 1.25 mm tolerance and can return `B4_TOI_HIT` at a positive gap. Two stationary spheres separated by 0.5 mm are a useful control. A first-hit parameter alone cannot establish Tesseract's closest distance along a segment. Continuous support needs its own evidence.\n\nThis is a source review and proposed experiment. No Bullet 4 accuracy or speed result is claimed. Please share a runnable reproducer, a table of supported cases and a recommendation on whether a separate plugin is warranted.\n",
+      "created_at": "2026-12-27T22:36:15Z",
+      "html_url": "https://github.com/tesseract-robotics/tesseract/issues/1466",
+      "id": "tesseract-robotics/tesseract#1466",
+      "issue_number": 1466,
+      "labels": [
+        "enhancement",
+        "performance",
+        "collision-detection",
+        "P2",
+        "size: M"
+      ],
+      "repository": "tesseract-robotics/tesseract",
+      "surface_sha256": "98ce938e8ccc53de4e123c95afb73844e762bf5161ecaf2cb53653a81459020f",
+      "title": "Evaluate Bullet 4 as an optional discrete contact manager for motion planning"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1646,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-27T23:15:26Z",
+  "schema_version": 1
+}

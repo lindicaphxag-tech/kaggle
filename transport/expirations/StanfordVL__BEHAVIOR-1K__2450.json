@@ -1,0 +1,13 @@
+{
+  "case_id": "StanfordVL/BEHAVIOR-1K#2450",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-27T23:13:49Z",
+  "expiry_sha256": "93c883070e8470661b1690e5d4c748885bb3563c4fbe66d8a17ab9a2348cf2b3",
+  "first_frozen_at": "2026-12-27T13:57:34Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-27T19:57:34Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "139ea25c274ff2da5eca702735e13db0e823808a8ff3a2982a501bed46abb990"
+}
