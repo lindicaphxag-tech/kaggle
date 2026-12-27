@@ -1,0 +1,13 @@
+{
+  "case_id": "openvla/openvla#361",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-26T23:59:20Z",
+  "expiry_sha256": "cb870adebcfc9f702832167620a333ca6ad3917aab835f5e1e41807045e374b1",
+  "first_frozen_at": "2026-12-26T15:53:47Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-26T21:53:47Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "3aa4cb4fe6a90bd0cb1e7b1dc647438deb586992c209b7910bb628f40d163ba6"
+}
