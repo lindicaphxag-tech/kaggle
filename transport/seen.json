@@ -24585,14 +24585,62 @@
     },
     {
       "created_at": "2026-12-27T04:42:05Z",
+      "expiry_recorded_at": "2026-12-27T13:55:41Z",
+      "expiry_sha256": "e0c7c8c05cdb1cff05e2810d8d2e202fc66ca7aaae1c1699e0bb9c4057d10560",
+      "expiry_source": "expirations/huggingface__lerobot__5891.json",
       "first_frozen_at": "2026-12-27T06:30:10Z",
       "id": "huggingface/lerobot#5891",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 5891,
       "prediction_deadline_at": "2026-12-27T12:30:10Z",
       "repository": "huggingface/lerobot",
       "source": "inbox/FIRST_SEEN_20261227T063010Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "89e36bd3d81aec8ed97d335062b9bf775ed18dba3d5e8d385e64020a790c78c0"
+    },
+    {
+      "created_at": "2026-12-27T10:02:21Z",
+      "first_frozen_at": "2026-12-27T13:57:34Z",
+      "id": "StanfordVL/BEHAVIOR-1K#2450",
+      "issue_number": 2450,
+      "prediction_deadline_at": "2026-12-27T19:57:34Z",
+      "repository": "StanfordVL/BEHAVIOR-1K",
+      "source": "inbox/FIRST_SEEN_20261227T135734Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "139ea25c274ff2da5eca702735e13db0e823808a8ff3a2982a501bed46abb990"
+    },
+    {
+      "created_at": "2026-12-27T08:13:59Z",
+      "first_frozen_at": "2026-12-27T13:57:34Z",
+      "id": "eProsima/Fast-DDS#6733",
+      "issue_number": 6733,
+      "prediction_deadline_at": "2026-12-27T19:57:34Z",
+      "repository": "eProsima/Fast-DDS",
+      "source": "inbox/FIRST_SEEN_20261227T135734Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "1ac89b18a8b106b839668ad1ce635abe6a98db22646d728968d5a3914cfab2da"
+    },
+    {
+      "created_at": "2026-12-27T09:30:28Z",
+      "first_frozen_at": "2026-12-27T13:57:34Z",
+      "id": "gazebosim/gz-sim#4519",
+      "issue_number": 4519,
+      "prediction_deadline_at": "2026-12-27T19:57:34Z",
+      "repository": "gazebosim/gz-sim",
+      "source": "inbox/FIRST_SEEN_20261227T135734Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "0314bc88f089aadc211f5f5c96b3fe7faa20254e07a5029e71accbfc8e93ae60"
+    },
+    {
+      "created_at": "2026-12-27T13:32:26Z",
+      "first_frozen_at": "2026-12-27T13:57:34Z",
+      "id": "isaac-sim/IsaacLab#9941",
+      "issue_number": 9941,
+      "prediction_deadline_at": "2026-12-27T19:57:34Z",
+      "repository": "isaac-sim/IsaacLab",
+      "source": "inbox/FIRST_SEEN_20261227T135734Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "c5030c7d80351d7b8524d109710a9f77ee6f9551266acf153dd229878051832f"
     }
   ]
 }
