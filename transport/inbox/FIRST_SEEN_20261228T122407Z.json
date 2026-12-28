@@ -1,0 +1,93 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 5,
+  "new_candidates": [
+    {
+      "author_login": "cboostjvisser",
+      "body": "Could the fix in #6559 be backported to 2.14.x for ROS 2 Jazzy? The branch still waits for port_wait_timeout_ms in healthy_check(), approximately 333 ms with the default timeout. The 3.2.x backport was merged in #6605.\n\nTested at: https://github.com/eProsima/Fast-DDS/issues/6535#issuecomment-6513418612",
+      "created_at": "2026-12-28T11:16:37Z",
+      "html_url": "https://github.com/eProsima/Fast-DDS/issues/6742",
+      "id": "eProsima/Fast-DDS#6742",
+      "issue_number": 6742,
+      "labels": [
+        "triage"
+      ],
+      "repository": "eProsima/Fast-DDS",
+      "surface_sha256": "077cc08b61c50db5135cc3b862d48b3324b49a8c505ab01d68a77fca1f1e8224",
+      "title": "Backport healthy shared memory port latency fix to 2.14.x"
+    },
+    {
+      "author_login": "aadishagr",
+      "body": "### Ticket Type\n\n\ud83d\udca1 Feature Request / Improvement\n\n### Description\n\n**Goal:** let more than one consumer read one frame's prefix at serving time. A VLA's prefix \u2014 image tokens, prompt, state \u2014 is the expensive part of a decision and it is not specific to the action head. Ask the same checkpoint a question about the frame it is acting on (\"where is the bowl?\", \"did the grasp succeed?\") and today that prefix is built a second time, because a text consumer has no way to reach the one the action head just built. Worse than the duplicated arithmetic is what it does to control latency: with one device and no priority, an action that arrives while a 32-token answer is in flight waits for the whole answer.\n\n**Proposal:** an opt-in inference-time wrapper, `UnifiedCachePolicy`, that\n\n- builds the prefix once per decision and publishes it, versioned and reference-counted, so a text request keeps reading the frame it was submitted on even as newer frames arrive;\n- lets text requests decode *against* the published prefix without writing into it (each request carries its own KV block; the two are joined per step into a fresh cache);\n- schedules the device from one point: every pending action first, then at most `text_token_budget` tokens round-robin, re-checking the action queue after every token. Inline it is a plain call; `start()` runs the same schedule on a worker thread, which is the only arrangement in which an action can arrive mid-token.\n\nNothing changes unless a user submits text. No config default, no factory change, no new path for existing users. The per-policy work is a three-method adapter (`prefill`, `run_action`, `text_step`), each delegating to the policy's own methods so the shared path stays bit-identical to the unmodified one; it is independent of the inter-frame reuse proposal in #5906 / #5591, and the two compose on the same prefix.\n\n### Context & Reproduction\n\nUsage:\n\n```python\nfrom lerobot.inference import UnifiedCachePolicy\n\npolicy = UnifiedCachePolicy(PI05Policy.from_pretrained(\"lerobot/pi05_libero\"))\n\naction = policy.select_action(batch)                         # publishes this frame's prefix\nrequest = policy.submit_text(prompt_ids, max_new_tokens=32)  # reads that same prefix\nwhile not request.done:\n    policy.select_action(batch)                              # actions keep running at full rate\n    policy.tick()                                            # text advances in the gap\n```\n\nWhat has been measured so far (details and the harness are in the PR):\n\n- **Exactness** (A100, `lerobot/pi05_libero_finetuned_v044` and `lerobot/pi05_libero_base`, real LIBERO frames, 20 decisions \u00d7 3 arms \u00d7 2 repetitions \u00d7 3 question rates per checkpoint): every answer decoded over the shared prefix is token-identical to one decoded over a privately prefilled prefix, and every action is bit-identical to the unwrapped policy.\n- **Cost:** one question per 10 / 5 / 2 decisions saves 8.4% / 15.5% / 31.3% of total FLOPs (`torch.utils.flop_counter`); the unified arm stays flat at ~101 TFLOP for 20 decisions however many questions are asked, while each isolated question costs a full ~4.7 TFLOP prefill. Decision rate 1.02\u20131.06\u00d7 \u2014 smaller than the FLOPs, since \u03c0\u2080.\u2085's action expert dominates latency.\n- **Latency:** an action arriving while a 32-token answer is in flight waits 631\u2013681 ms when each consumer prefills for itself (the device is held for the whole answer) and p95 9.4\u201321.4 ms under the shared worker (8 preemptions in 8 trials on both checkpoints) \u2014 a bound of about one token, independent of answer length.\n- The same arms on an Intel Arc Pro B60 (XPU) gave identical FLOPs savings, 1.03\u20131.09\u00d7 decision rate and 1273\u20131295 ms \u2192 p95 36 ms, so nothing in it is vendor-specific.\n\nImplementation: #5592 (wrapper, store, scheduler, \u03c0\u2080.\u2085 adapter, docs, tests), standalone on `main`. SmolVLA is the natural second adapter; the autoregressive and reasoning families are out of scope until a prefix-sharing design for them exists.\n\nOpen questions for maintainers:\n\n1. Is one worker with per-token preemption the right serving model here, or should this plug into the async inference engine in `lerobot.inference` instead of wrapping the policy?\n2. Greedy decoding only, with sampling and stop sequences left to the caller \u2014 is that the right boundary for a first version?\n\n### Checklist\n\n- [x] I have searched existing tickets to ensure this isn't a duplicate.\n- [x] I am using the latest version of the `main` branch.\n- [x] I have verified this is not an environment-specific problem.\n\n### Additional Info / Workarounds\n\nNo workaround today short of running a second copy of the VLM for text, which doubles memory and still competes for the device. The wrapper is opt-in and has no effect unless constructed, so the risk to existing users is nil.\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)\n\n",
+      "created_at": "2026-12-28T06:55:25Z",
+      "html_url": "https://github.com/huggingface/lerobot/issues/5909",
+      "id": "huggingface/lerobot#5909",
+      "issue_number": 5909,
+      "labels": [
+        "documentation",
+        "enhancement",
+        "question",
+        "policies",
+        "tests",
+        "performance",
+        "configuration"
+      ],
+      "repository": "huggingface/lerobot",
+      "surface_sha256": "dfba1c7d309e556cebff58852b72d53c238b016a717d7dc8d53ae82cf0b0c61e",
+      "title": "Share one frame's prefix between a VLA's action head and text queries (unified KV cache, opt-in)"
+    },
+    {
+      "author_login": "aadishagr",
+      "body": "## Follow-up: let the two prefix-side wrappers compose\n\n#5591 (`KVReusePolicy`, inter-frame KV cache reuse) and #5592 (`UnifiedCachePolicy`, one frame's prefix shared with text queries) both remove prefix work on the same VLA. They are developed as independent PRs so each can be reviewed on its own. Once both have landed, they should work together.\n\n### What happens today\n\nNeither nesting order composes:\n\n- `UnifiedCachePolicy(KVReusePolicy(policy))` \u2014 the unified wrapper resolves its own adapter and runs `prefill` on every decision, bypassing the reuse wrapper's frame check. Actions are correct, but no reuse happens.\n- `KVReusePolicy(UnifiedCachePolicy(policy))` \u2014 the reuse wrapper owns the decision, so the unified wrapper never publishes a prefix and every `submit_text()` fails as if no decision had run.\n\n### What it takes\n\nAn earlier, stacked revision of #5592 did this and it passed its tests (six CPU tests plus one real \u03c0\u2080.\u2085 forward pass: a replayed prefix is shared with text, bit-identically, and is not counted as a new prefill). Two ways to bring it back:\n\n1. **Unified wrapper delegates to the reuse wrapper.** Given a `KVReusePolicy`, run the decision through it and publish whatever prefix that call ended up using \u2014 replayed or fresh. `PrefixStore.publish` is already identity-idempotent for exactly this. The combination must either refuse `reuse_mode=\"off\"` or fall back to the staged path, so a decision always publishes.\n2. **Reuse becomes a property of `prefill`.** The unified adapter checks the frame and returns the cached prefix object for a byte-identical one. No nesting, but it duplicates the frame check #5591 owns.\n\nEither way the two \u03c0\u2080.\u2085 prefix types (one per package, same three fields) should become one.\n\n### Expectation\n\nLess than the product of the two speedups. Both remove prefix work; once one has removed it the other has nothing left to take. They are worth combining because they cover different situations: reuse when the camera is slower than the control loop, unified caching when something other than the action head wants the frame.\n\nBlocked on #5591 and #5592.\n",
+      "created_at": "2026-12-28T09:36:57Z",
+      "html_url": "https://github.com/huggingface/lerobot/issues/5913",
+      "id": "huggingface/lerobot#5913",
+      "issue_number": 5913,
+      "labels": [
+        "policies",
+        "tests",
+        "performance",
+        "sensors"
+      ],
+      "repository": "huggingface/lerobot",
+      "surface_sha256": "daedc7ba772635ad325b6f517ec49df5c09521ccfbddca99bc5a3f847b4774c4",
+      "title": "Compose inter-frame KV reuse (#5591) with the unified KV cache (#5592) once both land"
+    },
+    {
+      "author_login": "shuspieler",
+      "body": "### Description\n\nEnvironment\n\n- Isaac Sim 6.2.0, Kit 110.4.0, Replicator 1.13.38, Warp 1.17.0\n- Linux x86_64, headless container, single NVIDIA RTX 4090 D, driver 595.112.13\n- Synchronous rendering with three RGB-D render products. The affected observation came from the 1280 \u00d7 720 head camera, using the legacy Camera runtime and `distance_to_image_plane` on CPU.\n\n## Reproduction and observations\n\n1. Run a headless scene with three RGB-D cameras and a CPU depth annotator at 1280 \u00d7 720 for one camera. Keep stepping and collecting frames normally.\n2. Log width, height, buffer size, and strides on the depth annotator at entry and immediately before Replicator converts the result to an array.\n3. The issue is intermittent. A failing acquisition recorded both dimensions as 0, with a nonempty buffer of 3,686,400 bytes and a row stride of 5,120 bytes. The acquisition did not complete. The simulator stopped advancing physics and publishing new images.\n\nIn diagnostic runs, the earliest public outputs where we observed inconsistent metadata came from `omni.syntheticdata.SdRenderVarPtr` for `DistanceToImagePlaneSDhost`. In one ordinary acquisition its metadata changed from width 1280, height 720, buffer size 3,686,400 bytes and strides [4, 5120] to width 1280, height 0, buffer size 0 and strides [0, 0] in approximately 0.25 ms. Other observations showed one dimension at 0 while size and strides still described the 1280 \u00d7 720 image. These logs sample separate attribute reads and do not establish the renderer's frame identity for each field.\n\nThe Python call path for the failing acquisition was the camera render callback \u2192 `Annotator.get_data()` \u2192 `_reshape_output_ptr()` \u2192 Warp contiguous copy. At zero width and height, the reader took its flat-array fallback with image strides still present. This was confirmed in an isolated reproduction using a minidump and the corresponding camera log.\n\n## Expected behavior\n\nExpose coherent metadata for a completed depth frame, or return an empty result when the frame is unavailable. A transient empty or incomplete frame should not stop subsequent simulation steps and camera publications.\n\n## Questions for NVIDIA\n\n- Is there a known issue or patched build involving `SdRenderVarPtr` or the `DistanceToImagePlaneSDhost` output in Kit 110.4?\n- Is there a supported 6.2 API or diagnostic setting that lets the consumer read dimensions, strides, and buffer lifetime from the same completed render result?\n- Can you confirm which component publishes zero dimensions during this transition? What additional frame identifier or diagnostic capture would help distinguish render-result rollover from output publication in `SdRenderVarPtr`?\n\nWe evaluated an application-side guard that skips inconsistent CPU depth reads before conversion. Controlled checks reject the recorded invalid metadata, and normal RGB, depth, and RTSP output recovered after a scene reset in an isolated run. The isolation run did not reproduce the exact crashing metadata at the guarded call boundary. A redacted traceback or additional measurements can be provided on request.\n\nRelated report: https://github.com/isaac-sim/IsaacSim/issues/966 covers empty frames during warm-up and render-product cleanup between stages. The failure reported here occurs after successful streaming during a steady run and includes inconsistent metadata for a nonempty depth buffer.\n\n### Isaac Sim version\n\n6.2.0 (Kit 110.4.0)\n\n### Operating System (OS)\n\nUbuntu 22.04.5 LTS (container); Ubuntu 22.04.4 LTS (host)\n\n### GPU Name\n\nNVIDIA GeForce RTX 4090 D\n\n### GPU Driver and CUDA versions\n\nDriver 595.112.13, CUDA 13.2 (reported by nvidia-smi)\n\n### Logs\n\n_No response_\n\n### Additional information\n\n_No response_",
+      "created_at": "2026-12-28T06:46:34Z",
+      "html_url": "https://github.com/isaac-sim/IsaacSim/issues/1005",
+      "id": "isaac-sim/IsaacSim#1005",
+      "issue_number": 1005,
+      "labels": [
+        "isaac-sim-sensors",
+        "isaac-sim-v6-2-0",
+        "isaac-sim-v4-0-0"
+      ],
+      "repository": "isaac-sim/IsaacSim",
+      "surface_sha256": "b9f3a13727a9f1f01a9dcf03e88242ec93f5b888aaed9d205997c1407b110ed5",
+      "title": "Isaac Sim 6.2: intermittent zero dimensions on CPU depth readback stop the simulator"
+    },
+    {
+      "author_login": "lnotspotl",
+      "body": "### \ud83d\udc1e Bug\n\nPinocchio doesn't install its headers by copying the whole folder. sources.cmake lists every header by name, and only the listed ones get installed. PRs #2943 and #2956 added two new constraint types, in three new headers, and made constraints.hpp include them.\n\n### Reproduction steps\n\n**Reproduction steps**\n```bash\necho '#include <pinocchio/constraints.hpp>' > t.cpp\npixi exec -c conda-forge -s pinocchio=4.2.0 -s gxx=15 bash -c \\\n  'x86_64-conda-linux-gnu-g++ -std=c++17 -fsyntax-only -I$CONDA_PREFIX/include -I$CONDA_PREFIX/include/eigen3 t.cpp'\n```\n\n### Relevant log output / Error message\n\n```shell\nIn file included from t.cpp:1:\n$CONDA_PREFIX/include/pinocchio/constraints.hpp:93:10: fatal error: pinocchio/src/constraints/relative-point-kinematics.hxx: No such file or directory\n   93 | #include \"pinocchio/src/constraints/relative-point-kinematics.hxx\"\n      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\ncompilation terminated.\n```\n\n### System Info\n```shell\nUbuntu 26.04.1, x86-64, everything from conda-forge (pixi)\npinocchio 4.2.0 (libpinocchio-4.2.0-ha3abd05_0), eigen 5.0.1, libboost 1.90.0, libcoal 3.0.4\ng++ 15.3.0\n```\n\n### Checklist\n\n- [x] I have read the [contributing guidelines](https://github.com/stack-of-tasks/pinocchio/blob/devel/CONTRIBUTING.md)\n- [x] I have checked that all my packages are installed from the same package manager (conda-forge, Nix, PyPI, robotpkg, ROS, ...)\n- [x] I have checked that there is no similar [issue](https://github.com/stack-of-tasks/pinocchio/issues)/[discussion](https://github.com/stack-of-tasks/pinocchio/discussions) in the repo\n- [x] I have provided a minimal and working example to reproduce the bug\n- [x] I have used [Markdown code blocks](https://help.github.com/en/articles/creating-and-highlighting-code-blocks) for code, stack traces and compiler errors\n- [x] I have used an AI assistant",
+      "created_at": "2026-12-28T12:13:18Z",
+      "html_url": "https://github.com/stack-of-tasks/pinocchio/issues/3034",
+      "id": "stack-of-tasks/pinocchio#3034",
+      "issue_number": 3034,
+      "labels": [
+        "bug"
+      ],
+      "repository": "stack-of-tasks/pinocchio",
+      "surface_sha256": "b8e75fcfbeb0f3ee6731d40d27b64f7ab12fb76fe706b1eb040f80f9ad919cf0",
+      "title": "[Bug]: pinocchio/src/constraints/relative-point-kinematics.hxx: No such file or directory"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1664,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-28T12:24:07Z",
+  "schema_version": 1
+}
