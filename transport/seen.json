@@ -25027,6 +25027,28 @@
       "source": "inbox/FIRST_SEEN_20261228T122407Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "b8e75fcfbeb0f3ee6731d40d27b64f7ab12fb76fe706b1eb040f80f9ad919cf0"
+    },
+    {
+      "created_at": "2026-12-28T13:07:55Z",
+      "first_frozen_at": "2026-12-28T16:22:32Z",
+      "id": "huggingface/lerobot#5915",
+      "issue_number": 5915,
+      "prediction_deadline_at": "2026-12-28T22:22:32Z",
+      "repository": "huggingface/lerobot",
+      "source": "inbox/FIRST_SEEN_20261228T162232Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "8e3c267ddf07ed2bdf04dedeab0e09c88c7524d010c552a5c120cc65ef8a4339"
+    },
+    {
+      "created_at": "2026-12-28T15:15:22Z",
+      "first_frozen_at": "2026-12-28T16:22:32Z",
+      "id": "isaac-sim/IsaacLab#9968",
+      "issue_number": 9968,
+      "prediction_deadline_at": "2026-12-28T22:22:32Z",
+      "repository": "isaac-sim/IsaacLab",
+      "source": "inbox/FIRST_SEEN_20261228T162232Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "133f2e4b7168e839a9821a90a252532356948b176cef310b8ca3922abd50817e"
     }
   ]
 }
