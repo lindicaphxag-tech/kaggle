@@ -1,0 +1,31 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 1,
+  "new_candidates": [
+    {
+      "author_login": "aadishagr",
+      "body": "### Ticket Type\n\n\ud83d\udca1 Feature Request / Improvement\n\n### Description\n\n**Goal:** cut the per-decision inference cost of VLA policies (\u03c0\u2080.\u2085, SmolVLA, and later the other families in LeRobot) at serving time, without changing their outputs, by not recomputing what did not change between two consecutive decisions.\n\nA VLA rebuilds its whole prefix on every `predict_action_chunk`: vision tower per camera, prefix embedding, prefix KV. Most of that prefix is image tokens, and between two consecutive decisions most cameras have barely moved. A camera at 10 fps behind a 20 Hz control loop hands the **same buffer** to every second decision, and the policy re-embeds it anyway. On \u03c0\u2080.\u2085 the prefix and vision tower are ~92% of the FLOPs of a call; on SmolVLA ~80\u201390%.\n\n**Proposal:** an opt-in, inference-only wrapper (`KVReusePolicy`) that\n\n- keeps a camera's vision features when its frame is byte-identical to the previous one (per camera, so a moving wrist camera does not invalidate a static scene camera),\n- replays the prefix KV when every prefix input (all frames, language tokens and mask, state, camera presence masks) is unchanged,\n- and otherwise falls back to the policy's own untouched code path.\n\nPer-policy work lives in a small adapter (`KVReuseAdapter`) that calls the policy's own methods for each stage, so the default `exact` mode is bit-identical to no reuse at all. Nothing on an existing call path changes; the feature only exists inside the wrapper the user constructs.\n\n### Context & Reproduction\n\nUsage:\n\n```python\nfrom lerobot.inference import KVReuseConfig, KVReusePolicy\n\npolicy = KVReusePolicy(policy, KVReuseConfig(reuse_mode=\"exact\"))\naction = policy.select_action(batch)  # unchanged call site\n```\n\nWhat has been measured so far (details, per-sequence tables and the harness are in the PR):\n\n- **Exactness:** on an A100, four released checkpoints (`lerobot/smolvla_base`, `lerobot/smolvla_libero`, `lerobot/pi05_libero_finetuned_v044`, `lerobot/pi05_base`) \u00d7 150 calls each on LIBERO frames: `exact` mode is bit-identical to the unwrapped policy on every call, with 120 of the 150 calls per checkpoint served from the cache.\n- **Cost:** FLOPs saved per cached call, measured with `torch.utils.flop_counter`: 72\u201380% (SmolVLA) and 13% (\u03c0\u2080.\u2085) when only the vision tower is reused, 82\u201392% when the full prefix is replayed. Wall-clock gain is smaller, since the action expert dominates latency on \u03c0\u2080.\u2085; the PR states both numbers.\n- **Approximate mode (`strict`)** exists behind an explicit uint8-level threshold and is off by default; at a sensor-noise threshold it never reused a moving frame in the sweep.\n\nImplementation: #5591 (wrapper, protocol, \u03c0\u2080.\u2085 and SmolVLA adapters, docs, tests). Stacked on it: #5592 (sharing one frame's prefix between action and text consumers). The remaining policy families (the other Qwen-VL policies, Florence-2 / InternVL / Molmo, Gemma 3 / Qwen3.5, the autoregressive decoders \u03c0\u2080-FAST and NAT-VLA) are follow-up adapters against the same protocol, and video-input and reasoning models need a separate design.\n\nOpen questions for maintainers:\n\n1. Is `lerobot.inference` the right home, next to RTC, for a serving-time wrapper like this?\n2. Should the adapter protocol live with each policy (e.g. `policies/pi05/kv_reuse.py`) or stay centralised under `inference/kv_reuse/adapters/` as in the PR?\n\n### Checklist\n\n- [x] I have searched existing tickets to ensure this isn't a duplicate.\n- [x] I am using the latest version of the `main` branch.\n- [x] I have verified this is not an environment-specific problem.\n\n### Additional Info / Workarounds\n\nNo workaround today: the only way to avoid re-embedding an unchanged camera is to drop decisions, which costs control rate. The wrapper is opt-in and has no effect unless constructed, so the risk to existing users is nil.\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+      "created_at": "2026-12-28T05:31:55Z",
+      "html_url": "https://github.com/huggingface/lerobot/issues/5906",
+      "id": "huggingface/lerobot#5906",
+      "issue_number": 5906,
+      "labels": [
+        "documentation",
+        "enhancement",
+        "policies",
+        "tests",
+        "performance",
+        "sensors"
+      ],
+      "repository": "huggingface/lerobot",
+      "surface_sha256": "41d72c20751d7939b1b38a35c966c23fa9fbe525f4371ec0559e8ad3db37646d",
+      "title": "Inter-frame KV cache reuse for VLA inference (opt-in, bit-exact by default)"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1661,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-28T06:04:28Z",
+  "schema_version": 1
+}

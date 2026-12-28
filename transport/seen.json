@@ -24705,35 +24705,47 @@
     },
     {
       "created_at": "2026-12-27T19:54:10Z",
+      "expiry_recorded_at": "2026-12-28T06:03:12Z",
+      "expiry_sha256": "1bddbb5340a99a0986a07ce6eebd121ba6ee285e05a490f5c8313ec5f4133013",
+      "expiry_source": "expirations/huggingface__lerobot__5901.json",
       "first_frozen_at": "2026-12-27T23:15:26Z",
       "id": "huggingface/lerobot#5901",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 5901,
       "prediction_deadline_at": "2026-12-28T05:15:26Z",
       "repository": "huggingface/lerobot",
       "source": "inbox/FIRST_SEEN_20261227T231526Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "4bdb11bfe117e4a48843391e0977b1293dd2ed929352c966a45523fad98d0d26"
     },
     {
       "created_at": "2026-12-27T21:16:05Z",
+      "expiry_recorded_at": "2026-12-28T06:03:12Z",
+      "expiry_sha256": "548e6eac88dd5e5d0ebfa8a17d31d4c5a384367e820d427a9fedff9215e322bb",
+      "expiry_source": "expirations/huggingface__lerobot__5902.json",
       "first_frozen_at": "2026-12-27T23:15:26Z",
       "id": "huggingface/lerobot#5902",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 5902,
       "prediction_deadline_at": "2026-12-28T05:15:26Z",
       "repository": "huggingface/lerobot",
       "source": "inbox/FIRST_SEEN_20261227T231526Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "487451715a6210423044a77c8f68f10ad16d84daa98d51153a562c05c70a1950"
     },
     {
       "created_at": "2026-12-27T22:36:15Z",
+      "expiry_recorded_at": "2026-12-28T06:03:12Z",
+      "expiry_sha256": "5ae201a2b1edb22189ab2c0ed4d32f938cb3f1a6baec4a5a4730364c5f7a8ddc",
+      "expiry_source": "expirations/tesseract-robotics__tesseract__1466.json",
       "first_frozen_at": "2026-12-27T23:15:26Z",
       "id": "tesseract-robotics/tesseract#1466",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 1466,
       "prediction_deadline_at": "2026-12-28T05:15:26Z",
       "repository": "tesseract-robotics/tesseract",
       "source": "inbox/FIRST_SEEN_20261227T231526Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "98ce938e8ccc53de4e123c95afb73844e762bf5161ecaf2cb53653a81459020f"
     },
     {
@@ -24889,6 +24901,17 @@
       "source": "inbox/FIRST_SEEN_20261228T031713Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "6ba83d52f06d77bb80f830622b298f695bd1a954d8345b8a9ce4d3c428d67a95"
+    },
+    {
+      "created_at": "2026-12-28T05:31:55Z",
+      "first_frozen_at": "2026-12-28T06:04:28Z",
+      "id": "huggingface/lerobot#5906",
+      "issue_number": 5906,
+      "prediction_deadline_at": "2026-12-28T12:04:28Z",
+      "repository": "huggingface/lerobot",
+      "source": "inbox/FIRST_SEEN_20261228T060428Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "41d72c20751d7939b1b38a35c966c23fa9fbe525f4371ec0559e8ad3db37646d"
     }
   ]
 }
