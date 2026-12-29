@@ -1,0 +1,96 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 7,
+  "new_candidates": [
+    {
+      "author_login": "utkarshanand140",
+      "body": "## Bug report\n\n**Required Info:**\n\n- Operating System:\n  - Ubuntu 26.04 (Nav2 Rolling Docker image)\n- Computer:\n  - x86_64 PC\n- ROS2 Version:\n  - Rolling binaries\n- Version or commit hash:\n  - `main` at 3a47c0751, built with the sanitizer option from #7024\n- DDS implementation:\n  - CycloneDDS\n\n#### Steps to reproduce issue\n\nFrom the root of the workspace, with the #7024 branch:\n\n```\nsrc/navigation2/tools/run_sanitizers asan -- --ctest-args -R 'test_planner_(costmaps|random|is_path_valid)'\n```\n\nIt happens every time.\n\n#### Expected behavior\n\nNo reports.\n\n#### Actual behavior\n\nASan reports a use-after-free or a double free in all three tests.\n\n`setCostmap()` (`planner_tester.hpp:85`) deletes the costmap's own buffer and puts the new one in a local pointer. The costmap keeps pointing at the freed memory.\n\nIt also resizes only the master costmap and not the layers, so the update loop then reads past the end of the obstacle layer.\n\n#### Additional information\n\nFound while running the system tests with sanitizers for #6349. It's only in test code.\n\nCopying into the existing buffer and calling `resizeMap()` on the layered costmap makes ASan clean on all three. TSan still reports `test_planner_random` after that, because the test resizes the costmap while its publisher is reading the size.\n",
+      "created_at": "2026-12-29T22:36:05Z",
+      "html_url": "https://github.com/ros-navigation/navigation2/issues/7039",
+      "id": "ros-navigation/navigation2#7039",
+      "issue_number": 7039,
+      "labels": [],
+      "repository": "ros-navigation/navigation2",
+      "surface_sha256": "18fc08049e0878fddf70924e75a9de9965f0c5620a1755c84bd386c97c126bc7",
+      "title": "[nav2_system_tests] planner_tester frees the costmap buffer and causes a use-after-free"
+    },
+    {
+      "author_login": "utkarshanand140",
+      "body": "## Bug report\n\n**Required Info:**\n\n- Operating System:\n  - Ubuntu 26.04 (Nav2 Rolling Docker image)\n- Computer:\n  - x86_64 PC\n- ROS2 Version:\n  - Rolling binaries\n- Version or commit hash:\n  - `main` at 3a47c0751, built with the sanitizer option from #7024\n- DDS implementation:\n  - CycloneDDS\n\n#### Steps to reproduce issue\n\nFrom the root of the workspace, with the #7024 branch:\n\n```\nsrc/navigation2/tools/run_sanitizers asan -- --ctest-args -R test_planner_plugins\n```\n\nIt happens every time.\n\n#### Expected behavior\n\nNo leak.\n\n#### Actual behavior\n\nThe `ThetaStar` constructor does `exp_node = new tree_node` (`theta_star.cpp:31`) and nothing deletes it, so 48 bytes leak each time the planner is configured.\n\n#### Additional information\n\nFound while running the system tests with sanitizers for #6349. Tiny leak, but easy to fix by making it a normal member or a `unique_ptr`.\n",
+      "created_at": "2026-12-29T22:36:06Z",
+      "html_url": "https://github.com/ros-navigation/navigation2/issues/7040",
+      "id": "ros-navigation/navigation2#7040",
+      "issue_number": 7040,
+      "labels": [],
+      "repository": "ros-navigation/navigation2",
+      "surface_sha256": "2954f5ad3d601c4691016d4efcd42d2fedec9a0cb5f2af621771cc57f1fdd599",
+      "title": "[nav2_theta_star_planner] exp_node is never deleted"
+    },
+    {
+      "author_login": "utkarshanand140",
+      "body": "## Bug report\n\n**Required Info:**\n\n- Operating System:\n  - Ubuntu 26.04 (Nav2 Rolling Docker image)\n- Computer:\n  - x86_64 PC\n- ROS2 Version:\n  - Rolling binaries\n- Version or commit hash:\n  - `main` at 3a47c0751, built with the sanitizer option from #7024\n- DDS implementation:\n  - CycloneDDS\n\n#### Steps to reproduce issue\n\nFrom the root of the workspace, with the #7024 branch:\n\n```\nsrc/navigation2/tools/run_sanitizers tsan -- --ctest-args -R test_keepout_filter\n```\n\nSeen in 4 of 5 runs.\n\n#### Expected behavior\n\nThe costmap is only read while its mutex is held.\n\n#### Actual behavior\n\n`DWBLocalPlanner::computeVelocityCommands()` unlocks the costmap and then calls `publishCostGrid()` (`dwb_local_planner.cpp:264-267`, and again at 278-281). The critics read the costmap in there while the update loop can be changing it.\n\n#### Additional information\n\nFound while running the system tests with sanitizers for #6349. Only happens with `publish_cost_grid_pc: true`, which is off by default. I haven't seen it crash. The worst I'd expect is a wrong cost in the published cloud.\n",
+      "created_at": "2026-12-29T22:36:07Z",
+      "html_url": "https://github.com/ros-navigation/navigation2/issues/7041",
+      "id": "ros-navigation/navigation2#7041",
+      "issue_number": 7041,
+      "labels": [],
+      "repository": "ros-navigation/navigation2",
+      "surface_sha256": "af87fedc2d196af1aa506d45074c2bf083f8ef5825dd3f743857c4ae67a02a2b",
+      "title": "[nav2_dwb_controller] publishCostGrid reads the costmap without the lock"
+    },
+    {
+      "author_login": "utkarshanand140",
+      "body": "## Bug report\n\n**Required Info:**\n\n- Operating System:\n  - Ubuntu 26.04 (Nav2 Rolling Docker image)\n- Computer:\n  - x86_64 PC\n- ROS2 Version:\n  - Rolling binaries\n- Version or commit hash:\n  - `main` at 3a47c0751, built with the sanitizer option from #7024\n- DDS implementation:\n  - CycloneDDS\n\n#### Steps to reproduce issue\n\nFrom the root of the workspace, with the #7024 branch:\n\n```\nsrc/navigation2/tools/run_sanitizers tsan -- --ctest-args -R test_assisted_teleop_behavior\n```\n\nSeen in 4 of 5 runs.\n\n#### Expected behavior\n\nThe command is read and written under a lock.\n\n#### Actual behavior\n\nThe `cmd_vel_teleop` callback writes `teleop_twist_` (`assisted_teleop.cpp:54-62`) while the action thread reads it in `onCycleUpdate()` (lines 128, 133 and 199). There's no lock.\n\n#### Additional information\n\nFound while running the system tests with sanitizers for #6349. I haven't seen it cause a problem, but the action thread could use a command that's half old and half new.\n",
+      "created_at": "2026-12-29T22:36:08Z",
+      "html_url": "https://github.com/ros-navigation/navigation2/issues/7042",
+      "id": "ros-navigation/navigation2#7042",
+      "issue_number": 7042,
+      "labels": [],
+      "repository": "ros-navigation/navigation2",
+      "surface_sha256": "5c159e2921591588c9fed85fa6d25be4a575b2352048c8ec58cf164a137c9eb9",
+      "title": "[nav2_behaviors] Data race on teleop_twist_ in AssistedTeleop"
+    },
+    {
+      "author_login": "utkarshanand140",
+      "body": "## Bug report\n\n**Required Info:**\n\n- Operating System:\n  - Ubuntu 26.04 (Nav2 Rolling Docker image)\n- Computer:\n  - x86_64 PC\n- ROS2 Version:\n  - Rolling binaries\n- Version or commit hash:\n  - `main` at 3a47c0751, built with the sanitizer option from #7024\n- DDS implementation:\n  - CycloneDDS\n\n#### Steps to reproduce issue\n\nFrom the root of the workspace, with the #7024 branch:\n\n```\nsrc/navigation2/tools/run_sanitizers tsan -- --ctest-args -R test_speed_filter_global\n```\n\nSeen in 1 of 5 runs, so it may take a few tries.\n\n#### Expected behavior\n\nThe old kinematics are not freed while something is still copying them.\n\n#### Actual behavior\n\n`getKinematics()` loads the pointer and then copies what it points to (`kinematic_parameters.hpp:150-157`). If a speed limit arrives in between, `update_kinematics()` swaps the pointer and deletes the old object (`kinematic_parameters.cpp:281-288`) while it's being copied.\n\n#### Additional information\n\nFound while running the system tests with sanitizers for #6349. #5706 reported this before and #5720 fixed part of it, but the gap between the load and the copy is still there. I haven't seen it crash.\n\nA mutex around both, or an atomic `shared_ptr`, should close it.\n",
+      "created_at": "2026-12-29T22:36:09Z",
+      "html_url": "https://github.com/ros-navigation/navigation2/issues/7043",
+      "id": "ros-navigation/navigation2#7043",
+      "issue_number": 7043,
+      "labels": [],
+      "repository": "ros-navigation/navigation2",
+      "surface_sha256": "06a34e20609bbdfce7f22a29b44a7ff4270b9e97171b1648ac282925645ef3e4",
+      "title": "[nav2_dwb_controller] KinematicsHandler can still free kinematics while they are being read"
+    },
+    {
+      "author_login": "utkarshanand140",
+      "body": "## Bug report\n\n**Required Info:**\n\n- Operating System:\n  - Ubuntu 26.04 (Nav2 Rolling Docker image)\n- Computer:\n  - x86_64 PC\n- ROS2 Version:\n  - Rolling binaries\n- Version or commit hash:\n  - `main` at 3a47c0751, built with the sanitizer option from #7024\n- DDS implementation:\n  - CycloneDDS\n\n#### Steps to reproduce issue\n\nFrom the root of the workspace, with the #7024 branch:\n\n```\nsrc/navigation2/tools/run_sanitizers tsan -- --ctest-args -R test_waypoint_follower\n```\n\nSeen in 1 of 5 runs, so it may take a few tries.\n\n#### Expected behavior\n\n`settings_` is only changed while `noise_lock_` is held.\n\n#### Actual behavior\n\n`NoiseGenerator::reset()` sets `settings_` and `is_holonomic_` before it takes `noise_lock_` (`noise_generator.cpp:82-87`). The noise thread can be reading them at that moment in `generateNoisedControls()`.\n\n#### Additional information\n\nFound while running the system tests with sanitizers for #6349. I haven't seen it cause a problem. Moving those two lines inside the lock should fix it.\n",
+      "created_at": "2026-12-29T22:36:11Z",
+      "html_url": "https://github.com/ros-navigation/navigation2/issues/7044",
+      "id": "ros-navigation/navigation2#7044",
+      "issue_number": 7044,
+      "labels": [],
+      "repository": "ros-navigation/navigation2",
+      "surface_sha256": "a99f4a4b19e057a74cc0619f9f68696456c4d3a59ecf5a859bdc4d2602e80f15",
+      "title": "[nav2_mppi_controller] NoiseGenerator::reset changes settings outside the lock"
+    },
+    {
+      "author_login": "utkarshanand140",
+      "body": "## Bug report\n\n**Required Info:**\n\n- Operating System:\n  - Ubuntu 26.04 (Nav2 Rolling Docker image)\n- Computer:\n  - x86_64 PC\n- ROS2 Version:\n  - Rolling binaries\n- Version or commit hash:\n  - `main` at 3a47c0751, built with the sanitizer option from #7024\n- DDS implementation:\n  - CycloneDDS\n\n#### Steps to reproduce issue\n\nFrom the root of the workspace, with the #7024 branch:\n\n```\nsrc/navigation2/tools/run_sanitizers tsan -- --ctest-args -R test_bt_navigator_with_dijkstra\n```\n\nIt doesn't show up often. I saw it in an earlier run, but not in the last 5 full runs of the system tests.\n\n#### Expected behavior\n\nThe pose is copied under `mutex_` before it's written to the file.\n\n#### Actual behavior\n\n`savePoseTimerCallback()` reads `last_published_pose_` through a reference with no lock (`amcl_node.cpp:1572`), while the laser callback can be writing it at line 873.\n\n#### Additional information\n\nFound while running the system tests with sanitizers for #6349. The saved pose could mix values from two updates. I haven't seen that happen.\n",
+      "created_at": "2026-12-29T22:36:11Z",
+      "html_url": "https://github.com/ros-navigation/navigation2/issues/7045",
+      "id": "ros-navigation/navigation2#7045",
+      "issue_number": 7045,
+      "labels": [],
+      "repository": "ros-navigation/navigation2",
+      "surface_sha256": "428660bcc61bc604ef1536e6625588e12725fbc32882bf0b4d84d7c641baca9c",
+      "title": "[nav2_amcl] savePoseTimerCallback reads last_published_pose_ without the lock"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1706,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-29T22:42:08Z",
+  "schema_version": 1
+}

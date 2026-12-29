@@ -25425,24 +25425,32 @@
     },
     {
       "created_at": "2026-12-29T14:19:56Z",
+      "expiry_recorded_at": "2026-12-29T22:40:31Z",
+      "expiry_sha256": "167ee0bfa9d65fc80440d096762632b688ee17373490d9d3f16885be003d111f",
+      "expiry_source": "expirations/isaac-sim__IsaacLab__9990.json",
       "first_frozen_at": "2026-12-29T16:31:48Z",
       "id": "isaac-sim/IsaacLab#9990",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 9990,
       "prediction_deadline_at": "2026-12-29T22:31:48Z",
       "repository": "isaac-sim/IsaacLab",
       "source": "inbox/FIRST_SEEN_20261229T163148Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "7d6c60071fc21b9f433ec7e7e2a1fc3c97307575c6116fce6ab247c7b1c56c21"
     },
     {
       "created_at": "2026-12-29T14:14:16Z",
+      "expiry_recorded_at": "2026-12-29T22:40:31Z",
+      "expiry_sha256": "35c96badb0122c4dd747bba61c6a40286811f4f34e7ab9698cbb1a0fd5b9b757",
+      "expiry_source": "expirations/tesseract-robotics__tesseract__1471.json",
       "first_frozen_at": "2026-12-29T16:31:48Z",
       "id": "tesseract-robotics/tesseract#1471",
+      "independence_class": "UNADJUDICATED",
       "issue_number": 1471,
       "prediction_deadline_at": "2026-12-29T22:31:48Z",
       "repository": "tesseract-robotics/tesseract",
       "source": "inbox/FIRST_SEEN_20261229T163148Z.json",
-      "status": "candidate-frozen-awaiting-prediction",
+      "status": "deadline_missed_unadjudicated",
       "surface_sha256": "b5b6e75823bfc098fc6171e3971e58e7355a44e32bd14951cae77c0767565b8d"
     },
     {
@@ -25532,6 +25540,83 @@
       "source": "inbox/FIRST_SEEN_20261229T213210Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "a17272466e35ec238be93bb700e7cc5460e441776a1b5c8960acfdaccf607fc0"
+    },
+    {
+      "created_at": "2026-12-29T22:36:05Z",
+      "first_frozen_at": "2026-12-29T22:42:08Z",
+      "id": "ros-navigation/navigation2#7039",
+      "issue_number": 7039,
+      "prediction_deadline_at": "2026-12-30T04:42:08Z",
+      "repository": "ros-navigation/navigation2",
+      "source": "inbox/FIRST_SEEN_20261229T224208Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "18fc08049e0878fddf70924e75a9de9965f0c5620a1755c84bd386c97c126bc7"
+    },
+    {
+      "created_at": "2026-12-29T22:36:06Z",
+      "first_frozen_at": "2026-12-29T22:42:08Z",
+      "id": "ros-navigation/navigation2#7040",
+      "issue_number": 7040,
+      "prediction_deadline_at": "2026-12-30T04:42:08Z",
+      "repository": "ros-navigation/navigation2",
+      "source": "inbox/FIRST_SEEN_20261229T224208Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "2954f5ad3d601c4691016d4efcd42d2fedec9a0cb5f2af621771cc57f1fdd599"
+    },
+    {
+      "created_at": "2026-12-29T22:36:07Z",
+      "first_frozen_at": "2026-12-29T22:42:08Z",
+      "id": "ros-navigation/navigation2#7041",
+      "issue_number": 7041,
+      "prediction_deadline_at": "2026-12-30T04:42:08Z",
+      "repository": "ros-navigation/navigation2",
+      "source": "inbox/FIRST_SEEN_20261229T224208Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "af87fedc2d196af1aa506d45074c2bf083f8ef5825dd3f743857c4ae67a02a2b"
+    },
+    {
+      "created_at": "2026-12-29T22:36:08Z",
+      "first_frozen_at": "2026-12-29T22:42:08Z",
+      "id": "ros-navigation/navigation2#7042",
+      "issue_number": 7042,
+      "prediction_deadline_at": "2026-12-30T04:42:08Z",
+      "repository": "ros-navigation/navigation2",
+      "source": "inbox/FIRST_SEEN_20261229T224208Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "5c159e2921591588c9fed85fa6d25be4a575b2352048c8ec58cf164a137c9eb9"
+    },
+    {
+      "created_at": "2026-12-29T22:36:09Z",
+      "first_frozen_at": "2026-12-29T22:42:08Z",
+      "id": "ros-navigation/navigation2#7043",
+      "issue_number": 7043,
+      "prediction_deadline_at": "2026-12-30T04:42:08Z",
+      "repository": "ros-navigation/navigation2",
+      "source": "inbox/FIRST_SEEN_20261229T224208Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "06a34e20609bbdfce7f22a29b44a7ff4270b9e97171b1648ac282925645ef3e4"
+    },
+    {
+      "created_at": "2026-12-29T22:36:11Z",
+      "first_frozen_at": "2026-12-29T22:42:08Z",
+      "id": "ros-navigation/navigation2#7044",
+      "issue_number": 7044,
+      "prediction_deadline_at": "2026-12-30T04:42:08Z",
+      "repository": "ros-navigation/navigation2",
+      "source": "inbox/FIRST_SEEN_20261229T224208Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "a99f4a4b19e057a74cc0619f9f68696456c4d3a59ecf5a859bdc4d2602e80f15"
+    },
+    {
+      "created_at": "2026-12-29T22:36:11Z",
+      "first_frozen_at": "2026-12-29T22:42:08Z",
+      "id": "ros-navigation/navigation2#7045",
+      "issue_number": 7045,
+      "prediction_deadline_at": "2026-12-30T04:42:08Z",
+      "repository": "ros-navigation/navigation2",
+      "source": "inbox/FIRST_SEEN_20261229T224208Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "428660bcc61bc604ef1536e6625588e12725fbc32882bf0b4d84d7c641baca9c"
     }
   ]
 }
