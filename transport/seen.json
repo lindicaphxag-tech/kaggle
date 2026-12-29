@@ -25154,6 +25154,17 @@
       "source": "inbox/FIRST_SEEN_20261229T010138Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "cf1a8f605d3193c410edef3e15867cc93d913c55d8749ffdaa8ae470b4d0b909"
+    },
+    {
+      "created_at": "2026-12-29T04:54:34Z",
+      "first_frozen_at": "2026-12-29T04:57:06Z",
+      "id": "ros-controls/ros2_controllers#2924",
+      "issue_number": 2924,
+      "prediction_deadline_at": "2026-12-29T10:57:06Z",
+      "repository": "ros-controls/ros2_controllers",
+      "source": "inbox/FIRST_SEEN_20261229T045706Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "a3f97440543c7bde440513d9093eb080cea427fedd036aa157f8429fa1b84140"
     }
   ]
 }
