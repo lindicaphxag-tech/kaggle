@@ -1,0 +1,13 @@
+{
+  "case_id": "ARISE-Initiative/robosuite#897",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-29T21:30:37Z",
+  "expiry_sha256": "9bfed308b915b473d99830ce19e52d58cc99ae3e883026b756ba4ad3afac959c",
+  "first_frozen_at": "2026-12-29T13:56:55Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-29T19:56:55Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "613eeeb39cca8acbb2168b435cc1c479550f22590fd936e044b6eda736b5abce"
+}

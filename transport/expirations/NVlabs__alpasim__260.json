@@ -1,0 +1,13 @@
+{
+  "case_id": "NVlabs/alpasim#260",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-29T21:30:37Z",
+  "expiry_sha256": "261644d024b31a649f774c1108b0ec8ee564f07ee0487ca41e5f1c8638f61e3f",
+  "first_frozen_at": "2026-12-29T13:56:55Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-29T19:56:55Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "f6172a70f3f2b483a55fd9d6ea7d664d3e3ae985c0b4c5eb61ee393f50eeed2b"
+}
