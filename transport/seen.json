@@ -25766,6 +25766,61 @@
       "source": "inbox/FIRST_SEEN_20261230T095218Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "41dd067c8d46c0f811ae51d135b5cf0ae949136a6baf670e0a93e953668a135b"
+    },
+    {
+      "created_at": "2026-12-30T10:10:49Z",
+      "first_frozen_at": "2026-12-30T11:47:18Z",
+      "id": "ARISE-Initiative/robosuite#902",
+      "issue_number": 902,
+      "prediction_deadline_at": "2026-12-30T17:47:18Z",
+      "repository": "ARISE-Initiative/robosuite",
+      "source": "inbox/FIRST_SEEN_20261230T114718Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "e9c936f525e5cdd17b75291dab249802b25f7d0b3cc1dc9f0a36742107ee382d"
+    },
+    {
+      "created_at": "2026-12-30T11:02:32Z",
+      "first_frozen_at": "2026-12-30T11:47:18Z",
+      "id": "gazebosim/gz-sim#4529",
+      "issue_number": 4529,
+      "prediction_deadline_at": "2026-12-30T17:47:18Z",
+      "repository": "gazebosim/gz-sim",
+      "source": "inbox/FIRST_SEEN_20261230T114718Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "d08f028e91aed9f6ca81d8c75cc7b3f0705c8a5ee529d5abf348a5dfe7442fdd"
+    },
+    {
+      "created_at": "2026-12-30T11:26:08Z",
+      "first_frozen_at": "2026-12-30T11:47:18Z",
+      "id": "huggingface/lerobot#5937",
+      "issue_number": 5937,
+      "prediction_deadline_at": "2026-12-30T17:47:18Z",
+      "repository": "huggingface/lerobot",
+      "source": "inbox/FIRST_SEEN_20261230T114718Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "78f1e4961bdc056421025514f5af6e82fdab409ddba3d23425c4141feb3ed9d4"
+    },
+    {
+      "created_at": "2026-12-30T11:34:08Z",
+      "first_frozen_at": "2026-12-30T11:47:18Z",
+      "id": "moveit/moveit2#4115",
+      "issue_number": 4115,
+      "prediction_deadline_at": "2026-12-30T17:47:18Z",
+      "repository": "moveit/moveit2",
+      "source": "inbox/FIRST_SEEN_20261230T114718Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "a1e1b4d238fec1c838e41fc229d4ee5189bfc1ea21c432034ce1d2ccaa30f780"
+    },
+    {
+      "created_at": "2026-12-30T10:16:29Z",
+      "first_frozen_at": "2026-12-30T11:47:18Z",
+      "id": "ros2/rclcpp#3558",
+      "issue_number": 3558,
+      "prediction_deadline_at": "2026-12-30T17:47:18Z",
+      "repository": "ros2/rclcpp",
+      "source": "inbox/FIRST_SEEN_20261230T114718Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "3530dfdb25b32b98b325bb6e7d8f47689bafabe5683fa78a91ac3618ce57072d"
     }
   ]
 }
