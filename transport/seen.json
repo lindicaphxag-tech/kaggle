@@ -25617,6 +25617,39 @@
       "source": "inbox/FIRST_SEEN_20261229T224208Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "428660bcc61bc604ef1536e6625588e12725fbc32882bf0b4d84d7c641baca9c"
+    },
+    {
+      "created_at": "2026-12-30T01:59:40Z",
+      "first_frozen_at": "2026-12-30T03:28:41Z",
+      "id": "ARISE-Initiative/robosuite#899",
+      "issue_number": 899,
+      "prediction_deadline_at": "2026-12-30T09:28:41Z",
+      "repository": "ARISE-Initiative/robosuite",
+      "source": "inbox/FIRST_SEEN_20261230T032841Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "978ad1ef0c0fc88b991ade129afa023e8be6fc260f408261ef90cd654ce6f069"
+    },
+    {
+      "created_at": "2026-12-30T01:26:57Z",
+      "first_frozen_at": "2026-12-30T03:28:41Z",
+      "id": "isaac-sim/IsaacLab#10002",
+      "issue_number": 10002,
+      "prediction_deadline_at": "2026-12-30T09:28:41Z",
+      "repository": "isaac-sim/IsaacLab",
+      "source": "inbox/FIRST_SEEN_20261230T032841Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "56502db0d63b1042c2d60f966c3efe1dfae4a6bed817fe1c4f87821da50f636d"
+    },
+    {
+      "created_at": "2026-12-30T01:10:42Z",
+      "first_frozen_at": "2026-12-30T03:28:41Z",
+      "id": "ros-controls/ros2_controllers#2941",
+      "issue_number": 2941,
+      "prediction_deadline_at": "2026-12-30T09:28:41Z",
+      "repository": "ros-controls/ros2_controllers",
+      "source": "inbox/FIRST_SEEN_20261230T032841Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "085574ed690090d922e032cec1d387f37e0f418e3029fc0e8d4cd191d75b7ab0"
     }
   ]
 }
