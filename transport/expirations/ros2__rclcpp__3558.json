@@ -1,0 +1,13 @@
+{
+  "case_id": "ros2/rclcpp#3558",
+  "claim_boundary": "Administrative missed-SLA evidence only. No retrospective mechanism prediction, I0 exclusion, independent hit, or external-adoption credit.",
+  "expiry_recorded_at": "2026-12-30T17:58:37Z",
+  "expiry_sha256": "ea623583c229f0bd6bfcc005dfc8e48b29606d71e9589579d611177c87acded7",
+  "first_frozen_at": "2026-12-30T11:47:18Z",
+  "independence_class": "UNADJUDICATED",
+  "prediction_deadline_at": "2026-12-30T17:47:18Z",
+  "primary_prospective_I2_eligible": false,
+  "reason": "No prediction or original-surface disposition frozen before six-hour deadline.",
+  "schema_version": 1,
+  "source_surface_sha256": "3530dfdb25b32b98b325bb6e7d8f47689bafabe5683fa78a91ac3618ce57072d"
+}
