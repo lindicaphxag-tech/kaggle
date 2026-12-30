@@ -1,0 +1,24 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 1,
+  "new_candidates": [
+    {
+      "author_login": "Tnikko",
+      "body": "While testing `DashboardClientImplG5` (`26b0ad7078c7`, `src/ur/dashboard_client_implementation_g5.cpp:222-242, 355-391`), I ran into two parameter-handling edge cases in `sendRequest` / `sendRequestString`:\n\n1. **Line breaks in substituted payloads**: `replacePayload` substitutes `<popup_text>`, `<log_text>`, `<program.urp>`, etc. directly into the line-delimited TCP command string without checking for `\\r` or `\\n`. Passing a string like `\"hello\\nclose popup\"` to `commandPopup()` sends two separate newline-delimited commands on the dashboard connection (`popup hello` followed by `close popup`).\n2. **Unescaped regex matching**: `expected = replacePayload(expected, payload)` is compiled directly with `std::regex(expected)` (`lines 364, 381`). For commands whose response pattern includes the placeholder (e.g., `load <program.urp>`), a filename containing regex metacharacters like `(` (e.g., `test(`) throws an uncaught `std::regex_error`.\n\nTested locally against a simple localhost line-protocol server:\n- `commandPopup(\"hello\")` sends `popup hello\\n`.\n- `commandPopup(\"hello\\nclose popup\")` sends two separate command lines (`popup hello` and `close popup`).\n- `commandLoadProgram(\"test(\")` throws `std::regex_error`.\n\nSuggested fix:\n- Reject `\\r` and `\\n` (and NUL) in dashboard command arguments before `replacePayload`.\n- Escape regex metacharacters in `payload` before substituting it into `expected` (or check literal substring containment instead of interpolating untrusted text into `std::regex`).",
+      "created_at": "2026-12-30T18:27:53Z",
+      "html_url": "https://github.com/UniversalRobots/Universal_Robots_Client_Library/issues/668",
+      "id": "UniversalRobots/Universal_Robots_Client_Library#668",
+      "issue_number": 668,
+      "labels": [],
+      "repository": "UniversalRobots/Universal_Robots_Client_Library",
+      "surface_sha256": "493c7fa4bf465900ec66c83d2d1a1d94793358cac612380502c455df991c692b",
+      "title": "DashboardClientImplG5: reject CR/LF in command payloads and escape regex characters in expected response"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1732,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-30T19:26:59Z",
+  "schema_version": 1
+}

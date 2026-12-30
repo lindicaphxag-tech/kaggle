@@ -26000,6 +26000,17 @@
       "source": "inbox/FIRST_SEEN_20261230T180003Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "30f4216f59cac2705e7d60076cebdee1350c86ef48f09cc0435102e7da38b733"
+    },
+    {
+      "created_at": "2026-12-30T18:27:53Z",
+      "first_frozen_at": "2026-12-30T19:26:59Z",
+      "id": "UniversalRobots/Universal_Robots_Client_Library#668",
+      "issue_number": 668,
+      "prediction_deadline_at": "2026-12-31T01:26:59Z",
+      "repository": "UniversalRobots/Universal_Robots_Client_Library",
+      "source": "inbox/FIRST_SEEN_20261230T192659Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "493c7fa4bf465900ec66c83d2d1a1d94793358cac612380502c455df991c692b"
     }
   ]
 }
