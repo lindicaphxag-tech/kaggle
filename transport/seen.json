@@ -26011,6 +26011,39 @@
       "source": "inbox/FIRST_SEEN_20261230T192659Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "493c7fa4bf465900ec66c83d2d1a1d94793358cac612380502c455df991c692b"
+    },
+    {
+      "created_at": "2026-12-30T20:18:42Z",
+      "first_frozen_at": "2026-12-31T00:00:17Z",
+      "id": "gazebosim/gz-math#966",
+      "issue_number": 966,
+      "prediction_deadline_at": "2026-12-31T06:00:17Z",
+      "repository": "gazebosim/gz-math",
+      "source": "inbox/FIRST_SEEN_20261231T000017Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "66f110cb8a912db87bea247fcb52acd45a2e5529f71c019bdaf9fa348499d53b"
+    },
+    {
+      "created_at": "2026-12-30T19:36:11Z",
+      "first_frozen_at": "2026-12-31T00:00:17Z",
+      "id": "stack-of-tasks/pinocchio#3038",
+      "issue_number": 3038,
+      "prediction_deadline_at": "2026-12-31T06:00:17Z",
+      "repository": "stack-of-tasks/pinocchio",
+      "source": "inbox/FIRST_SEEN_20261231T000017Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "93eca9cb0fa616d9919facafedbb0183bda6da70fedf922d24e5d92afc7fd1af"
+    },
+    {
+      "created_at": "2026-12-30T20:42:44Z",
+      "first_frozen_at": "2026-12-31T00:00:17Z",
+      "id": "stack-of-tasks/pinocchio#3039",
+      "issue_number": 3039,
+      "prediction_deadline_at": "2026-12-31T06:00:17Z",
+      "repository": "stack-of-tasks/pinocchio",
+      "source": "inbox/FIRST_SEEN_20261231T000017Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "afb8cb15400a1d4d1cc44a92240e4fd5bc22e3620043a2ccc2961884486556f3"
     }
   ]
 }

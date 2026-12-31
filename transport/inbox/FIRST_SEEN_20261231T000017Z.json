@@ -1,0 +1,52 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 3,
+  "new_candidates": [
+    {
+      "author_login": "jeetrex17",
+      "body": "## Environment\n* OS Version: macOS 15.7.3 (Apple M4)\n* Source or binary build? Source, `main` at e1cf4daa\n\n## Description\n* Expected behavior: the same cut gives the same volume when the capsule is upside down, and volume below + above equals the full volume.\n* Actual behavior: with normal -Z the result is 0. With a 5 degree tilt, below + above is about 95% of the full volume.\n\nI think the cause is the `min`/`max` lines for the two end caps in `VolumeBelow`. They assume the bottom cap fills first. #903 fixed a similar case for Cylinder and Cone, but not Capsule.\n\nThis is related to #948 and #950, but not the same. #948 is about the center and says `VolumeBelow` is correct for a capsule lying on its side. This is about the volume being wrong when it is upside down or tilted.\n\n## Steps to reproduce\n\n```cpp\n// Capsule::VolumeBelow gives wrong volumes for flipped and tilted planes.\n#include <cmath>\n#include <cstdio>\n#include <gz/math/Capsule.hh>\n#include <gz/math/Plane.hh>\n\nusing namespace gz::math;\n\nint main()\n{\n  const Capsuled capsule(0.4, 0.05);\n\n  // The plane cuts 0.03 off one end in both cases, so both should be equal.\n  const Planed up(Vector3d(0, 0, 1), -0.22);\n  const Planed down(Vector3d(0, 0, -1), -0.22);\n  printf(\"normal +Z: %g\\n\", capsule.VolumeBelow(up));\n  printf(\"normal -Z: %g\\n\", capsule.VolumeBelow(down));\n\n  // Volume below + volume above should equal the full volume.\n  const double tilt = 5 * GZ_PI / 180;\n  const Vector3d n(std::cos(tilt), 0, std::sin(tilt));\n  const double sum = capsule.VolumeBelow(Planed(n, 0.013)) +\n                     capsule.VolumeBelow(Planed(-n, -0.013));\n  printf(\"5 deg tilt, below + above: %g, full volume: %g\\n\",\n      sum, capsule.Volume());\n}\n```\n\n## Output\n\n```\nnormal +Z: 0.000113097\nnormal -Z: 0\n5 deg tilt, below + above: 0.00349041, full volume: 0.00366519\n```\n\nI'd like to work on a fix. Is it OK to fix the volume and the center together, or should I only do the volume?\n",
+      "created_at": "2026-12-30T20:18:42Z",
+      "html_url": "https://github.com/gazebosim/gz-math/issues/966",
+      "id": "gazebosim/gz-math#966",
+      "issue_number": 966,
+      "labels": [],
+      "repository": "gazebosim/gz-math",
+      "surface_sha256": "66f110cb8a912db87bea247fcb52acd45a2e5529f71c019bdaf9fa348499d53b",
+      "title": "Capsule::VolumeBelow is wrong for flipped and tilted planes"
+    },
+    {
+      "author_login": "olly-writes-code",
+      "body": "### \ud83d\ude80 Feature: Python type hints\n\nHi,\n\nThanks for all the hard work on Pinocchio!\n\nIt would be a nice quality of life improvement to have proper [python type hints](https://docs.python.org/3/library/typing.html) in the pinocchio python code.\n\nLMK if this has been raised already. Did a quick search and didn't see anything. \n\n### Motivation\n\nMake using pinocchio much easier! \n\n### Alternatives\n\n_No response_\n\n### Additional context\n\n_No response_\n\n### Checklist\n\n- [x] I have read the [contributing guidelines](https://github.com/stack-of-tasks/pinocchio/blob/devel/CONTRIBUTING.md)\n- [x] I have checked that there is no similar [issue](https://github.com/stack-of-tasks/pinocchio/issues)/[discussion](https://github.com/stack-of-tasks/pinocchio/discussions) in the repo\n- [ ] I have used an AI assistant",
+      "created_at": "2026-12-30T19:36:11Z",
+      "html_url": "https://github.com/stack-of-tasks/pinocchio/issues/3038",
+      "id": "stack-of-tasks/pinocchio#3038",
+      "issue_number": 3038,
+      "labels": [
+        "feature request"
+      ],
+      "repository": "stack-of-tasks/pinocchio",
+      "surface_sha256": "93eca9cb0fa616d9919facafedbb0183bda6da70fedf922d24e5d92afc7fd1af",
+      "title": "[Feature]: Python type hints"
+    },
+    {
+      "author_login": "olly-writes-code",
+      "body": "### \ud83d\ude80 Feature\n\nThe PyPI pin wheel (4.1.0, installed via cmeel) currently ships `pinocchio_pywrap_default.*.so` without any `.pyi` stub files or `py.typed`.\n\nBecause `pinocchio/__init__.py` re-exports C++ bindings via `from .pinocchio_pywrap_default import *`, static type checkers (ty, pyright, mypy) cannot resolve C++ symbols like `pin.CollisionPair` or `pin.SE3` and report missing-attribute errors (even when` cmeel.prefix/.../site-packages` is added to the type checker's search path).\n\nSince pinocchio already supports stub generation via `-DGENERATE_PYTHON_STUBS=ON` (and both conda-forge and pixi.toml enable it), would it be possible to enable `GENERATE_PYTHON_STUBS=ON` and include the generated `.pyi` files (and `py.typed`) in the PyPI cmeel wheels?\n\n### Motivation\n\nAvoid having to ignore type issues like this \n\n<img width=\"732\" height=\"125\" alt=\"CleanShot 2026-12-30 at 12 42 19 PM\" src=\"https://github.com/user-attachments/assets/149e8daa-5b3f-4737-8243-bf1d0149931c\" />\n\n### Alternatives\n\n_No response_\n\n### Additional context\n\n_No response_\n\n### Checklist\n\n- [x] I have read the [contributing guidelines](https://github.com/stack-of-tasks/pinocchio/blob/devel/CONTRIBUTING.md)\n- [x] I have checked that there is no similar [issue](https://github.com/stack-of-tasks/pinocchio/issues)/[discussion](https://github.com/stack-of-tasks/pinocchio/discussions) in the repo\n- [x] I have used an AI assistant",
+      "created_at": "2026-12-30T20:42:44Z",
+      "html_url": "https://github.com/stack-of-tasks/pinocchio/issues/3039",
+      "id": "stack-of-tasks/pinocchio#3039",
+      "issue_number": 3039,
+      "labels": [
+        "feature request"
+      ],
+      "repository": "stack-of-tasks/pinocchio",
+      "surface_sha256": "afb8cb15400a1d4d1cc44a92240e4fd5bc22e3620043a2ccc2961884486556f3",
+      "title": "[Feature]:  Ship .pyi type stubs in the PyPI (cmeel) pin wheels"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1735,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2026-12-31T00:00:17Z",
+  "schema_version": 1
+}
