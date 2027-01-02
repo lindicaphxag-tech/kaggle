@@ -1,0 +1,26 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 1,
+  "new_candidates": [
+    {
+      "author_login": "christophfroehlich",
+      "body": "With `enable_odom_tf: true`, the controller creates a new `TFMessage` in the realtime loop every time it publishes the transform:\n\n```cpp\ntf2_msgs::msg::TFMessage odometry_transform_message;\nodometry_transform_message.transforms.push_back(transform_);\nrealtime_odometry_transform_publisher_->try_publish(odometry_transform_message);\n```\n\nhttps://github.com/ros-controls/ros2_controllers/blob/d3497bd46cf8783e89faef6a9bf6e7aaeb535dc0/omni_wheel_drive_controller/src/omni_wheel_drive_controller.cpp#L427-L429\n\n`push_back()` allocates memory, which is not realtime-safe.\n\n**Proposed fix**\n\nDo it like `diff_drive_controller`:\n\n- Replace the member `transform_` with a member `tf2_msgs::msg::TFMessage odometry_transform_message_`.\n- In `on_configure()`, call `odometry_transform_message_.transforms.resize(1)` and set the frame ids.\n- In the update loop, only write the stamp and the pose to `transforms.front()`, then call `try_publish(odometry_transform_message_)`.\n\nPlease update the existing tests if they use `transform_`, and check that the published transform is still correct.\n\n#2771 changes the same publisher, so please wait until it is merged.\n",
+      "created_at": "2027-01-02T21:07:07Z",
+      "html_url": "https://github.com/ros-controls/ros2_controllers/issues/2957",
+      "id": "ros-controls/ros2_controllers#2957",
+      "issue_number": 2957,
+      "labels": [
+        "good first issue"
+      ],
+      "repository": "ros-controls/ros2_controllers",
+      "surface_sha256": "605a9afe948c371930e65557b2af47a7fef098abc61f8cae6bf21338de141009",
+      "title": "[omni_wheel_drive_controller] Avoid memory allocation when publishing tf in the update loop"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1784,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2027-01-02T21:08:03Z",
+  "schema_version": 1
+}
