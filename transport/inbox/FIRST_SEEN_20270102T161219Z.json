@@ -1,0 +1,24 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 1,
+  "new_candidates": [
+    {
+      "author_login": "chaojupup",
+      "body": "**Describe the bug**\n\nAfter three steps, `copy.deepcopy(env)` succeeds. The original environment can take the next action, but calling `step()` on the copy raises `AttributeError` because `goal` is missing.\n\nThe copied wrappers still report that the environment has been reset and three steps have elapsed. This makes the copy appear ready to use. If a reset is required, I would expect a clear `ResetNeeded` error before the simulator advances.\n\n**Code example**\n\n```python\nimport copy\nimport gymnasium as gym\nimport gymnasium_robotics\n\ngym.register_envs(gymnasium_robotics)\n\nfor env_id in (\"PointMaze_UMaze-v3\", \"AntMaze_UMaze-v5\", \"CartPole-v1\"):\n    with gym.make(env_id) as env:\n        env.reset(seed=0)\n        env.action_space.seed(0)\n        for _ in range(3):\n            env.step(env.action_space.sample())\n\n        with copy.deepcopy(env) as clone:\n            action = env.action_space.sample()\n            env.step(action)\n            try:\n                clone.step(action)\n                print(env_id, \"OK\")\n            except AttributeError as exc:\n                print(env_id, \"AttributeError:\", exc)\n```\n\n**Actual output**\n\n```text\nPointMaze_UMaze-v3 AttributeError: 'PointMazeEnv' object has no attribute 'goal'\nAntMaze_UMaze-v5 AttributeError: 'AntMazeEnv' object has no attribute 'goal'\nCartPole-v1 OK\n```\n\n**System Info**\n\n- Ubuntu 24.04.1 LTS, Python 3.11.13\n- Gymnasium 1.4.0, Gymnasium-Robotics 1.4.2 and 1.4.3 (Python wheels)\n- MuJoCo 3.3.6, NumPy 2.3.3\n\n**Additional context**\n\nI reproduced the same exception in all 20 PointMaze-v3 and 20 AntMaze-v5 variants tested on both releases and on [main at 88c1c37](https://github.com/Farama-Foundation/Gymnasium-Robotics/commit/88c1c3704d46e691f352af35b3d1d7f6deb1a822).\n\n[EzPickle](https://github.com/Farama-Foundation/Gymnasium/blob/v1.4.0/gymnasium/utils/ezpickle.py#L27-L37) reconstructs the inner environment from constructor arguments. The maze initializes `goal` during [reset](https://github.com/Farama-Foundation/Gymnasium-Robotics/blob/v1.4.2/gymnasium_robotics/envs/maze/maze_v4.py#L301-L329), and [step](https://github.com/Farama-Foundation/Gymnasium-Robotics/blob/v1.4.2/gymnasium_robotics/envs/maze/point_maze.py#L391-L418) reads it when building the observation.\n\nResetting the copy and replaying the same actions worked. In a local experiment, copying only `goal` stopped the exception, but all 40 trajectories still diverged. Restoring the episode and simulator state together made all 40 continuation checks pass.\n\n[Gymnasium #1948](https://github.com/Farama-Foundation/Gymnasium/issues/1948) reports a related silent reset in MuJoCo. Here, the copied wrappers allow a step that fails inside the maze environment.\n\n### Checklist\n\n- [x] I checked the [issue tracker](https://github.com/Farama-Foundation/Gymnasium-Robotics/issues) and found no separate report of this maze-specific error.",
+      "created_at": "2027-01-02T15:55:46Z",
+      "html_url": "https://github.com/Farama-Foundation/Gymnasium-Robotics/issues/436",
+      "id": "Farama-Foundation/Gymnasium-Robotics#436",
+      "issue_number": 436,
+      "labels": [],
+      "repository": "Farama-Foundation/Gymnasium-Robotics",
+      "surface_sha256": "c77b0213a52f636500291a0ea25161673aa08fa6771f47b268e9654c270262c6",
+      "title": "[Bug Report] First step after deepcopy raises AttributeError in PointMaze and AntMaze"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1781,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2027-01-02T16:12:19Z",
+  "schema_version": 1
+}
