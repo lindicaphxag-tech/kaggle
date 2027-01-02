@@ -26759,6 +26759,39 @@
       "source": "inbox/FIRST_SEEN_20270101T202815Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "5572f162c18db867054c2ec60d147adf659aef6b5fc50da42bcdaefcd38dc067"
+    },
+    {
+      "created_at": "2027-01-01T22:18:36Z",
+      "first_frozen_at": "2027-01-02T01:37:31Z",
+      "id": "eProsima/Fast-DDS#6756",
+      "issue_number": 6756,
+      "prediction_deadline_at": "2027-01-02T07:37:31Z",
+      "repository": "eProsima/Fast-DDS",
+      "source": "inbox/FIRST_SEEN_20270102T013731Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "c87e3aff048b26484e07e43999d45de0ef86508b7de9d448c83d124b07df710e"
+    },
+    {
+      "created_at": "2027-01-01T20:56:49Z",
+      "first_frozen_at": "2027-01-02T01:37:31Z",
+      "id": "google-deepmind/mujoco#4305",
+      "issue_number": 4305,
+      "prediction_deadline_at": "2027-01-02T07:37:31Z",
+      "repository": "google-deepmind/mujoco",
+      "source": "inbox/FIRST_SEEN_20270102T013731Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "f4f0296d8e2aa5c7d9297f10b5b1e19893b8c6262c788ccd8a8e987198a5d56d"
+    },
+    {
+      "created_at": "2027-01-01T21:12:56Z",
+      "first_frozen_at": "2027-01-02T01:37:31Z",
+      "id": "isaac-sim/IsaacLab#10035",
+      "issue_number": 10035,
+      "prediction_deadline_at": "2027-01-02T07:37:31Z",
+      "repository": "isaac-sim/IsaacLab",
+      "source": "inbox/FIRST_SEEN_20270102T013731Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "f35efa1eb9cdf46974fefaa7e532deabe391bb8fd07e8ee49468e91387c2e11e"
     }
   ]
 }
