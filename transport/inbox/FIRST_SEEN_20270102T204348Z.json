@@ -1,0 +1,41 @@
+{
+  "claim_boundary": "Capture is not I2 admission, mechanism correctness, external adoption, or L8/L9 credit.",
+  "information_barrier": "Before prediction freeze, transport may read only the GitHub issues endpoint original issue fields. Comments, linked PR diffs, later commits, maintainer diagnoses, and fixes are forbidden.",
+  "new_candidate_count": 2,
+  "new_candidates": [
+    {
+      "author_login": "jeetrex17",
+      "body": "## Environment\n* OS Version: macOS 15.7.3 (Apple M4), Apple Clang 17\n* Source or binary build? Source headers from `main` at ba7e5f6d, compiled with `-O3`.\n\n## Description\n* Expected behavior: The whole cylinder is below the plane, so `VolumeBelow()` should equal `Volume()` and the center should be at the origin.\n* Actual behavior: I get 100.708% of the full volume and a center outside the cylinder. The Z value varies with compiler settings.\n\nThis happens with `float` when the plane is far away compared to the cylinder size. The example is extreme to make it easy to see. With `double`, the error is negligible in the same example.\n\nI noticed this while testing #987. With that patch, Z is 0 in this example, but the volume is still too large.\n\n## Steps to reproduce\nCompile and run this with `-O3`:\n\n```cpp\n#include <cstdio>\n#include <gz/math/Cylinder.hh>\n#include <gz/math/Plane.hh>\n\nint main()\n{\n  const gz::math::Cylinderf cylinder(0.01f, 0.001f);\n  const gz::math::Planef plane({0.6f, 0, 0.8f}, 1000.0f);\n  const auto center = cylinder.CenterOfVolumeBelow(plane);\n\n  std::printf(\"Volume ratio: %g\\n\",\n      cylinder.VolumeBelow(plane) / cylinder.Volume());\n  std::printf(\"Center Z: %g\\n\", center.value().Z());\n}\n```\n\n## Output\n```\nVolume ratio: 1.00708\nCenter Z: -0.352894\n```\n\n",
+      "created_at": "2027-01-02T17:40:40Z",
+      "html_url": "https://github.com/gazebosim/gz-math/issues/988",
+      "id": "gazebosim/gz-math#988",
+      "issue_number": 988,
+      "labels": [
+        "bug"
+      ],
+      "repository": "gazebosim/gz-math",
+      "surface_sha256": "51f6c7e2bbf3dbba1445df496c0e39457752a9e8ec29d2d6df67e84551fc54cc",
+      "title": "Cylinderf::VolumeBelow can return more than the full volume for a fully submerged cylinder"
+    },
+    {
+      "author_login": "dmatov",
+      "body": "### Description\n\n## Summary\n\nOne process builds an Isaac Lab scene, closes it and builds the next one. After the first scene, the meshes below an `instanceable` prim can hold a wrong `omni:fabric:worldMatrix`. The value is the matrix of the mesh inside its prototype, without the transform of the instance. RTX then draws the mesh at the world origin. USD and physics keep the correct pose.\nWith `--/physics/fabricUseGPUInterop=false` the fault did not occur.\n\n## Versions\n\n- Isaac Sim 6.0.1, Isaac Lab 3.0.0b2.post1, RoboLab v0.3.3, Python 3.12, Linux, headless with cameras\n- NVIDIA RTX PRO 6000 Blackwell, 96 GB vGPU, driver 595.91.07. We saw the same missing mesh on a full card with driver 580.\n- `/UJITSO/geometry=false` in all runs below. In earlier runs the mesh was also missing with geometry streaming on.\n\n## Steps to reproduce\n\n1. Start one headless Isaac Lab process with cameras. The app file of Isaac Lab sets `fabricUseGPUInterop = true`.\n2. Create a RoboLab task with the Franka robot and 3 environments. Its fixture `franka_table.usd` is a static body. Its prims `visuals` and `collisions` are `instanceable`.\n3. Reset, step three times, and read the left exterior camera.\n4. Read `omni:fabric:worldMatrix` of `/World/envs/env_<i>/table_fixture/visuals/visuals` and compare it with USD:\n\n```python\nstage_id = omni.usd.get_context().get_stage_id()\nfabric = usdrt.Usd.Stage.Attach(stage_id)\nhave = fabric.GetPrimAtPath(f\"{path}/visuals\").GetAttribute(\"omni:fabric:worldMatrix\").Get()\nwant = UsdGeom.XformCache().GetLocalToWorldTransform(stage.GetPrimAtPath(path))  # path = .../table_fixture/visuals; the mesh has no transform of its own\n```\n\n5. Close the environment and create the next task in the same process. Repeat for 11 tasks.\n\n## Results\n\nEach setup ran two orders of 11 tasks, in a new process each. The table counts the 20 scenes after the first one. A scene is bad when one environment or more shows no table.\n\n| Setup | Bad scenes | Environments with a wrong Fabric matrix |\n|---|---|---|\n| Default (`fabricUseGPUInterop=true`) | 10 of 20 | 28 of 60 |\n| `fabricUseGPUInterop=false` | 0 of 20 | 0 of 60 |\n| `replicate_physics=False` | 10 of 20 | 29 of 60 |\n| Fabric's USD notices stay on during the cloning | 12 of 20 | 34 of 60 |\n\n- The camera and Fabric agree in each of the 240 environments: the table is missing where the matrix is wrong, and only there.\n- All wrong matrices have the translation (0, 0, 0). In one scene where we read more prims, the collision mesh `collisions/Cube` held (0.274, 0, -0.378), which is its pose inside the prototype. The parent prim `table_fixture` held the correct pose.\n- No first scene of a process was bad.\n- With one environment, 5 of 10 later scenes had the wrong matrix. That environment stands at the world origin, so the table is visible but turned by 180 degrees and moved by 8.7 cm.\n- With the table made not instanceable, we have not seen the fault.\n\n## What we do not know\n\n- Which function writes or keeps the wrong matrix. We changed only the setting.\n- If it has the same cause as #585 or #948. The workaround is the same. #585 was about `PointInstancer` and was fixed for the 6.0 release; we see this fault with `instanceable` prims on 6.0.1. In #948 the instanced meshes stayed correct.\n\n## Questions\n\n1. Does the fix for #585 cover `instanceable` prims too, and is there a version where this fault is fixed?\n2. Is `fabricUseGPUInterop=false` a supported setting for RTX cameras with moving bodies, and what does it cost in speed?\n\n### Isaac Sim version\n\n6.0.1\n\n### Operating System (OS)\n\nUbuntu 24.04\n\n### GPU Name\n\nNVIDIA RTX PRO 6000 Blackwell (96 GB, vGPU)\n\n### GPU Driver and CUDA versions\n\nDriver 595.91.07 (CUDA version not recorded)\n\n### Logs\n\n_No response_\n\n### Additional information\n\nSimilar reports: #585, #948\n",
+      "created_at": "2027-01-02T18:57:38Z",
+      "html_url": "https://github.com/isaac-sim/IsaacSim/issues/1016",
+      "id": "isaac-sim/IsaacSim#1016",
+      "issue_number": 1016,
+      "labels": [
+        "isaac-sim-physics",
+        "isaac-sim-v6-0-1"
+      ],
+      "repository": "isaac-sim/IsaacSim",
+      "surface_sha256": "3a5b03ea2d8acd1160cd93233b9b1c4bfbd16af394eaeca565677755326577d4",
+      "title": "With `/physics/fabricUseGPUInterop=true`, instanced meshes get the wrong `omni:fabric:worldMatrix` after a scene is rebuilt in the same process"
+    }
+  ],
+  "post_activation_issue_identities_observed": 1783,
+  "public_activation_cutoff": "2026-10-06T01:58:55Z",
+  "repositories_scanned": 89,
+  "scanned_at": "2027-01-02T20:43:48Z",
+  "schema_version": 1
+}

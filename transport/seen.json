@@ -27025,6 +27025,28 @@
       "source": "inbox/FIRST_SEEN_20270102T161219Z.json",
       "status": "candidate-frozen-awaiting-prediction",
       "surface_sha256": "c77b0213a52f636500291a0ea25161673aa08fa6771f47b268e9654c270262c6"
+    },
+    {
+      "created_at": "2027-01-02T17:40:40Z",
+      "first_frozen_at": "2027-01-02T20:43:48Z",
+      "id": "gazebosim/gz-math#988",
+      "issue_number": 988,
+      "prediction_deadline_at": "2027-01-03T02:43:48Z",
+      "repository": "gazebosim/gz-math",
+      "source": "inbox/FIRST_SEEN_20270102T204348Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "51f6c7e2bbf3dbba1445df496c0e39457752a9e8ec29d2d6df67e84551fc54cc"
+    },
+    {
+      "created_at": "2027-01-02T18:57:38Z",
+      "first_frozen_at": "2027-01-02T20:43:48Z",
+      "id": "isaac-sim/IsaacSim#1016",
+      "issue_number": 1016,
+      "prediction_deadline_at": "2027-01-03T02:43:48Z",
+      "repository": "isaac-sim/IsaacSim",
+      "source": "inbox/FIRST_SEEN_20270102T204348Z.json",
+      "status": "candidate-frozen-awaiting-prediction",
+      "surface_sha256": "3a5b03ea2d8acd1160cd93233b9b1c4bfbd16af394eaeca565677755326577d4"
     }
   ]
 }
